@@ -703,7 +703,7 @@ p,h1,h2,h3{margin:0}
 <sc-if value="{{ promptDone }}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; align-items: center; gap: 10px; text-align: left; color: #111114">
 <span style="flex: none; width: 32px; height: 32px; border-radius: 50%; background: #34C759; display: flex; align-items: center; justify-content: center; animation: twPop .3s ease"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>
-<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 14px; font-weight: 700">{{ promptDoneTitle }}</span><span style="font-size: 13px; color: #55565E">다시 넣지 않았어요</span></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 14px; font-weight: 700">{{ promptDoneTitle }}</span><sc-if value="{{ promptSub }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #55565E">{{ promptSub }}</span></sc-if><sc-if value="{{ promptUndo }}" hint-placeholder-val="{{ false }}"><button onClick="{{ promptUndoTap }}" class="tw-tap" style="align-self: flex-start; border: 0; padding: 2px 0; background: transparent; font-size: 13px; font-weight: 600; color: #007AFF">되돌리기</button></sc-if></span>
 </div>
 </sc-if>
 </div>
@@ -718,6 +718,8 @@ p,h1,h2,h3{margin:0}
 var W = 402, H = 874, SAFE_T = 62, SAFE_B = 34;
 // 캡처 후 지갑에 넣을지 묻기: 휴대폰용 '사진 앱만' 화면에서는 꺼진 채로 시작
 var ASK_DEFAULT = false;
+// 완전 자동 버전: 티켓 화면을 캡처하면 묻지 않고 바로 지갑에 넣는다(되돌리기 가능)
+var AUTO_ADD = false;
 var AT = 60; // 떠 있는 스크린샷 단추 크기
 // ---- 티켓지갑 배치: App/Wallet/StackLayout.swift 와 같은 값 ----
 var SIDE = 16, PEEK = 96, PILE_VISIBLE = 64, PILE_STEP = 10, EDGE = 44, HEADER_H = 69;
@@ -1650,6 +1652,12 @@ class Component extends DCLogic {
       this.capLater(function () {
         var dup = self.hasTicket(code);
         if (dup && self.shotInfo) self.shotInfo.save = false;
+        if (AUTO_ADD && !dup && self.shotInfo) {
+          self.shotInfo.save = false;
+          self.addTicket(self.shotInfo.snap, code);
+          self.setState({ prompt: 'auto' });
+          return;
+        }
         self.setState({ prompt: dup ? 'dup' : 'ask' });
       }, 380);
     }
@@ -1670,6 +1678,15 @@ class Component extends DCLogic {
     info.save = false;
     this.addTicket(info.snap, info.code);
     this.endShot();
+  }
+  // 자동으로 넣은 티켓을 되돌린다: 지갑에서 빼고, 평소처럼 사진 앱에 저장되게 한다
+  promptUndo() {
+    var self = this, info = this.shotInfo;
+    if (this.state.prompt !== 'auto' || !info) return;
+    this.clearCap();
+    info.save = true;
+    this.setState({ prompt: null, tickets: this.state.tickets.filter(function (t) { return t.code !== info.code; }) });
+    this.capLater(function () { self.endShot(); }, 1200);
   }
   promptNo() {
     var self = this;
@@ -2181,7 +2198,7 @@ class Component extends DCLogic {
       thumbPE: s.shotMode === 'thumb' ? 'auto' : 'none',
       flash: s.flash, share: s.share, hud: s.hud, doneSheet: s.doneSheet,
       promptY: pr ? 0 : 150, promptOpacity: pr ? 1 : 0, promptPE: pr ? 'auto' : 'none',
-      promptAsk: pr === 'ask' || !pr, promptDone: pr === 'added' || pr === 'dup',
+      promptAsk: pr === 'ask' || !pr, promptDone: pr === 'added' || pr === 'dup' || pr === 'auto', promptUndo: pr === 'auto', promptSub: pr === 'dup' ? '다시 넣지 않았어요' : '',
       promptDoneTitle: pr === 'dup' ? '이미 티켓지갑에 있어요' : '티켓지갑에 넣었어요',
       askChecked: s.ask ? 'true' : 'false', askBg: s.ask ? '#34C759' : '#C7C8CE', askKnobX: s.ask ? 18 : 0,
       askHint: s.ask ? '켜짐: 티켓 화면을 캡처하면 지갑에 넣을지 물어요.' : '꺼짐: 티켓지갑이 없는 평소 아이폰처럼 캡처가 사진 앱에만 저장돼요.',
@@ -2209,7 +2226,7 @@ class Component extends DCLogic {
       saveShot: function () { self.saveShot(); }, deleteShot: function () { self.deleteShot(); },
       openShare: function () { self.openShare(); }, closeShare: function () { self.closeShare(); },
       shareToWallet: function () { self.shareToWallet(); },
-      promptAdd: function () { self.promptAdd(); }, promptNo: function () { self.promptNo(); }, promptOpen: function () { self.promptOpen(); },
+      promptAdd: function () { self.promptAdd(); }, promptNo: function () { self.promptNo(); }, promptUndoTap: function () { self.promptUndo(); }, promptOpen: function () { self.promptOpen(); },
       toggleAsk: function () { self.toggleAsk(); },
       atX: s.atX.toFixed(1), atY: s.atY.toFixed(1), atTr: s.atDrag ? 'none' : 'transform .35s cubic-bezier(.2,.9,.3,1)',
       atOpacity: s.atDrag ? 1 : 0.8,
