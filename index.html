@@ -12,11 +12,11 @@
 <meta name="theme-color" content="#000000">
 <style>
 html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-text-size-adjust:100%}
-#dc-root{position:fixed;left:0;top:0;width:402px;height:874px;transform-origin:0 0;transform:translate(var(--x,0px),var(--y,0px)) scale(var(--fit,1))}
+#dc-root{position:absolute;left:0;top:0;width:402px;height:874px;transform-origin:0 0;transform:translate(var(--x,0px),var(--y,0px)) scale(var(--fit,1))}
 </style>
 <script>
-(function(){function fit(){var sa=window.navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);var w=sa?screen.width:innerWidth,h=sa?Math.max(screen.height,innerHeight):innerHeight;var f=Math.min(w/402,h/874),st=document.documentElement.style;st.setProperty('--fit',f);st.setProperty('--x',((w-402*f)/2)+'px');st.setProperty('--y',((h-874*f)/2)+'px');}
-fit();addEventListener('resize',fit);addEventListener('orientationchange',function(){setTimeout(fit,300);});if(window.visualViewport)visualViewport.addEventListener('resize',fit);
+(function(){function fit(){var sa=window.navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);var w=sa?screen.width:innerWidth,h=sa?Math.max(screen.height,innerHeight):innerHeight;var f=Math.min(w/402,h/874),st=document.documentElement.style;if(sa){st.height=h+'px';if(document.body)document.body.style.height=h+'px';}st.setProperty('--fit',f);st.setProperty('--x',((w-402*f)/2)+'px');st.setProperty('--y',((h-874*f)/2)+'px');}
+fit();addEventListener('DOMContentLoaded',fit);addEventListener('resize',fit);addEventListener('orientationchange',function(){setTimeout(fit,300);});if(window.visualViewport)visualViewport.addEventListener('resize',fit);
 document.addEventListener('gesturestart',function(e){e.preventDefault();});})();
 </script>
 <script src="./dc-runtime.js"></script>
