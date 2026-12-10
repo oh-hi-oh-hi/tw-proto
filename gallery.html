@@ -202,7 +202,7 @@ p,h1,h2,h3{margin:0}
 
 <!-- 앱 -->
 <sc-if value="{{ inApp }}" hint-placeholder-val="{{ false }}">
-<div style="position: absolute; inset: 0; z-index: 10; overflow: hidden; background: {{ appBg }}; transform-origin: {{ origin }}; transform: {{ appTf }}; transition: {{ appTr }}; opacity: {{ appOpacity }}; border-radius: {{ appRadius }}px">
+<div data-app-layer="1" style="position: absolute; inset: 0; z-index: 10; overflow: hidden; background: {{ appBg }}; transform-origin: {{ origin }}; transform: {{ appTf }}; transition: {{ appTr }}; opacity: {{ appOpacity }}; border-radius: {{ appRadius }}px">
 
 <!-- 티켓지갑: 실제 앱(App/Wallet)의 값과 계산을 그대로 옮김 -->
 <sc-if value="{{ isWallet }}" hint-placeholder-val="{{ false }}">
@@ -579,6 +579,16 @@ p,h1,h2,h3{margin:0}
 </div>
 </sc-if>
 
+<!-- 왼쪽 가장자리를 쓸어 뒤로 가기 -->
+<sc-if value="{{ edgeOn }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 11; pointer-events: none; background: rgba(0,0,0,{{ edgeDim }})"></div>
+<div style="position: absolute; inset: 0; z-index: 11; pointer-events: none; transform: translateX({{ edgeX }}px); transition: {{ edgeTr }}; box-shadow: -6px 0 22px rgba(0,0,0,0.16)">
+<div data-snap="{{ edgeSnap }}" style="position: absolute; inset: 0; overflow: hidden"></div>
+</div>
+</sc-if>
+<sc-if value="{{ edgeZone }}" hint-placeholder-val="{{ false }}">
+<div onPointerDown="{{ edgeDown }}" onPointerMove="{{ edgeMove }}" onPointerUp="{{ edgeUp }}" onPointerCancel="{{ edgeUp }}" aria-hidden="true" style="position: absolute; left: 0; top: 54px; bottom: 40px; width: 22px; z-index: 12; touch-action: none"></div>
+</sc-if>
 <!-- 홈 막대: 위로 쓸어올리면 홈 화면 -->
 <sc-if value="{{ showBar }}" hint-placeholder-val="{{ false }}">
 <div onPointerDown="{{ barDown }}" onPointerMove="{{ barMove }}" onPointerUp="{{ barUp }}" onPointerCancel="{{ barUp }}" aria-label="홈 막대: 위로 쓸어올리면 홈 화면" style="position: absolute; left: 80px; right: 80px; bottom: 0; height: 26px; z-index: 7500; touch-action: none; cursor: ns-resize; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 9px; box-sizing: border-box">
@@ -837,7 +847,7 @@ function startState() {
     lockDy: 0, lockDrag: false, lockLeaving: false,
     barDy: 0, barDx: 0, barDrag: false, barMode: null, closing: false,
     page: 0, homeDx: 0, homeDrag: false, homeDots: false, libY: 0, libDrag: false,
-    recents: [], sw: null, slide: null, side: null, openFx: 'icon', opening: false,
+    recents: [], sw: null, slide: null, side: null, edge: null, openFx: 'icon', opening: false,
     tickets: startTickets(), sel: null, deal: 0, overshoot: 0, drag: null, cardPull: 0, pileLift: 0,
     pend: null, alert: null, wAnim: 'none', menu: false,
     site: startSite(),
@@ -911,9 +921,9 @@ class Component extends DCLogic {
     return this.rootEl;
   }
   // 캡처 순간의 화면을 그대로 복제해 정지 사본으로 보관한다.
-  takeSnap() {
+  takeSnap(from) {
     var screen = this.root();
-    var src = screen && screen.querySelector('[data-shot-root]');
+    var src = from || (screen && screen.querySelector('[data-shot-root]'));
     if (!src) return null;
     var scrolls = src.querySelectorAll('[data-scroll]'), tops = [], i;
     for (i = 0; i < scrolls.length; i++) tops.push(scrolls[i].scrollTop);
@@ -936,6 +946,7 @@ class Component extends DCLogic {
     var deep = clone.querySelectorAll('[data-snapped] [data-snapped] [data-snapped]');
     for (i = 0; i < deep.length; i++) deep[i].innerHTML = '';
     clone.removeAttribute('data-shot-root');
+    clone.removeAttribute('data-app-layer');
     var id = 'c' + (++this.seq);
     this.snaps[id] = clone;
     return id;
@@ -979,7 +990,7 @@ class Component extends DCLogic {
     var s = this.state, self = this;
     var rec = APPS.indexOf(s.screen) >= 0 && s.screen !== app ? this.snapApp() : s.recents;
     var patch = { screen: app, origin: origin || ORIGIN[app], barDy: 0, barDx: 0, barDrag: false, barMode: null, drag: null, pend: null, alert: null, menu: false,
-      recents: toFront(rec, app), sw: null, slide: null, side: null, openFx: how === 'card' ? 'card' : 'icon', opening: true };
+      recents: toFront(rec, app), sw: null, slide: null, side: null, edge: null, openFx: how === 'card' ? 'card' : 'icon', opening: true };
     // 홈·위젯에서 새로 열면 사진 앱은 보관함 맨 아래부터. 전환 화면에서 고르면 하던 화면 그대로.
     if (app === 'photos' && how !== 'card') { patch.ptab = 'lib'; patch.album = null; patch.viewer = null; this.needBottom = true; }
     this.setState(patch);
@@ -1028,7 +1039,7 @@ class Component extends DCLogic {
     this.setState({
       screen: 'lock', faceId: false, lockDy: 0, lockDrag: false, lockLeaving: false, closing: false,
       barDy: 0, barDrag: false, drag: null, pend: null, alert: null, menu: false, cardPull: 0, pileLift: 0, overshoot: 0,
-      homeDx: 0, homeDrag: false, recents: rec.filter(function (r) { return !r.dead; }), sw: null, slide: null, side: null, barDx: 0, barMode: null, opening: false,
+      homeDx: 0, homeDrag: false, recents: rec.filter(function (r) { return !r.dead; }), sw: null, slide: null, side: null, edge: null, barDx: 0, barMode: null, opening: false,
       flash: false, shot: null, shotMode: 'thumb', editor: false, share: false, doneSheet: false, hud: false, prompt: null, viewer: null
     });
   }
@@ -1299,6 +1310,69 @@ class Component extends DCLogic {
       self.setState(patch);
       if (!n) self.later(function () { self.closeSwitcher(); }, 120);
     }, 240);
+  }
+
+  // ---- 왼쪽 가장자리를 쓸어 뒤로 가기(아이폰 방식) ----
+  // 지금 화면을 사본으로 덮어 두고 실제 화면은 바로 이전 단계로 바꾼다. 손을 놓으면 사본이 밀려 나가거나(뒤로) 돌아온다(취소).
+  edgeBackFn() {
+    var s = this.state;
+    if (s.closing || s.opening || s.alert || s.editor || s.slide) return null;
+    var self = this;
+    if (s.screen === 'book') {
+      var st = s.site;
+      if (st.paying || st.step === 'home') return null;
+      return function () { self.siteBack(); };
+    }
+    if (s.screen === 'photos' && s.album && !s.viewer) return function () { self.setState({ album: null }); };
+    return null;
+  }
+  edgeDown(e) {
+    if (this.state.edge || !this.edgeBackFn()) return;
+    this.g = { kind: 'edge', x0: e.clientX, y0: e.clientY, sc: phoneScale(e.currentTarget), samples: [], started: false };
+    track(this.g, e);
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+  }
+  edgeMove(e) {
+    var g = this.g;
+    if (!g || g.kind !== 'edge') return;
+    track(g, e);
+    var dx = (e.clientX - g.x0) / g.sc, dy = (e.clientY - g.y0) / g.sc;
+    if (!g.started) {
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+      if (dx <= 0 || Math.abs(dy) > Math.abs(dx)) { this.g = null; return; }
+      var back = this.edgeBackFn();
+      var screen = this.root();
+      var layer = screen && screen.querySelector('[data-app-layer]');
+      if (!back || !layer) { this.g = null; return; }
+      var s = this.state;
+      g.saved = { site: s.site, album: s.album, viewer: s.viewer };
+      g.started = true;
+      var id = this.takeSnap(layer);
+      back();
+      this.setState({ edge: { snap: id, x: Math.max(0, dx), tr: 'none' } });
+      return;
+    }
+    this.setState({ edge: Object.assign({}, this.state.edge, { x: Math.max(0, dx), tr: 'none' }) });
+  }
+  edgeUp(e) {
+    var g = this.g, self = this;
+    if (!g || g.kind !== 'edge') return;
+    this.g = null;
+    if (!g.started || !this.state.edge) return;
+    track(g, e);
+    var x = this.state.edge.x, v = velocity(g).x;
+    var go = x > W * 0.35 || (v > 500 && x > 20);
+    var tr = 'transform .26s cubic-bezier(.2,.9,.3,1)';
+    if (go) {
+      this.setState({ edge: Object.assign({}, this.state.edge, { x: W, tr: tr }) });
+      this.later(function () { self.setState({ edge: null }); }, 270);
+    } else {
+      this.setState({ edge: Object.assign({}, this.state.edge, { x: 0, tr: tr }) });
+      this.later(function () {
+        if (g.saved.album) self.needBottom = true;
+        self.setState(Object.assign({ edge: null }, g.saved));
+      }, 270);
+    }
   }
 
   // ---- 예매 앱 ----
@@ -2032,7 +2106,12 @@ class Component extends DCLogic {
     var onApp = inApp && !s.closing;
     var pr = s.prompt;
 
+    var edge = s.edge;
     return {
+      edgeZone: !!edge || (onApp && !!this.edgeBackFn()),
+      edgeOn: !!edge, edgeSnap: edge ? edge.snap || '' : '', edgeX: edge ? edge.x.toFixed(1) : '0', edgeTr: edge ? edge.tr : 'none',
+      edgeDim: edge ? (0.12 * (1 - clamp(edge.x / W, 0, 1))).toFixed(3) : '0',
+      edgeDown: function (e) { self.edgeDown(e); }, edgeMove: function (e) { self.edgeMove(e); }, edgeUp: function (e) { self.edgeUp(e); },
       setRoot: this.setRoot,
       wall: WALL, wallSlats: WALL_SLATS,
       clock: clockText(now), lockDate: (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + DAYS_KO[now.getDay()] + '요일',
