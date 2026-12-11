@@ -47,6 +47,59 @@ html,body{margin:0;height:100%;background:#E6E7EB;overflow:hidden}
 #tw-move{position:fixed;inset:0;z-index:35;background:#000000;opacity:0;pointer-events:none;transition:opacity .9s ease;display:flex;align-items:center;justify-content:center;color:#FFFFFF;font-size:22px;font-weight:700;letter-spacing:-.3px}
 #tw-move.on{opacity:1;pointer-events:auto}
 
+/* 테스트 시작 뒤: 이번 버전에서 티켓을 넣는 방법 */
+#tw-how{position:fixed;inset:0;z-index:30;background:#F5F5F7;display:flex;align-items:center;justify-content:center;overflow:auto}
+#tw-how.hide{display:none}
+#tw-how .tw-in-text{gap:20px}
+#tw-how .lead{margin:-6px 0 0;font-size:15px;color:#6B6C74;line-height:1.5;word-break:keep-all}
+.hw-steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;counter-reset:hw}
+.hw-steps li{counter-increment:hw;display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:14px;background:#FFFFFF;font-size:16px;font-weight:600;line-height:1.45;color:#A1A1A8;word-break:keep-all;transition:color .25s,box-shadow .25s}
+.hw-steps li::before{content:counter(hw);flex:none;width:24px;height:24px;border-radius:50%;background:#E5E5EA;color:#FFFFFF;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;transition:background .25s}
+.hw-steps li b{font-weight:800}
+.hw-steps li.now{color:#111114;box-shadow:0 0 0 2px #111114}
+.hw-steps li.now::before,.hw-steps li.done::before{background:#111114}
+.hw-steps li.done{color:#3A3A3C}
+.hw-note{margin:0;font-size:14px;color:#6B6C74;line-height:1.5;word-break:keep-all}
+.hw{position:absolute;inset:0}
+.hw .at{position:absolute;right:7px;top:250px;width:30px;height:30px;border-radius:9px;background:rgba(40,40,40,.55);z-index:35;display:flex;align-items:center;justify-content:center}
+.hw .at::after{content:'';width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.85)}
+.hw .flash{opacity:0}
+.hw.cap .flash{animation:twFlash .35s ease both}
+.hw.cap .thumb{animation:twThumb .6s .15s cubic-bezier(.22,.9,.25,1) both}
+.hw.edit .thumb{visibility:hidden}
+.hw .tap{opacity:0}
+.hw .ask{position:absolute;left:66px;right:8px;top:390px;height:44px;border-radius:12px;background:#FFFFFF;box-shadow:0 4px 14px rgba(0,0,0,.2);z-index:32;opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s;display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 6px 0 9px;box-sizing:border-box;font-size:8.5px;font-weight:700;color:#111114}
+.hw.ask .ask{opacity:1;transform:none}
+.hw .ask i{font-style:normal;flex:none;padding:6px 9px;border-radius:12px;background:#111114;color:#FFFFFF;font-size:8.5px;font-weight:700;position:relative}
+.hw .ask .y{display:none;color:#1B7F45;white-space:nowrap;letter-spacing:-.3px}
+.hw.auto .ask{left:62px;right:6px;font-size:7.5px;padding:0 5px 0 7px}
+.hw.auto .ask i{padding:5px 6px;font-size:7.5px}
+.hw.added .ask .q,.hw.added .ask .in{display:none}
+.hw.added .ask .y{display:inline}
+.hw .ask .un{display:none;background:#E9E9EE;color:#111114}
+.hw.auto .ask .un{display:inline-block}
+.hw.undo .ask .un::after{content:'';position:absolute;inset:-4px;border-radius:15px;box-shadow:0 0 0 2px #D7362D;animation:hwRing 1s ease-in-out infinite}
+@keyframes hwRing{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(1.08)}}
+.hw .edit{position:absolute;inset:0;z-index:42;background:#F2F2F4;opacity:0;transition:opacity .3s}
+.hw.edit .edit{opacity:1}
+.hw .edit .eb{position:absolute;left:10px;right:10px;top:34px;display:flex;justify-content:space-between;align-items:center}
+.hw .edit .ok{padding:5px 10px;border-radius:12px;background:#FFFFFF;font-size:9px;font-weight:700}
+.hw .edit .sh{width:26px;height:26px;border-radius:50%;background:#FFFFFF;display:flex;align-items:center;justify-content:center}
+.hw .edit .pic{position:absolute;left:28px;top:72px;width:200px;height:454px;transform:scale(.72);transform-origin:0 0;border-radius:10px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.12)}
+.hw .sheet{position:absolute;left:0;right:0;bottom:0;height:172px;border-radius:18px 18px 0 0;background:#FFFFFF;box-shadow:0 -6px 24px rgba(0,0,0,.18);z-index:44;transform:translateY(190px);transition:transform .4s cubic-bezier(.2,.9,.3,1);font-size:8px;font-weight:600}
+.hw.sheet .sheet{transform:none}
+.hw .sheet .st{padding:12px 14px 0;font-size:9px;font-weight:700}
+.hw .sheet .apps{position:absolute;left:0;right:0;top:46px;display:flex;justify-content:space-around}
+.hw .sheet .app{width:42px;display:flex;flex-direction:column;align-items:center;gap:5px;color:#3A3A3C}
+.hw .sheet .app span{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center}
+.hw .sheet .row{position:absolute;left:12px;right:12px;height:24px;border-radius:8px;background:#F2F2F5}
+.hw .hud{position:absolute;left:50%;top:170px;width:124px;margin-left:-62px;padding:16px 0 14px;border-radius:16px;background:rgba(255,255,255,.97);box-shadow:0 8px 28px rgba(0,0,0,.2);z-index:46;opacity:0;transform:scale(.9);transition:opacity .25s,transform .25s;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:9px;font-weight:700}
+.hw.hud .hud{opacity:1;transform:none}
+.hw .wal{position:absolute;inset:0;z-index:48;background:#F2F2F7;opacity:0;transition:opacity .35s}
+.hw.wal .wal{opacity:1}
+.hw .wal .wh{position:absolute;left:14px;top:34px;font-size:19px;font-weight:800}
+.hw.wal .wal .card{animation:twUp .6s .15s cubic-bezier(.2,.9,.3,1) both}
+
 /* 소개 화면 */
 #tw-intro{position:fixed;inset:0;z-index:30;background:#F5F5F7;display:flex;align-items:center;justify-content:center;overflow:auto}
 #tw-intro.hide{display:none}
@@ -160,7 +213,7 @@ function show(i){
   if(i<CAP.length-1)timer=setTimeout(function(){show(i+1);},LEN[i]);
 }
 window.__twIntro={show:show,stop:function(){clearTimeout(timer);}};
-function openIntro(){var o=document.getElementById('tw-intro');o.classList.remove('hide');setOff(false);var tb=document.getElementById('tw-task');if(tb){tb.style.display='none';TOP=0;fit();}build();show(0);}
+function openIntro(){closeHow();var o=document.getElementById('tw-intro');o.classList.remove('hide');setOff(false);var tb=document.getElementById('tw-task');if(tb){tb.style.display='none';TOP=0;fit();}build();show(0);}
 var TASKS=[
   '<b>예매 사이트</b>에 접속해 1월 16일 〈푸른 등대〉를 예매하고, 공연장에서 보여 줄 수 있게 남겨 두세요.',
   '<b>메시지</b>에 접속해 지민의 메시지를 확인하고, 예매 사이트에서 1월 23일에 남은 자리를 찍어 지민에게 보내 주세요. (예매는 하지 않아요)',
@@ -233,19 +286,63 @@ function showTask(i){
 function startTest(){
   clearTimeout(timer);
   if(window.__tw&&cur)window.__tw.setMode(cur);
-  document.getElementById('tw-intro').classList.add('hide');
+  document.getElementById('tw-intro').classList.add('hide');closeHow();
   setOff(false);caps=[];done={};
   var b=document.getElementById('tw-task');b.style.display='flex';showTask(0);
 }
 // 버전마다 티켓이 들어가는 방법(소개 화면에 보여 준다)
 var HOW={
-  ask:['티켓 화면을 캡처해요','화면 아래에 <b>티켓지갑에 넣을까요?</b>가 뜨면 <b>넣기</b>를 눌러요'],
-  auto:['티켓 화면을 캡처해요','따로 누르지 않아도 <b>티켓지갑에 저절로 들어가요</b>','잘못 들어갔으면 바로 뜨는 알림에서 <b>되돌리기</b>를 눌러요'],
-  share:['티켓 화면을 캡처해요','왼쪽 아래에 뜬 <b>캡처 미리보기</b>를 눌러요','오른쪽 위 <b>공유 버튼</b>을 누르고, 목록에서 <b>티켓지갑</b>을 골라요']
+  ask:['티켓 화면을 캡처해요','화면 아래에 뜨는 <b>티켓지갑에 넣을까요?</b>에서 <b>넣기</b>를 눌러요','티켓지갑에 들어갔어요'],
+  auto:['티켓 화면을 캡처해요','따로 누르지 않아도 <b>티켓지갑에 저절로 들어가요</b>','잘못 들어갔으면 알림의 <b>되돌리기</b>를 눌러요'],
+  share:['티켓 화면을 캡처해요','왼쪽 아래에 뜬 <b>캡처 미리보기</b>를 눌러요','<b>공유 버튼</b>을 누르고 목록에서 <b>티켓지갑</b>을 골라요']
 };
-function mark(){var bs=document.querySelectorAll('#tw-set [data-v]');for(var i=0;i<bs.length;i++)bs[i].className=bs[i].getAttribute('data-v')===cur?'on':'';
-  var ol=document.querySelector('#tw-intro .tw-ver ol');if(ol)ol.innerHTML=(HOW[cur]||HOW.ask).map(function(x){return '<li>'+x+'</li>';}).join('');
-  var nt=document.querySelector('#tw-intro .tw-ver p');if(nt)nt.textContent=cur==='share'?'사진 앱에서 캡처를 크게 본 다음 공유 버튼을 눌러도 넣을 수 있어요. 캡처한 사진은 사진 앱에도 남아요.':'캡처한 사진은 티켓지갑에 넣어도 사진 앱에 남아요.';}
+var NOTE={ask:'캡처한 사진은 티켓지갑에 넣어도 사진 앱에 남아요.',auto:'캡처한 사진은 티켓지갑에 들어가도 사진 앱에 남아요.',share:'사진 앱에서 캡처를 크게 본 다음 공유 버튼을 눌러도 넣을 수 있어요. 캡처한 사진은 사진 앱에도 남아요.'};
+// 버전별 짧은 시연: [시각(ms), 동작]. 동작은 휴대폰 장면에 붙일 이름, 누름 표시, 단계 번호
+var PLAY={
+  ask:[[300,'s0'],[700,'tap:185,265'],[900,'+cap'],[1900,'+ask'],[2200,'s1'],[2900,'tap:172,412'],[3150,'+added'],[3900,'s2'],[4000,'+wal'],[6800,'end']],
+  auto:[[300,'s0'],[700,'tap:185,265'],[900,'+cap'],[1900,'+ask'],[1900,'+auto'],[1900,'+added'],[2000,'s1'],[3600,'s2'],[3700,'+undo'],[7000,'end']],
+  share:[[300,'s0'],[700,'tap:185,265'],[900,'+cap'],[1900,'s1'],[2300,'tap:35,386'],[2550,'+edit'],[3400,'s2'],[3700,'tap:178,47'],[3900,'+sheet'],[4800,'tap:75,348'],[5050,'-sheet'],[5050,'+hud'],[6200,'-hud'],[6200,'+wal'],[8600,'end']]
+};
+var hwT=[];
+function howScene(){
+  var ic=function(bg,svg){return '<span style="background:'+bg+'">'+svg+'</span>';};
+  var tkIcon='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linejoin="round"><path d="M3 7h18v3a2 2 0 000 4v3H3v-3a2 2 0 000-4z"/><path d="M9 7v10" stroke-dasharray="2 2"/></svg>';
+  return '<div class="isl"></div><div class="hw">'+ticket()+'<div class="at"></div><div class="flash"></div><div class="thumb">'+ticket()+'</div>'+
+    '<div class="ask"><span class="q">티켓지갑에 넣을까요?</span><span class="y">✓ 티켓지갑에 넣었어요</span><i class="in">넣기</i><i class="un">되돌리기</i></div>'+
+    '<div class="edit"><div class="eb"><span class="ok">완료</span><span class="sh"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#007AFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4M6 11v9h12v-9"/></svg></span></div><div class="pic">'+ticket()+'</div></div>'+
+    '<div class="sheet"><div class="st">스크린샷</div><div class="apps">'+
+      '<div class="app">'+ic('#34C759','<svg width="16" height="16" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M12 4C7 4 3 7.3 3 11.4c0 2.3 1.3 4.4 3.4 5.8L6 21l4-2.2c.6.1 1.3.2 2 .2 5 0 9-3.3 9-7.4S17 4 12 4z"/></svg>')+'메시지</div>'+
+      '<div class="app">'+ic('#111114',tkIcon)+'티켓지갑</div>'+
+      '<div class="app">'+ic('#2F7CF6','<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 8l9 6 9-6"/></svg>')+'메일</div>'+
+      '<div class="app">'+ic('#F5C242','<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2"><path d="M7 8h10M7 12h10M7 16h6"/></svg>')+'메모</div>'+
+    '</div><div class="row" style="top:110px"></div><div class="row" style="top:140px"></div></div>'+
+    '<div class="hud"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1B7F45" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>티켓지갑에 넣었어요</div>'+
+    '<div class="wal"><div class="wh">티켓</div>'+card('','#E0533D',74,true)+'</div>'+
+    '<div class="tap"></div></div>';
+}
+function playHow(){
+  hwT.forEach(clearTimeout);hwT=[];
+  var o=document.getElementById('tw-how');if(!o)return;var m=PLAY[cur]?cur:'ask';
+  var sc=o.querySelector('.tw-sc');sc.innerHTML=howScene();
+  var hw=sc.querySelector('.hw'),tp=sc.querySelector('.tap'),lis=o.querySelectorAll('.hw-steps li');
+  for(var k=0;k<lis.length;k++)lis[k].className='';
+  PLAY[m].forEach(function(ev){hwT.push(setTimeout(function(){
+    var a=ev[1];
+    if(a==='end'){playHow();return;}
+    if(a.charAt(0)==='s'){var n=+a.slice(1);for(var k=0;k<lis.length;k++)lis[k].className=k<n?'done':(k===n?'now':'');return;}
+    if(a.indexOf('tap:')===0){var xy=a.slice(4).split(',');tp.style.left=xy[0]+'px';tp.style.top=xy[1]+'px';tp.style.animation='none';void tp.offsetWidth;tp.style.animation='twTap .6s both';return;}
+    if(a.charAt(0)==='+')hw.classList.add(a.slice(1));else hw.classList.remove(a.slice(1));
+  },ev[0]));});
+}
+function openHow(){
+  clearTimeout(timer);
+  var o=document.getElementById('tw-how'),m=HOW[cur]?cur:'ask';
+  o.querySelector('.hw-steps').innerHTML=HOW[m].map(function(x){return '<li><span>'+x+'</span></li>';}).join('');
+  o.querySelector('.hw-note').textContent=NOTE[m];
+  document.getElementById('tw-intro').classList.add('hide');o.classList.remove('hide');playHow();
+}
+function closeHow(){hwT.forEach(clearTimeout);hwT=[];var o=document.getElementById('tw-how');if(o)o.classList.add('hide');}
+function mark(){var bs=document.querySelectorAll('#tw-set [data-v]');for(var i=0;i<bs.length;i++)bs[i].className=bs[i].getAttribute('data-v')===cur?'on':'';}
 addEventListener('tw-mode',function(e){cur=e.detail;mark();});
 addEventListener('tw-lock',function(){setOff(true);});
 addEventListener('DOMContentLoaded',function(){
@@ -253,11 +350,18 @@ addEventListener('DOMContentLoaded',function(){
   intro.innerHTML='<div class="tw-in-wrap"><div class="tw-ph"><div class="tw-sc"></div></div>'+
    '<div class="tw-in-text"><h1>티켓지갑은 이런 앱이에요</h1><div class="tw-cap"></div>'+
    '<div class="tw-dots"><span><i></i></span></div>'+
-   '<div class="tw-ver"><div class="tw-ver-t">이번 테스트에서 티켓을 넣는 방법</div><ol></ol><p></p></div>'+
    '<div class="tw-how-t">테스트 화면 조작법</div>'+
    '<ul class="tw-how"><li><b>캡처</b> 휴대폰 화면 위에 떠 있는 동그란 버튼을 눌러요</li><li><b>홈 화면</b> 화면 맨 아래 막대를 위로 끌어 올려요</li><li><b>뒤로 가기</b> 화면 왼쪽 가장자리에서 오른쪽으로 끌어요</li><li><b>화면 끄기·켜기</b> 휴대폰 오른쪽 옆 버튼을 눌러요</li></ul>'+
    '<div class="tw-btns"><button class="tw-start" type="button">테스트 시작</button><button class="tw-again" type="button">다시 보기</button></div></div></div>';
-  intro.querySelector('.tw-start').addEventListener('click',startTest);
+  intro.querySelector('.tw-start').addEventListener('click',openHow);
+  var how=document.createElement('div');how.id='tw-how';how.className='tw-ui hide';
+  how.innerHTML='<div class="tw-in-wrap"><div class="tw-ph"><div class="tw-sc"></div></div>'+
+   '<div class="tw-in-text"><h1>이번 테스트에서<br>티켓을 넣는 방법</h1><p class="lead">과제를 하다가 티켓을 넣고 싶을 때 이렇게 하면 돼요.</p>'+
+   '<ol class="hw-steps"></ol><p class="hw-note"></p>'+
+   '<div class="tw-btns"><button class="tw-start" type="button">과제 시작</button><button class="tw-again" type="button">다시 보기</button></div></div></div>';
+  how.querySelector('.tw-start').addEventListener('click',startTest);
+  how.querySelector('.tw-again').addEventListener('click',playHow);
+  document.body.appendChild(how);
   intro.querySelector('.tw-again').addEventListener('click',function(){show(0);});
   document.body.appendChild(intro);
   var gear=document.createElement('button');gear.id='tw-gear';gear.className='tw-ui';gear.type='button';gear.setAttribute('aria-label','설정');
