@@ -1963,6 +1963,7 @@ class Component extends DCLogic {
     var isTicket = real || misread || !!other;
     var code = real ? st.done.code : (misread ? 'M-' + id : other);
     this.shotInfo = { snap: id, code: code, save: true };
+    if (MODE_SWITCH) { try { window.dispatchEvent(new CustomEvent('tw-cap', { detail: { screen: s.screen, chat: chatNow ? chatNow.id : null, view: chatNow && ms.view ? (ms.view.code || ms.view.snap || null) : null, step: st.step } })); } catch (err) {} }
     this.setState({ flash: true, shot: id, shotMode: 'thumb', thumbDx: 0, thumbDrag: false, prompt: null });
     this.capLater(function () { self.setState({ flash: false }); }, 160);
     if (isTicket && s.ask) {

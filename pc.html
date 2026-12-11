@@ -24,7 +24,12 @@ html,body{margin:0;height:100%;background:#E6E7EB;overflow:hidden}
 
 /* 과제(휴대폰 위) */
 #tw-task{position:fixed;left:50%;top:16px;z-index:20;transform:translateX(-50%);width:min(640px,calc(100vw - 140px));box-sizing:border-box;padding:12px 12px 12px 18px;border-radius:16px;background:#FFFFFF;box-shadow:0 6px 20px rgba(0,0,0,.08);display:flex;align-items:center;gap:14px}
-#tw-task .no{flex:none;font-size:13px;font-weight:700;color:#6B6C74;white-space:nowrap}
+#tw-task .no{display:none;flex:none;align-items:center;gap:6px;height:30px;padding:0 12px 0 8px;border-radius:15px;background:#E3F5EA;color:#1B7F45;font-size:14px;font-weight:800;white-space:nowrap}
+#tw-task .no svg{flex:none}
+#tw-task.done{box-shadow:0 0 0 2px #2FA661,0 6px 20px rgba(0,0,0,.08);animation:twDone .45s cubic-bezier(.2,.9,.3,1)}
+#tw-task.done .no{display:flex}
+#tw-task.done .nx:not(:disabled){width:auto;padding:0 14px 0 16px;border-radius:17px;background:#111114;color:#FFFFFF;font-size:14px;gap:4px}
+@keyframes twDone{0%{transform:translateX(-50%) scale(1)}40%{transform:translateX(-50%) scale(1.03)}100%{transform:translateX(-50%) scale(1)}}
 #tw-task .tx{flex:1;font-size:16px;font-weight:600;line-height:1.45;letter-spacing:-.2px;word-break:keep-all}
 #tw-task .tx b{font-weight:800}
 #tw-task .nav{flex:none;display:flex;gap:6px}
@@ -59,6 +64,11 @@ html,body{margin:0;height:100%;background:#E6E7EB;overflow:hidden}
 .tw-how{margin:4px 0 0;padding:14px 16px;border-radius:14px;background:#FFFFFF;list-style:none;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.45;color:#3A3A3C}
 .tw-how b{color:#111114}
 .tw-how-t{font-size:13px;font-weight:700;color:#6B6C74;margin-bottom:-10px}
+.tw-ver{padding:14px 16px;border-radius:14px;background:#111114;color:#FFFFFF;display:flex;flex-direction:column;gap:8px}
+.tw-ver-t{font-size:13px;font-weight:700;color:#A1A1A8}
+.tw-ver ol{margin:0;padding:0 0 0 20px;display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:1.45;word-break:keep-all}
+.tw-ver ol b{color:#FFD43B}
+.tw-ver p{margin:2px 0 0;font-size:13px;color:#C7C7CC;line-height:1.45;word-break:keep-all}
 .tw-btns{display:flex;gap:10px;align-items:center}
 .tw-start{height:54px;padding:0 30px;border:0;border-radius:27px;background:#111114;color:#FFFFFF;font-size:17px;font-weight:700}
 .tw-again{height:54px;padding:0 18px;border:0;background:transparent;color:#6B6C74;font-size:15px;font-weight:600}
@@ -119,7 +129,7 @@ function place(){
   var sd=document.getElementById('tw-side'),of=document.getElementById('tw-off'),ed=document.getElementById('tw-edge');
   if(sd){sd.style.left=(PX+402*PF+12)+'px';sd.style.top=(PY+230*PF)+'px';sd.style.width='22px';sd.style.height=(104*PF)+'px';}
   if(of){of.style.left=PX+'px';of.style.top=PY+'px';of.style.width=(402*PF)+'px';of.style.height=(874*PF)+'px';of.style.borderRadius=(58*PF)+'px';}
-  if(ed){ed.style.left=(PX-40)+'px';ed.style.top=(PY+60*PF)+'px';ed.style.width='42px';ed.style.height=(770*PF)+'px';}
+  if(ed){ed.style.left=(PX-40)+'px';ed.style.top=(PY+60*PF)+'px';ed.style.width=(40+16*PF)+'px';ed.style.height=(770*PF)+'px';}
 }
 fit();addEventListener('resize',fit);
 var cur=null,scene=0,timer=null;
@@ -154,33 +164,68 @@ function openIntro(){var o=document.getElementById('tw-intro');o.classList.remov
 var TASKS=[
   '<b>예매 사이트</b>에 접속해 1월 16일 〈푸른 등대〉를 예매하고, 공연장에서 보여 줄 수 있게 남겨 두세요.',
   '<b>메시지</b>에 접속해 지민의 메시지를 확인하고, 예매 사이트에서 1월 23일에 남은 자리를 찍어 지민에게 보내 주세요. (예매는 하지 않아요)',
-  '<b>예매 사이트</b>에 접속해 예매 내역에서 1월 31일 공연의 좌석이 어디인지 확인하세요.',
+  '<b>예매 사이트</b>에 가서 1월 31일 공연의 좌석 번호를 찾으세요.',
   '<b>메시지</b>에 접속해 도윤의 메시지를 확인하고, 예매 사이트의 〈푸른 등대〉 공연 정보 화면을 찍어 도윤에게 보내 주세요.',
   '<b>예매 사이트</b>에 접속해 1월 30일 공연을 예매하고, 메시지의 \'푸른 등대 모임\'에 예매 인증을 올려 주세요.',
-  '<b>사진</b> 앱에 접속해 최근에 찍은 스크린샷을 둘러보고, 필요 없는 것을 하나 지우세요.',
+  '<b>사진</b> 앱에 가서 지민에게 보냈던 좌석 화면 캡처를 찾아 크게 보세요.',
   '<b>메시지</b>에 접속해 커튼콜에서 온 입금 안내 문자를 확인하고, 입금 기한을 잊지 않게 그 화면을 캡처해 두세요.',
   '<b>메시지</b>에 접속해 엄마의 메시지를 확인하고, 예매 사이트에서 결제 직전 화면을 찍어 엄마에게 보내 주세요. 결제는 하지 마세요.',
-  '<b>티켓지갑</b>에 접속해 들어 있는 티켓을 넘겨 보고, 들어가면 안 되는 티켓이 있으면 지우세요.',
+  '<b>메시지</b> 앱에 가서 수아가 1월 16일 공연에서 앉는 좌석 열을 찾으세요.',
   '<b>메시지</b>에 접속해 이서의 메시지를 확인하고, 예매 사이트 첫 화면의 오픈 예정 공연을 찍어 이서에게 보내 주세요.',
   '<b>메시지</b>에 접속해 아빠가 보낸 기차표를 크게 열어 보고, 토요일에 쓸 수 있게 캡처해 두세요.',
   '<b>메시지</b>에 접속해 바다치과에서 온 예약 문자를 확인하고, 잊지 않게 캡처해 두세요.',
   '공연 날이 되었어요. <b>휴대폰 화면을 끄고</b> 공연장으로 이동하세요.',
   '공연장에 도착했어요. 1월 16일 공연의 입장 화면을 보여 주세요.'
 ];
+// 과제마다 다 했는지 보는 조건(휴대폰 상태를 읽어서 판단)
+var caps=[],capBase=0,sentBase={},done={};
+addEventListener('tw-cap',function(e){caps.push(e.detail);});
+function T(){return window.__tw;}
+function sentTo(id){var c=T().state.chats.find(function(x){return x.id===id;});return c?c.msgs.filter(function(m){return m.me&&(m.snap||m.art>=0);}).length:0;}
+function sentNew(id){return sentTo(id)>(sentBase[id]||0);}
+function capNew(f){for(var i=capBase;i<caps.length;i++)if(f(caps[i]))return true;return false;}
+function codesOn(day){return T().state.bookings.filter(function(b){return b.when.indexOf(day)===0;}).map(function(b){return b.code;});}
+function viewing(){var t=T(),s=t.state,v=s.viewer;if(s.screen!=='photos'||!v)return null;try{return t.photoList(v.key)[v.index]||null;}catch(err){return null;}}
+function walletSel(){var s=T().state;if(s.screen!=='wallet'||!s.sel)return null;return s.tickets.find(function(x){return x.id===s.sel;})||null;}
+var CHECKS=[
+  function(){var cs=codesOn('1월 16일'),s=T().state;if(!cs.length)return false;
+    return s.tickets.some(function(x){return !x.gone&&cs.indexOf(x.code)>=0;})||s.photos.some(function(p){return cs.indexOf(p.code)>=0;});},
+  function(){return sentNew('jimin');},
+  function(){var s=T().state;return s.screen==='book'&&s.site.step==='list'&&!s.site.ask;},
+  function(){return sentNew('doyun');},
+  function(){return codesOn('1월 30일').length>0&&sentNew('group');},
+  function(){var p=viewing();if(!p)return false;var c=T().state.chats.find(function(x){return x.id==='jimin';});
+    var sn=c?c.msgs.filter(function(m){return m.me;}).map(function(m){return m.snap;}):[];return sn.length?sn.indexOf(p.snap)>=0:!!p.shot;},
+  function(){return capNew(function(c){return c.chat==='curtain';});},
+  function(){return sentNew('mom');},
+  function(){var s=T().state;return s.screen==='msg'&&s.msg.chat==='group';},
+  function(){return sentNew('iseo');},
+  function(){return capNew(function(c){return c.chat==='dad'&&!!c.view;});},
+  function(){return capNew(function(c){return c.chat==='dentist';});},
+  function(){return false;},
+  function(){var cs=codesOn('1월 16일');var t=walletSel();if(t&&cs.indexOf(t.code)>=0)return true;var p=viewing();return !!(p&&cs.indexOf(p.code)>=0);}
+];
+function setDone(){done[task]=true;paintDone();}
+function paintDone(){var b=document.getElementById('tw-task');if(!b)return;var d=!!done[task];b.classList.toggle('done',d);
+  b.querySelector('.no').lastChild.textContent=task===TASKS.length-1?'모든 과제를 마쳤어요':'완료했어요';
+  var nx=b.querySelector('.nx');nx.innerHTML=d&&task<TASKS.length-1?'다음 과제 ›':'›';}
+setInterval(function(){var b=document.getElementById('tw-task');if(!T()||!b||b.style.display==='none'||done[task])return;
+  try{if(CHECKS[task]())setDone();}catch(err){}},400);
 var task=0,off=false,moving=false;
 var MOVE=TASKS.length-2;
 function setOff(v){off=v;var o=document.getElementById('tw-off');if(o)o.classList.toggle('on',v);
   if(v&&task===MOVE&&!moving&&document.getElementById('tw-task').style.display!=='none')goVenue();}
 // 공연장으로 이동: 테스트 화면 전체가 어두워졌다가 밝아진다. 다음 과제로 넘어간다.
 function goVenue(){
-  moving=true;var m=document.getElementById('tw-move');m.classList.add('on');
+  moving=true;setDone();var m=document.getElementById('tw-move');m.classList.add('on');
   setTimeout(function(){showTask(MOVE+1);},1200);
   setTimeout(function(){m.classList.remove('on');moving=false;},2600);
 }
 function showTask(i){
   task=Math.max(0,Math.min(TASKS.length-1,i));
   var b=document.getElementById('tw-task');if(!b)return;
-  b.querySelector('.no').textContent='과제 '+(task+1)+' / '+TASKS.length;
+  capBase=caps.length;sentBase={};if(T())['jimin','doyun','group','mom','iseo'].forEach(function(id){sentBase[id]=sentTo(id);});
+  paintDone();
   b.querySelector('.tx').innerHTML=TASKS[task];
   b.querySelector('.pv').disabled=task===0;b.querySelector('.nx').disabled=task===TASKS.length-1;
   TOP=b.offsetHeight+28;fit();
@@ -189,10 +234,18 @@ function startTest(){
   clearTimeout(timer);
   if(window.__tw&&cur)window.__tw.setMode(cur);
   document.getElementById('tw-intro').classList.add('hide');
-  setOff(false);
+  setOff(false);caps=[];done={};
   var b=document.getElementById('tw-task');b.style.display='flex';showTask(0);
 }
-function mark(){var bs=document.querySelectorAll('#tw-set [data-v]');for(var i=0;i<bs.length;i++)bs[i].className=bs[i].getAttribute('data-v')===cur?'on':'';}
+// 버전마다 티켓이 들어가는 방법(소개 화면에 보여 준다)
+var HOW={
+  ask:['티켓 화면을 캡처해요','화면 아래에 <b>티켓지갑에 넣을까요?</b>가 뜨면 <b>넣기</b>를 눌러요'],
+  auto:['티켓 화면을 캡처해요','따로 누르지 않아도 <b>티켓지갑에 저절로 들어가요</b>','잘못 들어갔으면 바로 뜨는 알림에서 <b>되돌리기</b>를 눌러요'],
+  share:['티켓 화면을 캡처해요','왼쪽 아래에 뜬 <b>캡처 미리보기</b>를 눌러요','오른쪽 위 <b>공유 버튼</b>을 누르고, 목록에서 <b>티켓지갑</b>을 골라요']
+};
+function mark(){var bs=document.querySelectorAll('#tw-set [data-v]');for(var i=0;i<bs.length;i++)bs[i].className=bs[i].getAttribute('data-v')===cur?'on':'';
+  var ol=document.querySelector('#tw-intro .tw-ver ol');if(ol)ol.innerHTML=(HOW[cur]||HOW.ask).map(function(x){return '<li>'+x+'</li>';}).join('');
+  var nt=document.querySelector('#tw-intro .tw-ver p');if(nt)nt.textContent=cur==='share'?'사진 앱에서 캡처를 크게 본 다음 공유 버튼을 눌러도 넣을 수 있어요. 캡처한 사진은 사진 앱에도 남아요.':'캡처한 사진은 티켓지갑에 넣어도 사진 앱에 남아요.';}
 addEventListener('tw-mode',function(e){cur=e.detail;mark();});
 addEventListener('tw-lock',function(){setOff(true);});
 addEventListener('DOMContentLoaded',function(){
@@ -200,6 +253,7 @@ addEventListener('DOMContentLoaded',function(){
   intro.innerHTML='<div class="tw-in-wrap"><div class="tw-ph"><div class="tw-sc"></div></div>'+
    '<div class="tw-in-text"><h1>티켓지갑은 이런 앱이에요</h1><div class="tw-cap"></div>'+
    '<div class="tw-dots"><span><i></i></span></div>'+
+   '<div class="tw-ver"><div class="tw-ver-t">이번 테스트에서 티켓을 넣는 방법</div><ol></ol><p></p></div>'+
    '<div class="tw-how-t">테스트 화면 조작법</div>'+
    '<ul class="tw-how"><li><b>캡처</b> 휴대폰 화면 위에 떠 있는 동그란 버튼을 눌러요</li><li><b>홈 화면</b> 화면 맨 아래 막대를 위로 끌어 올려요</li><li><b>뒤로 가기</b> 화면 왼쪽 가장자리에서 오른쪽으로 끌어요</li><li><b>화면 끄기·켜기</b> 휴대폰 오른쪽 옆 버튼을 눌러요</li></ul>'+
    '<div class="tw-btns"><button class="tw-start" type="button">테스트 시작</button><button class="tw-again" type="button">다시 보기</button></div></div></div>';
@@ -230,15 +284,19 @@ addEventListener('DOMContentLoaded',function(){
   // 왼쪽 가장자리 밀기: 휴대폰 테두리에서 시작해도 잡히게 한다
   var edge=document.createElement('div');edge.id='tw-edge';edge.setAttribute('aria-hidden','true');
   var scr=function(){return document.querySelector('[data-phone-screen]');};
-  var fake=function(e){return {clientX:e.clientX,clientY:e.clientY,pointerId:e.pointerId,currentTarget:scr()};};
-  var dragging=false;
-  edge.addEventListener('pointerdown',function(e){if(!window.__tw||off||!scr())return;dragging=true;try{edge.setPointerCapture(e.pointerId);}catch(err){}window.__tw.edgeDown(fake(e));});
-  edge.addEventListener('pointermove',function(e){if(dragging)window.__tw.edgeMove(fake(e));});
-  var up=function(e){if(!dragging)return;dragging=false;window.__tw.edgeUp(fake(e));};
+  // 앱의 끌기 처리가 손가락 잡기(포인터 캡처)를 휴대폰 화면으로 옮기지 않도록, 화면 크기만 알려 주는 대리 대상을 넘긴다
+  var proxy={closest:function(){return scr();},setPointerCapture:function(){}};
+  var fake=function(e){return {clientX:e.clientX,clientY:e.clientY,pointerId:e.pointerId,currentTarget:proxy};};
+  var dragging=false,sx=0,sy=0,moved=false;
+  edge.addEventListener('pointerdown',function(e){if(!window.__tw||off||!scr())return;dragging=true;moved=false;sx=e.clientX;sy=e.clientY;try{edge.setPointerCapture(e.pointerId);}catch(err){}window.__tw.edgeDown(fake(e));});
+  edge.addEventListener('pointermove',function(e){if(!dragging)return;if(Math.abs(e.clientX-sx)>4||Math.abs(e.clientY-sy)>4)moved=true;window.__tw.edgeMove(fake(e));});
+  var up=function(e){if(!dragging)return;dragging=false;window.__tw.edgeUp(fake(e));
+    // 끌지 않고 누르기만 했으면 아래에 있는 버튼(뒤로 버튼 등)을 대신 누른다
+    if(!moved&&e.type==='pointerup'){var els=document.elementsFromPoint(e.clientX,e.clientY).filter(function(x){return x!==edge;}),el=null;for(var k=0;k<els.length&&!el;k++)el=els[k].closest('button,a,[role=button]');el=el||els[0];if(el)el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:e.clientX,clientY:e.clientY,view:window}));}};
   edge.addEventListener('pointerup',up);edge.addEventListener('pointercancel',up);
   document.body.appendChild(side);document.body.appendChild(offEl);document.body.appendChild(edge);document.body.appendChild(mv);place();
   var tb=document.createElement('div');tb.id='tw-task';tb.className='tw-ui';tb.style.display='none';
-  tb.innerHTML='<span class="no"></span><span class="tx"></span><span class="nav"><button type="button" class="pv" aria-label="이전 과제">‹</button><button type="button" class="nx" aria-label="다음 과제">›</button></span>';
+  tb.innerHTML='<span class="no"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span></span></span><span class="tx"></span><span class="nav"><button type="button" class="pv" aria-label="이전 과제">‹</button><button type="button" class="nx" aria-label="다음 과제">›</button></span>';
   tb.querySelector('.pv').addEventListener('click',function(){showTask(task-1);});
   tb.querySelector('.nx').addEventListener('click',function(){showTask(task+1);});
   document.body.appendChild(tb);
@@ -2192,6 +2250,7 @@ class Component extends DCLogic {
     var isTicket = real || misread || !!other;
     var code = real ? st.done.code : (misread ? 'M-' + id : other);
     this.shotInfo = { snap: id, code: code, save: true };
+    if (MODE_SWITCH) { try { window.dispatchEvent(new CustomEvent('tw-cap', { detail: { screen: s.screen, chat: chatNow ? chatNow.id : null, view: chatNow && ms.view ? (ms.view.code || ms.view.snap || null) : null, step: st.step } })); } catch (err) {} }
     this.setState({ flash: true, shot: id, shotMode: 'thumb', thumbDx: 0, thumbDrag: false, prompt: null });
     this.capLater(function () { self.setState({ flash: false }); }, 160);
     if (isTicket && s.ask) {
