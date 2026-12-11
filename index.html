@@ -819,6 +819,16 @@ var ASK_DEFAULT = true;
 var AUTO_ADD = false;
 // 유티용: 좌석 선택·결제 화면 캡처도 티켓으로 잘못 알아본다(휴대폰용 화면에서만 켬)
 var MISREAD = true;
+// PC 유티용: 한 페이지에서 묻기·사진 앱만·자동을 바꿔 쓴다(주소의 ?v= 로 시작 버전을 정함)
+var MODE_SWITCH = false;
+var MODES = ['ask', 'gallery', 'auto'];
+function startMode() {
+  var m = AUTO_ADD ? 'auto' : (ASK_DEFAULT ? 'ask' : 'gallery');
+  if (MODE_SWITCH) {
+    try { var v = new URLSearchParams(location.search).get('v'); if (MODES.indexOf(v) >= 0) m = v; } catch (err) {}
+  }
+  return m;
+}
 var AT = 60; // 떠 있는 스크린샷 단추 크기
 // ---- 티켓지갑 배치: App/Wallet/StackLayout.swift 와 같은 값 ----
 var SIDE = 16, PEEK = 96, PILE_VISIBLE = 64, PILE_STEP = 10, EDGE = 44, HEADER_H = 69;
@@ -973,7 +983,7 @@ function startMsg() { return { chat: null, picker: false, pick: null }; }
 // 처음 들어 있는 샘플 티켓 4장: 시뮬레이터의 실제 앱에 넣어 둔 샘플과 같은 이미지·색
 function startTickets() { return []; }
 function startState() {
-  var now = Date.now();
+  var now = Date.now(), mode = startMode();
   return {
     screen: 'lock', origin: ORIGIN.wallet, faceId: false,
     lockDy: 0, lockDrag: false, lockLeaving: false,
@@ -985,7 +995,7 @@ function startState() {
     site: startSite(),
     flash: false, shot: null, shotMode: 'thumb', thumbDx: 0, thumbDrag: false,
     editor: false, share: false, doneSheet: false, hud: false, hudSnap: '',
-    prompt: null, ask: ASK_DEFAULT,
+    prompt: null, ask: mode !== 'gallery', mode: mode,
     atX: W - AT - 6, atY: 560, atDrag: false,
     photos: startPhotos(now), ptab: 'lib', album: null, viewer: null,
     chats: startChats(now), msg: startMsg(),
@@ -1037,6 +1047,10 @@ class Component extends DCLogic {
     var self = this;
     this.setRoot = function (el) { if (el) self.rootEl = el; };
     this.tick = setInterval(function () { self.setState({ now: Date.now() }); }, 15000);
+    if (MODE_SWITCH) {
+      window.__tw = this;
+      setTimeout(function () { window.dispatchEvent(new CustomEvent('tw-mode', { detail: self.state.mode })); }, 0);
+    }
   }
   componentDidMount() { this.afterRender(); }
   componentDidUpdate() { this.afterRender(); }
@@ -1789,7 +1803,7 @@ class Component extends DCLogic {
       this.capLater(function () {
         var dup = self.hasTicket(code);
         if (dup && self.shotInfo) self.shotInfo.save = false;
-        if (AUTO_ADD && !dup && self.shotInfo) {
+        if (self.state.mode === 'auto' && !dup && self.shotInfo) {
           self.shotInfo.save = false;
           self.addTicket(self.shotInfo.snap, code);
           self.setState({ prompt: 'auto' });
@@ -2076,6 +2090,14 @@ class Component extends DCLogic {
         self.setState({ chats: cs });
       }, 1800);
     }
+  }
+
+  // PC 유티: 버전을 바꾸면 처음 상태(잠금 화면)부터 다시 시작한다
+  setMode(m) {
+    if (MODES.indexOf(m) < 0) return;
+    try { history.replaceState(null, '', location.pathname + '?v=' + m); } catch (err) {}
+    this.reset();
+    window.dispatchEvent(new CustomEvent('tw-mode', { detail: m }));
   }
 
   reset() {
