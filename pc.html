@@ -29,7 +29,7 @@ var box=document.createElement('div');box.id='tw-ver';
 box.innerHTML='<p>진행자용 · 버전 전환</p>'+
 '<button data-v="ask">묻기<span>캡처하면 넣을지 물어요</span></button>'+
 '<button data-v="auto">자동<span>바로 넣고, 되돌리기 가능</span></button>'+
-'<button data-v="gallery">사진 앱만<span>티켓지갑 없이 사진 앱에 저장</span></button>'+
+'<button data-v="share">공유로 넣기<span>묻지 않아요. 공유 버튼으로 직접 넣기</span></button>'+
 '<button class="reset" data-reset="1">처음부터 다시</button>';
 box.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||!window.__tw)return;var v=b.getAttribute('data-v')||cur;if(b.getAttribute('data-reset')||v!==cur){window.__tw.setMode(v);}});
 document.body.appendChild(box);mark();
@@ -522,7 +522,7 @@ p,h1,h2,h3{margin:0}
 </div>
 <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 120px; background: linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.9) 55%); opacity: {{ vChrome }}; transition: opacity .2s; pointer-events: none"></div>
 <div style="position: absolute; left: 24px; right: 24px; bottom: 30px; height: 52px; opacity: {{ vChrome }}; transition: opacity .2s; pointer-events: {{ vChromePE }}; display: flex; align-items: center; justify-content: space-between">
-<span aria-hidden="true" style="width: 52px; height: 52px; border-radius: 50%; background: rgba(245,245,248,0.92); box-shadow: 0 2px 12px rgba(0,0,0,0.1); display: flex; align-items: center; justify-content: center; color: rgba(17,17,20,0.3)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4M6 11v9h12v-9"/></svg></span>
+<button aria-label="공유" onClick="{{ vShare }}" class="tw-tap" style="width: 52px; height: 52px; border: 0; padding: 0; border-radius: 50%; background: rgba(245,245,248,0.92); box-shadow: 0 2px 12px rgba(0,0,0,0.1), inset 0 0 0 0.5px rgba(0,0,0,0.06); display: flex; align-items: center; justify-content: center; color: #111114"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M6 11v9h12v-9"/></svg></button>
 <span aria-hidden="true" style="height: 52px; padding: 0 22px; border-radius: 26px; background: rgba(245,245,248,0.92); box-shadow: 0 2px 12px rgba(0,0,0,0.1); display: flex; align-items: center; gap: 26px; color: rgba(17,17,20,0.3)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.300-7-9.500A4 4 0 0112 8a4 4 0 017 2.500c0 5.200-7 9.500-7 9.500z"/></svg><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500v.100"/></svg><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 12h2M10 12h10M4 17h8M16 17h4"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="14" cy="17" r="2"/></svg></span>
 <button aria-label="삭제" onClick="{{ vAskDelete }}" class="tw-tap" style="width: 52px; height: 52px; border: 0; padding: 0; border-radius: 50%; background: rgba(245,245,248,0.92); box-shadow: 0 2px 12px rgba(0,0,0,0.1), inset 0 0 0 0.5px rgba(0,0,0,0.06); display: flex; align-items: center; justify-content: center; color: #111114"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>
 </div>
@@ -761,26 +761,27 @@ p,h1,h2,h3{margin:0}
 
 <!-- 공유 시트 -->
 <sc-if value="{{ share }}" hint-placeholder-val="{{ false }}">
-<div style="position: absolute; inset: 0; z-index: 6500; background: rgba(0,0,0,0.25); display: flex; flex-direction: column; justify-content: flex-end; animation: twFade .2s ease">
-<div style="background: #F2F2F7; border-radius: 28px 28px 0 0; padding: 18px 16px 40px; display: flex; flex-direction: column; gap: 18px; animation: twSheetUp .32s cubic-bezier(.2,.9,.3,1)">
-<div style="display: flex; justify-content: space-between; align-items: center">
-<p style="font-size: 15px; font-weight: 600; color: #55565E">스크린샷 1장</p>
-<button onClick="{{ closeShare }}" aria-label="닫기" style="width: 30px; height: 30px; border: 0; background: #E3E3E8; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #55565E"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<div onClick="{{ closeShare }}" aria-hidden="true" style="position: absolute; inset: 0; z-index: 6500; background: rgba(0,0,0,0.25); animation: twFade .2s ease"></div>
+<div role="dialog" aria-label="공유" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 6501; border-radius: 16px 16px 0 0; background: #F2F2F7; padding: 0 0 44px; animation: twSheetUp .32s cubic-bezier(.2,.9,.3,1); color: #111114">
+<div style="display: flex; align-items: center; gap: 12px; padding: 16px 16px 14px; box-shadow: inset 0 -0.5px 0 rgba(60,60,67,0.2)">
+<span style="position: relative; flex: none; width: 40px; height: 87px; border-radius: 6px; overflow: hidden; background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.15)"><span data-snap="{{ shareSnap }}" data-snap-w="40" data-snap-dy="0" style="position: absolute; inset: 0"></span></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 15px; font-weight: 600">사진 1장</span><span style="font-size: 13px; color: rgba(0,122,255,0.4)">옵션 ›</span></span>
+<button class="tw-tap" onClick="{{ closeShare }}" aria-label="닫기" style="flex: none; align-self: flex-start; width: 30px; height: 30px; border: 0; padding: 0; border-radius: 50%; background: rgba(118,118,128,0.14); display: flex; align-items: center; justify-content: center; color: #7C7C80"><svg width="11" height="11" viewBox="0 0 12 12" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>
 </div>
-<div style="display: flex; gap: 18px">
-<button class="tw-press" onClick="{{ shareToWallet }}" style="border: 0; background: transparent; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 64px">
-<span class="tw-ic" style="width: 60px; height: 60px; border-radius: 14px; background: #1E1E24; display: flex; align-items: center; justify-content: center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v3a2 2 0 000 4v3H3v-3a2 2 0 000-4z"/><path d="M9 7v10" stroke="#ED4545" stroke-dasharray="2 2"/></svg></span>
-<span style="font-size: 12px; color: #111114">티켓지갑</span>
-</button>
-<div style="display: flex; flex-direction: column; align-items: center; gap: 6px; width: 64px"><span style="width: 60px; height: 60px; border-radius: 14px; background: #34C759"></span><span style="font-size: 12px; color: #55565E">메시지</span></div>
-<div style="display: flex; flex-direction: column; align-items: center; gap: 6px; width: 64px"><span style="width: 60px; height: 60px; border-radius: 14px; background: #2F80ED"></span><span style="font-size: 12px; color: #55565E">메일</span></div>
-<div style="display: flex; flex-direction: column; align-items: center; gap: 6px; width: 64px"><span style="width: 60px; height: 60px; border-radius: 14px; background: #F5C542"></span><span style="font-size: 12px; color: #55565E">메모</span></div>
+<div style="display: flex; justify-content: space-between; padding: 20px 12px 18px">
+<div aria-label="AirDrop (이 프로토타입에서는 쓸 수 없음)" style="border: 0; background: transparent; padding: 0; width: 66px; display: flex; flex-direction: column; align-items: center; gap: 7px; opacity: .38"><span class="tw-ic" style="display: block; position: relative; width: 60px; height: 60px"><span style="display: block; position: relative; width: 64px; height: 64px; transform: scale(0.9375); transform-origin: 0 0"><span style="display: block; width: 64px; height: 64px; border-radius: 15px; background: linear-gradient(180deg, #5AC8FA 0%, #1E7CF2 100%)"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="6" fill="#FFFFFF"/><path d="M22 42a14 14 0 1120 0M16 48a22 22 0 1132 0" fill="none" stroke="#FFFFFF" stroke-width="3.200" stroke-linecap="round"/></svg></span></span></span><span style="font-size: 11px; line-height: 13px; color: #111114; white-space: nowrap">AirDrop</span></div>
+<div aria-label="메시지 (이 프로토타입에서는 쓸 수 없음)" style="border: 0; background: transparent; padding: 0; width: 66px; display: flex; flex-direction: column; align-items: center; gap: 7px; opacity: .38"><span class="tw-ic" style="display: block; position: relative; width: 60px; height: 60px"><span style="display: block; position: relative; width: 64px; height: 64px; transform: scale(0.9375); transform-origin: 0 0"><span style="display: block; position: relative; width: 72px; height: 72px; transform: scale(0.8889); transform-origin: 0 0"><span style="width: 72px; height: 72px; border-radius: 17px; display: flex; align-items: center; justify-content: center; background: linear-gradient(180deg, #6EE27E 0%, #2DBE49 100%)"><svg width="44" height="44" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5c4.7 0 8.5 3 8.5 6.8S16.7 18 12 18c-.9 0-1.8-.1-2.6-.3-1.2.9-2.8 1.6-4.6 1.8.7-.8 1.2-1.7 1.4-2.6C4.6 15.7 3.5 13.6 3.5 11.3 3.5 7.5 7.3 4.5 12 4.5z" fill="#FFFFFF"/></svg></span></span></span></span><span style="font-size: 11px; line-height: 13px; color: #111114; white-space: nowrap">메시지</span></div>
+<div aria-label="메일 (이 프로토타입에서는 쓸 수 없음)" style="border: 0; background: transparent; padding: 0; width: 66px; display: flex; flex-direction: column; align-items: center; gap: 7px; opacity: .38"><span class="tw-ic" style="display: block; position: relative; width: 60px; height: 60px"><span style="display: block; position: relative; width: 64px; height: 64px; transform: scale(0.9375); transform-origin: 0 0"><span style="display: block; width: 64px; height: 64px; border-radius: 15px; overflow: hidden; background: linear-gradient(180deg, #5AC8FA 0%, #1E7CF2 100%); box-shadow: 0 4px 12px rgba(0,0,0,0.22)"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><rect x="11" y="18" width="42" height="28" rx="5" fill="#FFFFFF"/><path d="M13 21l19 14 19-14" fill="none" stroke="#3A8DF4" stroke-width="2.400" stroke-linejoin="round"/></svg></span></span></span><span style="font-size: 11px; line-height: 13px; color: #111114; white-space: nowrap">메일</span></div>
+<button class="tw-press" onClick="{{ shareToWallet }}" aria-label="티켓지갑" style="border: 0; background: transparent; padding: 0; width: 66px; display: flex; flex-direction: column; align-items: center; gap: 7px"><span class="tw-ic" style="display: block; position: relative; width: 60px; height: 60px"><span style="display: block; position: relative; width: 64px; height: 64px; transform: scale(0.9375); transform-origin: 0 0"><span style="display: block; position: relative; width: 72px; height: 72px; transform: scale(0.8889); transform-origin: 0 0"><span style="width: 72px; height: 72px; border-radius: 17px; background: linear-gradient(180deg, #F2554B 0%, #D7362D 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.22)"><svg width="46" height="46" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="3.5" width="13" height="4" rx="1.2" fill="#FFFFFF" opacity=".55"/><rect x="4.5" y="5" width="15" height="4" rx="1.2" fill="#FFFFFF" opacity=".75"/><rect x="3.5" y="7" width="17" height="11.5" rx="2" fill="#FFFFFF"/><rect x="5.5" y="9" width="5" height="1.2" rx=".6" fill="#E0443A"/><rect x="5.5" y="10.8" width="3.4" height=".9" rx=".45" fill="#C9C9CE"/><path d="M6 13.4v3.4M7.2 13.4v3.4M8 13.4v3.4M9.4 13.4v3.4M10.3 13.4v3.4M11.6 13.4v3.4M12.4 13.4v3.4M13.8 13.4v3.4M15 13.4v3.4M15.8 13.4v3.4M17.2 13.4v3.4M18 13.4v3.4" stroke="#2A2A30" stroke-width=".55"/></svg></span></span></span></span><span style="font-size: 11px; line-height: 13px; color: #111114; white-space: nowrap">티켓지갑</span></button>
+<div aria-label="메모 (이 프로토타입에서는 쓸 수 없음)" style="border: 0; background: transparent; padding: 0; width: 66px; display: flex; flex-direction: column; align-items: center; gap: 7px; opacity: .38"><span class="tw-ic" style="display: block; position: relative; width: 60px; height: 60px"><span style="display: block; position: relative; width: 64px; height: 64px; transform: scale(0.9375); transform-origin: 0 0"><span style="display: block; width: 64px; height: 64px; border-radius: 15px; overflow: hidden; background: #FFFFFF; box-shadow: 0 4px 12px rgba(0,0,0,0.22)"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><rect x="0" y="0" width="64" height="19" fill="#F7CE46"/><path d="M0 19h64" stroke="#D9B22F" stroke-width="1"/><path d="M10 30h44M10 40h44M10 50h30" stroke="#D5D6DB" stroke-width="2" stroke-linecap="round"/></svg></span></span></span><span style="font-size: 11px; line-height: 13px; color: #111114; white-space: nowrap">메모</span></div>
 </div>
-<div style="background: #FFFFFF; border-radius: 14px; padding: 14px 16px; font-size: 16px; color: #111114">이미지 저장</div>
+<div style="margin: 0 16px; border-radius: 12px; overflow: hidden; background: #FFFFFF">
+<div aria-label="복사 (이 프로토타입에서는 쓸 수 없음)" style="height: 50px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; font-size: 17px; color: rgba(17,17,20,0.38); box-shadow: inset 0 -0.5px 0 rgba(60,60,67,0.2)">복사<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/></svg></div>
+<div aria-label="파일에 저장 (이 프로토타입에서는 쓸 수 없음)" style="height: 50px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; font-size: 17px; color: rgba(17,17,20,0.38); box-shadow: inset 0 -0.5px 0 rgba(60,60,67,0.2)">파일에 저장<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></div>
+<div aria-label="프린트 (이 프로토타입에서는 쓸 수 없음)" style="height: 50px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; font-size: 17px; color: rgba(17,17,20,0.38); box-shadow: inset 0 -0.5px 0 rgba(60,60,67,0.2)">프린트<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></svg></div>
 </div>
 </div>
 </sc-if>
-
 <!-- 완료 메뉴 -->
 <sc-if value="{{ doneSheet }}" hint-placeholder-val="{{ false }}">
 <div style="position: absolute; inset: 0; z-index: 6500; background: rgba(0,0,0,0.25); display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; padding: 0 10px 30px; box-sizing: border-box; animation: twFade .2s ease">
@@ -798,7 +799,7 @@ p,h1,h2,h3{margin:0}
 <div style="position: relative; width: 150px; height: 326px; border-radius: 14px; background: #FFFFFF; box-shadow: 0 10px 28px rgba(0,0,0,0.16)"><div style="position: absolute; inset: 0; border-radius: 14px; overflow: hidden"><div data-snap="{{ hudSnap }}" data-snap-w="150" data-snap-dy="0" style="position: absolute; inset: 0"></div></div>
 <div style="position: absolute; right: -16px; bottom: -16px; width: 44px; height: 44px; border-radius: 50%; background: #34C759; border: 3px solid #FFFFFF; box-sizing: border-box; display: flex; align-items: center; justify-content: center; animation: twPop .3s ease"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div>
 </div>
-<p style="font-size: 20px; font-weight: 700">티켓지갑에 넣었어요</p>
+<p style="font-size: 20px; font-weight: 700">{{ hudTitle }}</p>
 </div>
 </sc-if>
 
@@ -838,11 +839,12 @@ var AUTO_ADD = false;
 var MISREAD = true;
 // PC 유티용: 한 페이지에서 묻기·사진 앱만·자동을 바꿔 쓴다(주소의 ?v= 로 시작 버전을 정함)
 var MODE_SWITCH = true;
-var MODES = ['ask', 'gallery', 'auto'];
+// ask: 캡처하면 묻기 · auto: 바로 넣기 · share: 묻지 않음(캡처·사진 앱의 공유 버튼으로 직접 넣기)
+var MODES = ['ask', 'auto', 'share'];
 function startMode() {
-  var m = AUTO_ADD ? 'auto' : (ASK_DEFAULT ? 'ask' : 'gallery');
+  var m = AUTO_ADD ? 'auto' : (ASK_DEFAULT ? 'ask' : 'share');
   if (MODE_SWITCH) {
-    try { var v = new URLSearchParams(location.search).get('v'); if (MODES.indexOf(v) >= 0) m = v; } catch (err) {}
+    try { var v = new URLSearchParams(location.search).get('v'); if (v === 'gallery') v = 'share'; if (MODES.indexOf(v) >= 0) m = v; } catch (err) {}
   }
   return m;
 }
@@ -1011,8 +1013,8 @@ function startState() {
     pend: null, alert: null, wAnim: 'none', menu: false,
     site: startSite(),
     flash: false, shot: null, shotMode: 'thumb', thumbDx: 0, thumbDrag: false,
-    editor: false, share: false, doneSheet: false, hud: false, hudSnap: '',
-    prompt: null, ask: mode !== 'gallery', mode: mode,
+    editor: false, share: null, doneSheet: false, hud: false, hudSnap: '', hudDup: false,
+    prompt: null, ask: mode !== 'share', mode: mode,
     atX: W - AT - 6, atY: 560, atDrag: false,
     photos: startPhotos(now), ptab: 'lib', album: null, viewer: null,
     chats: startChats(now), msg: startMsg(),
@@ -1204,7 +1206,7 @@ class Component extends DCLogic {
       screen: 'lock', faceId: false, lockDy: 0, lockDrag: false, lockLeaving: false, closing: false,
       barDy: 0, barDrag: false, drag: null, pend: null, alert: null, menu: false, cardPull: 0, pileLift: 0, overshoot: 0,
       homeDx: 0, homeDrag: false, recents: rec.filter(function (r) { return !r.dead; }), sw: null, slide: null, side: null, edge: null, barDx: 0, barMode: null, opening: false,
-      flash: false, shot: null, shotMode: 'thumb', editor: false, share: false, doneSheet: false, hud: false, prompt: null, viewer: null
+      flash: false, shot: null, shotMode: 'thumb', editor: false, share: null, doneSheet: false, hud: false, prompt: null, viewer: null
     });
   }
 
@@ -1764,7 +1766,7 @@ class Component extends DCLogic {
         photos = st.photos.map(function (ph) { return ph.snap === t.snap ? Object.assign({}, ph, { ticket: true }) : ph; });
       } else {
         // 보관: 갤러리의 티켓 앨범에 넣는다.
-        photos = st.photos.concat([{ id: 'p' + (++self.seq), snap: t.snap, at: Date.now(), shot: true, ticket: true, art: -1, hue: 0 }]);
+        photos = st.photos.concat([{ id: 'p' + (++self.seq), snap: t.snap, code: t.code, at: Date.now(), shot: true, ticket: true, art: -1, hue: 0 }]);
       }
       var patch = { tickets: tickets, photos: photos, drag: null, pend: null, deal: deal, overshoot: 0, wAnim: 'settle' };
       if (st.sel === id) { patch.sel = null; patch.cardPull = 0; patch.pileLift = 0; }
@@ -1787,16 +1789,16 @@ class Component extends DCLogic {
     if (s.screen === 'wallet') this.later(function () { self.showUnseen(); }, 60);
     return true;
   }
-  addPhoto(snap) {
+  addPhoto(snap, code) {
     var s = this.state;
     if (s.photos.some(function (ph) { return ph.snap === snap; })) return;
-    this.setState({ photos: s.photos.concat([{ id: 'p' + (++this.seq), snap: snap, at: Date.now(), shot: true, ticket: false, art: -1, hue: 0 }]) });
+    this.setState({ photos: s.photos.concat([{ id: 'p' + (++this.seq), snap: snap, code: code || null, at: Date.now(), shot: true, ticket: false, art: -1, hue: 0 }]) });
   }
   // 캡처 미리보기가 사라질 때: 지갑에 넣지 않은 캡처는 사진 앱에 저장된다(실제 아이폰과 같음).
   commitShot() {
     var info = this.shotInfo;
     this.shotInfo = null;
-    if (info && info.save) this.addPhoto(info.snap);
+    if (info && info.save) this.addPhoto(info.snap, info.code);
   }
   capture() {
     var s = this.state, self = this;
@@ -1907,17 +1909,40 @@ class Component extends DCLogic {
   }
   openDone() { this.setState({ doneSheet: true }); }
   closeDone() { this.setState({ doneSheet: false }); }
-  closeEditor() { this.setState({ doneSheet: false, editor: false, share: false, shot: null, shotMode: 'thumb', thumbDx: 0 }); }
+  closeEditor() { this.setState({ doneSheet: false, editor: false, share: null, shot: null, shotMode: 'thumb', thumbDx: 0 }); }
   saveShot() { if (this.shotInfo) this.shotInfo.save = true; this.commitShot(); this.closeEditor(); }
   deleteShot() { this.shotInfo = null; this.closeEditor(); }
-  openShare() { this.setState({ share: true }); }
-  closeShare() { this.setState({ share: false }); }
+  // 공유 시트: 캡처 편집 화면 또는 사진 앱 크게 보기에서 연다
+  openShare() {
+    var info = this.shotInfo;
+    this.setState({ share: { snap: info ? info.snap : this.state.shot, code: info ? info.code : null } });
+  }
+  vShare() {
+    var s = this.state, v = s.viewer;
+    if (!v) return;
+    var ph = this.photoList(v.key)[v.index];
+    if (!ph) return;
+    this.setState({ share: { snap: ph.snap || this.artSnap(ph), code: ph.code || null } });
+  }
+  // 그림 사진(스크린샷이 아닌 것)을 지갑 카드에 쓸 수 있게 화면 크기 사본으로 만든다
+  artSnap(ph) {
+    var art = ART[ph.art] || ART[0];
+    var box = document.createElement('div');
+    box.style.cssText = 'position:absolute;left:0;top:0;width:402px;height:874px;background:#000000';
+    var img = document.createElement('div');
+    img.style.cssText = 'position:absolute;left:0;top:0;width:402px;height:874px;background:' + art.bg + ';filter:' + (ph.hue ? 'hue-rotate(' + ph.hue + 'deg)' : 'none');
+    box.appendChild(img);
+    var id = 'c' + (++this.seq);
+    this.snaps[id] = box;
+    return id;
+  }
+  closeShare() { this.setState({ share: null }); }
   shareToWallet() {
-    var self = this, info = this.shotInfo;
-    var snap = info ? info.snap : this.state.shot;
-    this.addTicket(snap, info ? info.code : null);
-    this.setState({ share: false, hud: true, hudSnap: snap });
-    this.capLater(function () { self.setState({ hud: false }); }, 1300);
+    var self = this, sh = this.state.share;
+    if (!sh) return;
+    var added = this.addTicket(sh.snap, sh.code);
+    this.setState({ share: null, hud: true, hudSnap: sh.snap, hudDup: !added });
+    this.later(function () { self.setState({ hud: false }); }, 1300);
   }
   toggleAsk() { this.setState({ ask: !this.state.ask }); }
 
@@ -2435,11 +2460,12 @@ class Component extends DCLogic {
       vChrome: v && !vBare && vDy < 20 && v.anim !== 'out' ? 1 : 0, vChromePE: v && !vBare ? 'auto' : 'none',
       vConfirm: !!(v && v.confirm),
 
-      shotSnap: s.shot || '', hudSnap: s.hudSnap || '',
+      shotSnap: s.shot || '', hudSnap: s.hudSnap || '', shareSnap: s.share ? s.share.snap : '',
+      hudTitle: s.hudDup ? '이미 티켓지갑에 있어요' : '티켓지갑에 넣었어요',
       showShot: !!s.shot, shotTf: shotTf, shotOpacity: s.shotMode === 'gone' ? 0 : 1,
       shotTr: s.thumbDrag ? 'none' : 'transform .45s cubic-bezier(.22,.9,.25,1), opacity .3s',
       thumbPE: s.shotMode === 'thumb' ? 'auto' : 'none',
-      flash: s.flash, share: s.share, hud: s.hud, doneSheet: s.doneSheet,
+      flash: s.flash, share: !!s.share, hud: s.hud, doneSheet: s.doneSheet,
       promptY: pr ? 0 : 150, promptOpacity: pr ? 1 : 0, promptPE: pr ? 'auto' : 'none',
       promptAsk: pr === 'ask' || !pr, promptDone: pr === 'added' || pr === 'dup' || pr === 'auto', promptUndo: pr === 'auto', promptSub: pr === 'dup' ? '다시 넣지 않았어요' : '',
       promptDoneTitle: pr === 'dup' ? '이미 티켓지갑에 있어요' : '티켓지갑에 넣었어요',
@@ -2484,7 +2510,7 @@ class Component extends DCLogic {
       vDown: function (e) { self.vDown(e); }, vMove: function (e) { self.vMove(e); }, vUp: function (e) { self.vUp(e); },
       vClose: function () { self.closeViewer(); },
       vAskDelete: function () { self.setViewer({ confirm: true }); }, vCancelDelete: function () { self.setViewer({ confirm: false }); },
-      vDelete: function () { self.vDelete(); },
+      vDelete: function () { self.vDelete(); }, vShare: function () { self.vShare(); },
       reset: function () { self.reset(); }
     };
   }
