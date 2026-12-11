@@ -341,7 +341,9 @@ function openHow(){
   clearTimeout(timer);
   var o=document.getElementById('tw-how'),m=HOW[cur]?cur:'ask';
   o.querySelector('.hw-one').innerHTML=HOW[m];
-  document.getElementById('tw-intro').classList.add('hide');o.classList.remove('hide');playHow();
+  document.getElementById('tw-intro').classList.add('hide');o.classList.remove('hide');setOff(false);
+  var tb=document.getElementById('tw-task');if(tb){tb.style.display='none';TOP=0;fit();}
+  playHow();
 }
 function closeHow(){hwT.forEach(clearTimeout);hwT=[];var o=document.getElementById('tw-how');if(o)o.classList.add('hide');}
 function mark(){var bs=document.querySelectorAll('#tw-set [data-v]');for(var i=0;i<bs.length;i++)bs[i].className=bs[i].getAttribute('data-v')===cur?'on':'';}
@@ -368,14 +370,16 @@ addEventListener('DOMContentLoaded',function(){
   var gear=document.createElement('button');gear.id='tw-gear';gear.className='tw-ui';gear.type='button';gear.setAttribute('aria-label','설정');
   gear.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>';
   var set=document.createElement('div');set.id='tw-set';set.className='tw-ui';
-  set.innerHTML='<p>버전</p><div class="seg"><button type="button" data-v="ask">A</button><button type="button" data-v="auto">B</button><button type="button" data-v="share">C</button></div><button type="button" class="wide">처음 화면으로</button>';
+  set.innerHTML='<p>버전</p><div class="seg"><button type="button" data-v="ask">A</button><button type="button" data-v="auto">B</button><button type="button" data-v="share">C</button></div><button type="button" class="wide">처음부터 다시</button>';
   gear.addEventListener('click',function(e){e.stopPropagation();set.classList.toggle('open');gear.classList.toggle('open');});
   set.addEventListener('click',function(e){
     e.stopPropagation();var b=e.target.closest('button');if(!b)return;
     var v=b.getAttribute('data-v');
     if(v){cur=v;mark();if(window.__tw)window.__tw.setMode(v);}
     set.classList.remove('open');gear.classList.remove('open');
-    openIntro();
+    // 앱 소개는 처음 들어올 때 한 번만. 버전을 바꾸거나 다시 시작하면 넣는 방법 화면부터
+    if(!v&&window.__tw&&cur)window.__tw.setMode(cur);
+    openHow();
   });
   document.addEventListener('click',function(){set.classList.remove('open');gear.classList.remove('open');});
   var side=document.createElement('button');side.id='tw-side';side.type='button';side.setAttribute('aria-label','측면 버튼(화면 끄기·켜기)');side.innerHTML='<i></i>';
