@@ -63,9 +63,6 @@ html,body{margin:0;height:100%;background:#E6E7EB;overflow:hidden}
 .thumb{position:absolute;left:0;top:0;width:200px;height:454px;transform-origin:0 0;border:4px solid #FFFFFF;box-sizing:border-box;border-radius:16px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.25);opacity:0;z-index:30}
 
 /* 장면별 움직임(.on 이 붙을 때 처음부터) */
-.on .in1{animation:twUp .7s .2s cubic-bezier(.2,.9,.3,1) both}
-.on .in2{animation:twUp .7s .8s cubic-bezier(.2,.9,.3,1) both}
-.on .in3{animation:twUp .7s 1.4s cubic-bezier(.2,.9,.3,1) both}
 @keyframes twUp{from{transform:translateY(480px)}to{transform:none}}
 .on .flash{animation:twFlash .35s .7s ease both}
 @keyframes twFlash{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
@@ -99,16 +96,14 @@ function fit(){var w=innerWidth,h=innerHeight,f=Math.min((w-60)/402,(h-60)/874,1
 fit();addEventListener('resize',fit);
 var cur=null,scene=0,timer=null;
 var CAP=[
-  '티켓지갑은 모바일 티켓을 <b>한곳에 모아 두는 앱</b>이에요.',
   '티켓을 캡처해서 넣으면 <b>잠금 화면에서 바로</b> 꺼내 보여 줄 수 있어요.'
 ];
-var LEN=[4200,6500];
+var LEN=[6500];
 function card(cls,ring,top,qr){return '<div class="card '+cls+'" style="top:'+top+'px;box-shadow:inset 0 0 0 2px '+ring+',0 -2px 14px '+ring+'88"><div class="bar">MOBILE TICKET<b>뮤지컬 〈푸른 등대〉</b></div><div class="ln" style="width:60%"></div><div class="ln" style="width:44%"></div><div class="ln" style="width:52%"></div>'+(qr?'<div class="qr"></div>':'')+'</div>';}
 function ticket(){return '<div class="tk"><div class="top">‹ 예매 완료</div>'+card('','#FFFFFF',72,true)+'</div>';}
 function build(){
   var sc=document.querySelector('#tw-intro .tw-sc');if(!sc)return;
   sc.innerHTML='<div class="isl"></div>'+
-    '<div class="sc s1"><div class="hd">티켓</div>'+card('in1','#ED4545',72,false)+card('in2','#2EB366',104,false)+card('in3','#8F5CEB',136,true)+'</div>'+
     '<div class="sc s2">'+ticket()+'<div class="flash"></div><div class="thumb">'+ticket()+'</div>'+
     '<div class="lk"><div class="ld">12월 11일 금요일</div><div class="lt">9:41</div>'+
     '<div class="wg"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7h18v3a2 2 0 000 4v3H3v-3a2 2 0 000-4z"/><path d="M9 7v10" stroke-dasharray="2 2"/></svg></div>'+
@@ -139,7 +134,7 @@ addEventListener('DOMContentLoaded',function(){
   var intro=document.createElement('div');intro.id='tw-intro';intro.className='tw-ui';
   intro.innerHTML='<div class="tw-in-wrap"><div class="tw-ph"><div class="tw-sc"></div></div>'+
    '<div class="tw-in-text"><h1>티켓지갑은 이런 앱이에요</h1><div class="tw-cap"></div>'+
-   '<div class="tw-dots"><span><i></i></span><span><i></i></span></div>'+
+   '<div class="tw-dots"><span><i></i></span></div>'+
    '<div class="tw-how-t">테스트 화면 조작법</div>'+
    '<ul class="tw-how"><li><b>캡처</b> 휴대폰 화면 위에 떠 있는 동그란 버튼을 눌러요</li><li><b>홈 화면</b> 화면 맨 아래 막대를 위로 끌어 올려요</li><li><b>뒤로 가기</b> 화면 왼쪽 가장자리에서 오른쪽으로 끌어요</li></ul>'+
    '<div class="tw-btns"><button class="tw-start" type="button">테스트 시작</button><button class="tw-again" type="button">다시 보기</button></div></div></div>';
@@ -964,7 +959,7 @@ var ASK_DEFAULT = true;
 // 완전 자동 버전: 티켓 화면을 캡처하면 묻지 않고 바로 지갑에 넣는다(되돌리기 가능)
 var AUTO_ADD = false;
 // 유티용: 좌석 선택·결제 화면 캡처도 티켓으로 잘못 알아본다(휴대폰용 화면에서만 켬)
-var MISREAD = true;
+var MISREAD = false;
 // PC 유티용: 한 페이지에서 묻기·사진 앱만·자동을 바꿔 쓴다(주소의 ?v= 로 시작 버전을 정함)
 var MODE_SWITCH = true;
 // ask: 캡처하면 묻기 · auto: 바로 넣기 · share: 묻지 않음(캡처·사진 앱의 공유 버튼으로 직접 넣기)
