@@ -59,7 +59,8 @@ html,body{margin:0;height:100%;background:#E6E7EB;overflow:hidden}
 .hw-steps li.now{color:#111114;box-shadow:0 0 0 2px #111114}
 .hw-steps li.now::before,.hw-steps li.done::before{background:#111114}
 .hw-steps li.done{color:#3A3A3C}
-.hw-note{margin:0;font-size:14px;color:#6B6C74;line-height:1.5;word-break:keep-all}
+.hw-one{margin:0;font-size:19px;font-weight:600;line-height:1.55;letter-spacing:-.2px;word-break:keep-all}
+.hw-one b{font-weight:800;color:#D7362D}
 .hw{position:absolute;inset:0}
 .hw .at{position:absolute;right:7px;top:250px;width:30px;height:30px;border-radius:9px;background:rgba(40,40,40,.55);z-index:35;display:flex;align-items:center;justify-content:center}
 .hw .at::after{content:'';width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.85)}
@@ -292,11 +293,10 @@ function startTest(){
 }
 // 버전마다 티켓이 들어가는 방법(소개 화면에 보여 준다)
 var HOW={
-  ask:['티켓 화면을 캡처해요','화면 아래에 뜨는 <b>티켓지갑에 넣을까요?</b>에서 <b>넣기</b>를 눌러요','티켓지갑에 들어갔어요'],
-  auto:['티켓 화면을 캡처해요','따로 누르지 않아도 <b>티켓지갑에 저절로 들어가요</b>','잘못 들어갔으면 알림의 <b>되돌리기</b>를 눌러요'],
-  share:['티켓 화면을 캡처해요','왼쪽 아래에 뜬 <b>캡처 미리보기</b>를 눌러요','<b>공유 버튼</b>을 누르고 목록에서 <b>티켓지갑</b>을 골라요']
+  ask:'티켓 화면을 캡처하면 <b>티켓지갑에 넣을까요?</b>가 뜨고, <b>넣기</b>를 누르면 티켓지갑에 저장돼요.',
+  auto:'티켓 화면을 캡처하면 묻지 않고 <b>티켓지갑에 바로 저장</b>되고, 잘못 들어가면 <b>되돌리기</b>로 뺄 수 있어요.',
+  share:'티켓 화면을 캡처한 뒤 <b>미리보기</b>를 눌러 <b>공유 버튼</b>에서 <b>티켓지갑</b>을 고르면 저장돼요.'
 };
-var NOTE={ask:'캡처한 사진은 티켓지갑에 넣어도 사진 앱에 남아요.',auto:'캡처한 사진은 티켓지갑에 들어가도 사진 앱에 남아요.',share:'사진 앱에서 캡처를 크게 본 다음 공유 버튼을 눌러도 넣을 수 있어요. 캡처한 사진은 사진 앱에도 남아요.'};
 // 버전별 짧은 시연: [시각(ms), 동작]. 동작은 휴대폰 장면에 붙일 이름, 누름 표시, 단계 번호
 var PLAY={
   ask:[[300,'s0'],[700,'tap:185,265'],[900,'+cap'],[1900,'+ask'],[2200,'s1'],[2900,'tap:172,412'],[3150,'+added'],[3900,'s2'],[4000,'+wal'],[6800,'end']],
@@ -337,8 +337,7 @@ function playHow(){
 function openHow(){
   clearTimeout(timer);
   var o=document.getElementById('tw-how'),m=HOW[cur]?cur:'ask';
-  o.querySelector('.hw-steps').innerHTML=HOW[m].map(function(x){return '<li><span>'+x+'</span></li>';}).join('');
-  o.querySelector('.hw-note').textContent=NOTE[m];
+  o.querySelector('.hw-one').innerHTML=HOW[m];
   document.getElementById('tw-intro').classList.add('hide');o.classList.remove('hide');playHow();
 }
 function closeHow(){hwT.forEach(clearTimeout);hwT=[];var o=document.getElementById('tw-how');if(o)o.classList.add('hide');}
@@ -356,8 +355,7 @@ addEventListener('DOMContentLoaded',function(){
   intro.querySelector('.tw-start').addEventListener('click',openHow);
   var how=document.createElement('div');how.id='tw-how';how.className='tw-ui hide';
   how.innerHTML='<div class="tw-in-wrap"><div class="tw-ph"><div class="tw-sc"></div></div>'+
-   '<div class="tw-in-text"><h1>이번 테스트에서<br>티켓을 넣는 방법</h1><p class="lead">과제를 하다가 티켓을 넣고 싶을 때 이렇게 하면 돼요.</p>'+
-   '<ol class="hw-steps"></ol><p class="hw-note"></p>'+
+   '<div class="tw-in-text"><h1>이번 테스트에서<br>티켓을 넣는 방법</h1><p class="hw-one"></p>'+
    '<div class="tw-btns"><button class="tw-start" type="button">과제 시작</button><button class="tw-again" type="button">다시 보기</button></div></div></div>';
   how.querySelector('.tw-start').addEventListener('click',startTest);
   how.querySelector('.tw-again').addEventListener('click',playHow);
@@ -666,7 +664,7 @@ p,h1,h2,h3{margin:0}
 <span style="display: flex; align-items: center; gap: 14px"><button class="tw-tap" onClick="{{ openList }}" style="height: 32px; padding: 0 12px; border: 0; border-radius: 16px; background: #EEF1F5; font-size: 14px; font-weight: 700; color: #14395E">예매 내역</button><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111114" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></span>
 </div>
 <div style="position: absolute; left: 0; right: 0; top: 104px; bottom: 0; overflow: hidden; padding: 14px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; animation: twFade .25s ease">
-<p style="font-size: 20px; font-weight: 800">지금 예매할 수 있어요</p>
+<button class="tw-tap" onClick="{{ openList }}" style="flex: none; height: 54px; border: 0; padding: 0 16px; border-radius: 14px; background: #FFFFFF; box-shadow: 0 2px 10px rgba(0,0,0,0.06); display: flex; align-items: center; gap: 12px; text-align: left; color: #111114"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#14395E" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v3a2 2 0 000 4v3H3v-3a2 2 0 000-4z"/><path d="M9 7v10" stroke-dasharray="2 2"/></svg><span style="flex: 1; font-size: 16px; font-weight: 700">내 예매 내역</span><span style="font-size: 14px; color: #6B6C74">좌석·입금 확인</span><svg width="8" height="13" viewBox="0 0 8 13" fill="none" stroke="#B0B1B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5"/></svg></button><p style="font-size: 20px; font-weight: 800">지금 예매할 수 있어요</p>
 <button class="tw-tap" onClick="{{ openShow }}" aria-label="뮤지컬 푸른 등대 보기" style="border: 0; padding: 0; border-radius: 18px; overflow: hidden; background: #FFFFFF; text-align: left; color: #111114; box-shadow: 0 2px 10px rgba(0,0,0,0.06)">
 <span style="display: block; height: 176px; background: linear-gradient(160deg, #0E2742 0%, #1F5C8A 60%, #E0A866 100%); position: relative; overflow: hidden">
 <svg width="402" height="176" viewBox="0 0 402 176" aria-hidden="true" style="position: absolute; inset: 0"><path d="M0 150 Q100 130 200 148 T402 140 V176 H0z" fill="#0B1F36" opacity=".7"/><path d="M262 56 h16 l6 92 h-28z" fill="#F4EFE6"/><path d="M260 78 h20 v8 h-20z M258 106 h24 v8 h-24z" fill="#C2452D"/><path d="M266 42 h8 v14 h-8z" fill="#FFE9A8"/><path d="M274 48 L380 16 L380 36z" fill="#FFE9A8" opacity=".35"/></svg>
@@ -983,7 +981,7 @@ p,h1,h2,h3{margin:0}
 <div aria-hidden="true" style="position: absolute; left: 16px; right: 16px; top: 144px; height: 36px; border-radius: 10px; background: rgba(118,118,128,0.12); display: flex; align-items: center; gap: 6px; padding: 0 8px; color: rgba(60,60,67,0.6); font-size: 17px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="rgba(60,60,67,0.6)" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>검색</div>
 <div style="position: absolute; left: 0; right: 0; top: 192px; bottom: 0; overflow-y: auto; display: flex; flex-direction: column; padding-bottom: 34px">
 <sc-for list="{{ chatRows }}" as="c" hint-placeholder-count="5">
-<button class="tw-tap" onClick="{{ c.open }}" aria-label="{{ c.aria }}" style="position: relative; height: 80px; border: 0; padding: 0; background: transparent; text-align: left; color: #000000">
+<button class="tw-tap" onClick="{{ c.open }}" aria-label="{{ c.aria }}" style="position: relative; flex: none; height: 80px; border: 0; padding: 0; background: transparent; text-align: left; color: #000000">
 <span aria-hidden="true" style="position: absolute; left: 8px; top: 34px; width: 11px; height: 11px; border-radius: 50%; background: #007AFF; opacity: {{ c.dot }}"></span>
 <span aria-hidden="true" style="position: absolute; left: 26px; top: 14px; width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(180deg, #A5ABB9 0%, #858B98 100%); color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 500">
 <sc-if value="{{ c.notGroup }}" hint-placeholder-val="{{ true }}">{{ c.initial }}</sc-if>
