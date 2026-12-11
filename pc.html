@@ -1123,8 +1123,8 @@ p,h1,h2,h3{margin:0}
 <div style="display: flex; flex-direction: column; align-items: center">
 <p style="margin-top: 84px; font-size: 20px; font-weight: 600; opacity: 0.92; text-shadow: 0 1px 6px rgba(0,0,0,0.25)">{{ lockDate }}</p>
 <p style="font-size: 100px; font-weight: 700; line-height: 1; letter-spacing: -2px; text-shadow: 0 2px 12px rgba(0,0,0,0.25)">{{ clock }}</p>
-<button aria-label="티켓 위젯: 티켓지갑 열기" onClick="{{ openFromWidget }}" style="margin-top: 16px; width: 64px; height: 64px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.22); color: #FFFFFF; display: flex; align-items: center; justify-content: center">
-<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v3a2 2 0 000 4v3H3v-3a2 2 0 000-4z"/><path d="M9 7v10" stroke-dasharray="2 2"/></svg>
+<button aria-label="티켓 위젯: 티켓지갑 열기" onClick="{{ openFromWidget }}" style="margin-top: 16px; width: 64px; height: 64px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.22); color: #FFFFFF; display: flex; align-items: center; justify-content: center; position: relative">
+<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v3a2 2 0 000 4v3H3v-3a2 2 0 000-4z"/><path d="M9 7v10" stroke-dasharray="2 2"/></svg><sc-if value="{{ hasLockCount }}" hint-placeholder-val="{{ true }}"><span aria-label="{{ lockCountLabel }}" style="position: absolute; top: -4px; right: -6px; min-width: 26px; height: 26px; padding: 0 7px; box-sizing: border-box; border-radius: 13px; background: #FF3B30; color: #FFFFFF; font-size: 15px; font-weight: 700; line-height: 26px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,0.3)">{{ lockCount }}</span></sc-if>
 </button>
 </div>
 <div style="position: absolute; left: 46px; right: 46px; bottom: 54px; display: flex; justify-content: space-between">
@@ -2946,6 +2946,7 @@ class Component extends DCLogic {
     var pr = s.prompt;
 
     var edge = s.edge;
+    var lockCount = s.tickets.filter(function (t) { return !t.gone; }).length;
     return {
       edgeZone: !!edge || (onApp && !!this.edgeBackFn()),
       edgeOn: !!edge, edgeSnap: edge ? edge.snap || '' : '', edgeX: edge ? edge.x.toFixed(1) : '0', edgeTr: edge ? edge.tr : 'none',
@@ -2968,7 +2969,7 @@ class Component extends DCLogic {
       appAnim: s.openFx === 'card' ? 'twFromCard .38s cubic-bezier(.2,.9,.3,1)' : (s.openFx === 'none' ? 'none' : 'twAppOpen .42s cubic-bezier(.2,.9,.3,1)'),
       swOn: !!s.sw, swOpacity: s.sw && s.sw.leaving ? 0 : 1, swCards: swCards,
       sideOn: !!s.side, sideX: s.side ? s.side.x.toFixed(1) : '0', sideTr: s.side ? s.side.tr : 'none', sideSnap: s.side ? s.side.snap : '',
-      isLock: s.screen === 'lock', isWallet: s.screen === 'wallet', isBook: s.screen === 'book', isPhotos: isPhotos,
+      isLock: s.screen === 'lock', hasLockCount: lockCount > 0, lockCount: lockCount > 99 ? '99+' : String(lockCount), lockCountLabel: '티켓 ' + lockCount + '장', isWallet: s.screen === 'wallet', isBook: s.screen === 'book', isPhotos: isPhotos,
       isMsg: isMsg, msgList: isMsg && !chat, chatOpen: !!chat, chatRows: chatRows, bubbles: bubbles,
       msgView: !!mv, mvFrom: mv ? mv.from : '', mvSnap: mvLk ? mvLk.snap : '', mvBg: mvLk ? (mvLk.snap ? '#FFFFFF' : mvLk.bg) : 'transparent',
       mvFilter: mvLk ? mvLk.filter : 'none', mvH: mvLk ? mvLk.h : 0, mvTop: mvLk ? Math.round((H - mvLk.h) / 2) : 0,
