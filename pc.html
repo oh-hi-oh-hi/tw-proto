@@ -1998,17 +1998,28 @@ class Component extends DCLogic {
   // 지금 화면을 사본으로 덮어 두고 실제 화면은 바로 이전 단계로 바꾼다. 손을 놓으면 사본이 밀려 나가거나(뒤로) 돌아온다(취소).
   edgeBackFn() {
     var s = this.state;
-    if (s.closing || s.opening || s.alert || s.editor || s.slide) return null;
+    if (s.closing || s.opening || s.alert || s.editor || s.slide || s.share || s.doneSheet || s.hud) return null;
     var self = this;
+    if (['book', 'photos', 'msg', 'wallet'].indexOf(s.screen) < 0) return null;
     if (s.screen === 'book') {
       var st = s.site;
-      if (st.paying || st.cancelling || st.ask || st.step === 'home') return null;
-      return function () { self.siteBack(); };
+      if (st.paying || st.cancelling || st.ask) return null;
+      if (st.step !== 'home') return function () { self.siteBack(); };
     }
-    if (s.screen === 'photos' && s.album && !s.viewer) return function () { self.setState({ album: null }); };
+    if (s.screen === 'photos' && s.viewer) return function () { self.setState({ viewer: null }); };
+    if (s.screen === 'photos' && s.album) return function () { self.setState({ album: null }); };
     if (s.screen === 'msg' && s.msg.view) return function () { self.setMsg({ view: null }); };
-    if (s.screen === 'msg' && s.msg.chat && !s.msg.picker) return function () { self.setState({ msg: startMsg() }); };
-    return null;
+    if (s.screen === 'msg' && s.msg.picker) return function () { self.setMsg({ picker: false, pick: null }); };
+    if (s.screen === 'msg' && s.msg.chat) return function () { self.setState({ msg: startMsg() }); };
+    if (s.screen === 'wallet' && s.sel) return function () { self.deselect(); };
+    // 앱의 첫 화면에서 밀면 홈 화면으로 돌아간다
+    return function () { self.edgeHome(); };
+  }
+  edgeHome() {
+    var s = this.state, app = s.screen;
+    var ret = this.ret && this.ret.app === app ? this.ret : { page: APP_PAGE[app] || 0, origin: ORIGIN[app] };
+    this.setState({ screen: 'home', page: ret.page, origin: ret.origin, homeDx: 0, menu: false, slide: null, side: null, drag: null, pend: null, alert: null,
+      recents: toFront(s.recents, app) });
   }
   edgeDown(e) {
     if (this.state.edge || !this.edgeBackFn()) return;
@@ -2029,7 +2040,7 @@ class Component extends DCLogic {
       var layer = screen && screen.querySelector('[data-app-layer]');
       if (!back || !layer) { this.g = null; return; }
       var s = this.state;
-      g.saved = { site: s.site, album: s.album, viewer: s.viewer, msg: s.msg };
+      g.saved = { site: s.site, album: s.album, viewer: s.viewer, msg: s.msg, screen: s.screen, sel: s.sel, page: s.page, origin: s.origin, recents: s.recents };
       g.started = true;
       var id = this.takeSnap(layer);
       back();
