@@ -61,31 +61,6 @@ html,body{margin:0;height:100%;background:#E6E7EB;overflow:hidden}
 .tap{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:rgba(0,0,0,.22);box-shadow:0 0 0 2px rgba(255,255,255,.9);opacity:0;z-index:60}
 .flash{position:absolute;inset:0;background:#FFFFFF;opacity:0;z-index:40}
 .thumb{position:absolute;left:0;top:0;width:200px;height:454px;transform-origin:0 0;border:4px solid #FFFFFF;box-sizing:border-box;border-radius:16px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.25);opacity:0;z-index:30}
-.box{position:absolute;left:68px;right:8px;bottom:12px;border-radius:14px;background:rgba(250,250,252,.98);box-shadow:0 6px 18px rgba(0,0,0,.2);padding:9px;box-sizing:border-box;opacity:0;z-index:35;font-size:9px}
-.box .r{display:flex;align-items:center;gap:6px}
-.box .ic{flex:none;width:20px;height:20px;border-radius:6px;background:linear-gradient(180deg,#F2554B,#D7362D)}
-.box .ok{flex:none;width:20px;height:20px;border-radius:50%;background:#34C759;color:#FFFFFF;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
-.box b{display:block;font-size:9.5px}
-.box .sub{color:#55565E}
-.box .link{color:#007AFF;font-weight:700}
-.box .bs{display:flex;gap:5px;margin-top:7px}
-.box .bs span{flex:1;height:22px;border-radius:11px;background:#E9E9EE;display:flex;align-items:center;justify-content:center;font-weight:700}
-.box .bs span.y{background:#111114;color:#FFFFFF}
-.sheet{position:absolute;left:0;right:0;bottom:0;height:170px;border-radius:14px 14px 0 0;background:#F2F2F7;transform:translateY(100%);z-index:45;padding:12px 10px;box-sizing:border-box}
-.sheet .hh{font-size:10px;font-weight:700;padding-bottom:9px;border-bottom:.5px solid rgba(60,60,67,.2)}
-.sheet .apps{display:flex;justify-content:space-between;padding:12px 2px 0}
-.sheet .apps span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:7px;color:#8E8E93}
-.sheet .apps i{width:32px;height:32px;border-radius:8px;background:#C7C7CC;opacity:.5}
-.sheet .apps span.w{color:#111114;font-weight:600}
-.sheet .apps span.w i{opacity:1;background:linear-gradient(180deg,#F2554B,#D7362D)}
-.added{position:absolute;inset:0;background:#FFFFFF;z-index:55;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:12px;font-weight:700;opacity:0}
-.added i{width:40px;height:40px;border-radius:50%;background:#34C759;color:#FFFFFF;font-style:normal;font-size:22px;display:flex;align-items:center;justify-content:center}
-.glow{position:absolute;top:0;bottom:0;width:44px;opacity:0;z-index:20}
-.glow.r{right:0;background:linear-gradient(90deg,rgba(255,59,48,0),rgba(255,59,48,.55))}
-.glow.l{left:0;background:linear-gradient(270deg,rgba(0,122,255,0),rgba(0,122,255,.5))}
-.glow em{position:absolute;top:210px;width:22px;height:22px;border-radius:50%;background:#FFFFFF;font-style:normal;font-size:12px;display:flex;align-items:center;justify-content:center}
-.glow.r em{right:8px;color:#FF3B30}
-.glow.l em{left:8px;color:#007AFF}
 
 /* 장면별 움직임(.on 이 붙을 때 처음부터) */
 .on .in1{animation:twUp .7s .2s cubic-bezier(.2,.9,.3,1) both}
@@ -96,82 +71,56 @@ html,body{margin:0;height:100%;background:#E6E7EB;overflow:hidden}
 @keyframes twFlash{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
 .on .thumb{animation:twThumb .6s .9s cubic-bezier(.22,.9,.25,1) both}
 @keyframes twThumb{from{opacity:1;transform:none}to{opacity:1;transform:translate(10px,330px) scale(.25)}}
-.on .box.p1{animation:twBox 4s 1.6s both}
-@keyframes twBox{0%{opacity:0;transform:translateY(40px)}8%{opacity:1;transform:none}100%{opacity:1}}
-.on.vA .p1{animation:twBoxOut 1.8s 1.6s both}
-@keyframes twBoxOut{0%{opacity:0;transform:translateY(40px)}16%{opacity:1;transform:none}90%{opacity:1}100%{opacity:0}}
-.on.vA .p2{animation:twShow .3s 3.4s both}
 @keyframes twShow{from{opacity:0}to{opacity:1}}
-.on.vA .tap{left:157px;top:422px;animation:twTap .6s 2.9s both}
 @keyframes twTap{0%{opacity:0;transform:scale(1.6)}40%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.8)}}
-.on.vC .tap.t1{left:36px;top:388px;animation:twTap .6s 1.9s both}
-.on.vC .sheet{animation:twSheet .4s 2.4s cubic-bezier(.2,.9,.3,1) both}
-@keyframes twSheet{to{transform:none}}
-.on.vC .tap.t2{left:136px;top:343px;animation:twTap .6s 3.5s both}
-.on.vC .added{animation:twShow .3s 4.1s both}
-.on.s3 .tap{left:100px;top:118px;animation:twTap .6s .8s both}
-.on.s3 .cA{animation:twPileA .6s 1.3s cubic-bezier(.2,.9,.3,1) both}
-.on.s3 .cB{z-index:5;animation:twPick .6s 1.3s cubic-bezier(.2,.9,.3,1) both}
-.on.s3 .cC{animation:twPileC .6s 1.3s cubic-bezier(.2,.9,.3,1) both}
-.on.s3 .hd{animation:twHide .4s 1.3s both}
-@keyframes twPick{to{transform:translateY(-62px)}}
-@keyframes twPileA{to{transform:translateY(336px) scale(.94)}}
-@keyframes twPileC{to{transform:translateY(316px) scale(.97)}}
-@keyframes twHide{to{opacity:0}}
-.on.s4 .cC{animation:twDelR 2.2s .6s ease-in-out both}
-@keyframes twDelR{0%{transform:none}55%{transform:translateX(150px)}75%{transform:translateX(150px)}100%{transform:translateX(320px)}}
-.on.s4 .glow.r{animation:twGlow 2.1s .9s both}
-@keyframes twGlow{0%{opacity:0}30%{opacity:1}80%{opacity:1}100%{opacity:0}}
-.on.s4 .cB{animation:twDelL 2.2s 3.1s ease-in-out both}
-@keyframes twDelL{0%{transform:none}55%{transform:translateX(-150px)}75%{transform:translateX(-150px)}100%{transform:translateX(-320px)}}
-.on.s4 .glow.l{animation:twGlow 2.1s 3.4s both}
-.on.s4 .tap.t1{left:110px;top:200px;animation:twDrag1 1.4s .6s ease-in-out both}
-@keyframes twDrag1{0%{opacity:0}15%{opacity:1;transform:none}85%{opacity:1;transform:translateX(150px)}100%{opacity:0;transform:translateX(150px)}}
-.on.s4 .tap.t2{left:110px;top:150px;animation:twDrag2 1.4s 3.1s ease-in-out both}
-@keyframes twDrag2{0%{opacity:0}15%{opacity:1;transform:none}85%{opacity:1;transform:translateX(-150px)}100%{opacity:0;transform:translateX(-150px)}}
+/* 2장면: 캡처 → 잠금 화면 위젯 → 바로 티켓 */
+.lk{position:absolute;inset:0;z-index:48;opacity:0;color:#FFFFFF;text-align:center;background:radial-gradient(9% 5% at 12% 42%,rgba(255,214,140,.9) 0%,rgba(255,214,140,0) 100%),radial-gradient(7% 4% at 86% 35%,rgba(255,226,170,.75) 0%,rgba(255,226,170,0) 100%),linear-gradient(180deg,#DAD7D1 0%,#CCC5BB 20%,#AD9886 40%,#75604F 60%,#43352C 80%,#2B231E 100%)}
+.lk .ld{margin-top:42px;font-size:10px;font-weight:600}
+.lk .lt{font-size:50px;font-weight:700;line-height:56px;letter-spacing:-1px}
+.lk .wg{margin:10px auto 0;width:158px;height:46px;border-radius:14px;background:rgba(255,255,255,.3);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:flex;align-items:center;gap:8px;padding:0 10px;box-sizing:border-box;text-align:left;font-size:8px}
+.lk .wg i{flex:none;width:26px;height:26px;border-radius:7px;background:linear-gradient(180deg,#F2554B,#D7362D)}
+.lk .wg b{display:block;font-size:9px;margin-bottom:1px}
+.lk .bt{position:absolute;left:50%;bottom:8px;width:70px;height:4px;margin-left:-35px;border-radius:2px;background:#FFFFFF}
+.wb{position:absolute;inset:0;z-index:50;background:#FFFFFF;opacity:0}
+.big{position:absolute;inset:0;z-index:51;opacity:0}
+.big .card{top:36px;height:360px}
+.big .qr{width:96px;height:96px;margin-top:26px}
+.on.s2 .lk{animation:twLk .45s 2.1s cubic-bezier(.2,.9,.3,1) both}
+@keyframes twLk{from{opacity:0;transform:translateY(-30px)}to{opacity:1;transform:none}}
+.on.s2 .tap{left:100px;top:147px;animation:twTap .6s 3.3s both}
+.on.s2 .wb{animation:twShow .25s 3.8s both}
+.on.s2 .big{transform-origin:100px 147px;animation:twBig .5s 3.8s cubic-bezier(.2,.9,.3,1) both}
+@keyframes twBig{from{opacity:0;transform:scale(.25)}to{opacity:1;transform:none}}
 </style>
 <script>
 (function(){
 function fit(){var w=innerWidth,h=innerHeight,f=Math.min((w-60)/402,(h-60)/874,1.3),st=document.documentElement.style;st.setProperty('--fit',f);st.setProperty('--x',((w-402*f)/2)+'px');st.setProperty('--y',((h-874*f)/2)+'px');}
 fit();addEventListener('resize',fit);
-var CODE={ask:'A',auto:'B',share:'C'};
 var cur=null,scene=0,timer=null;
-var CAP={
-  s1:'티켓지갑은 모바일 티켓을 <b>한곳에 모아 두는 앱</b>이에요.',
-  ask:'예매 완료 화면을 캡처하면 <b>“지갑에 넣을까요?”</b>가 떠요. 넣기를 누르면 들어가요.',
-  auto:'예매 완료 화면을 캡처하면 <b>티켓지갑에 바로</b> 들어가요. 넣고 싶지 않으면 되돌리기를 누르세요.',
-  share:'예매 완료 화면을 캡처한 뒤 미리보기를 눌러 <b>공유 → 티켓지갑</b>을 고르면 들어가요.',
-  s3:'입장할 때는 티켓지갑을 열고, <b>보여 줄 티켓을 눌러</b> 크게 띄워요.',
-  s4:'다 쓴 티켓은 <b>오른쪽 끝으로 밀면 삭제</b>, <b>왼쪽 끝으로 밀면 사진 앱에 보관</b>돼요.'
-};
-var LEN=[4200,5600,3800,5800];
+var CAP=[
+  '티켓지갑은 모바일 티켓을 <b>한곳에 모아 두는 앱</b>이에요.',
+  '티켓을 캡처해서 넣으면 <b>잠금 화면에서 바로</b> 꺼내 보여 줄 수 있어요.'
+];
+var LEN=[4200,6500];
 function card(cls,ring,top,qr){return '<div class="card '+cls+'" style="top:'+top+'px;box-shadow:inset 0 0 0 2px '+ring+',0 -2px 14px '+ring+'88"><div class="bar">MOBILE TICKET<b>뮤지컬 〈푸른 등대〉</b></div><div class="ln" style="width:60%"></div><div class="ln" style="width:44%"></div><div class="ln" style="width:52%"></div>'+(qr?'<div class="qr"></div>':'')+'</div>';}
 function ticket(){return '<div class="tk"><div class="top">‹ 예매 완료</div>'+card('','#FFFFFF',72,true)+'</div>';}
-var stack=function(){return '<div class="hd">티켓</div>'+card('cA','#ED4545',72,false)+card('cB','#2EB366',104,false)+card('cC','#8F5CEB',136,true);};
 function build(){
   var sc=document.querySelector('#tw-intro .tw-sc');if(!sc)return;
-  var v=cur||'ask';
-  var two='<div class="sc s2 v'+CODE[v]+'">'+ticket()+'<div class="flash"></div><div class="thumb">'+ticket()+'</div>';
-  if(v==='ask')two+='<div class="box p1"><div class="r"><span class="ic"></span><span><b>티켓이 감지되었어요</b><span class="sub">지갑에 넣을까요?</span></span></div><div class="bs"><span>안 넣기</span><span class="y">넣기</span></div></div><div class="box p2"><div class="r"><span class="ok">✓</span><b>티켓지갑에 넣었어요</b></div></div><div class="tap"></div>';
-  if(v==='auto')two+='<div class="box p1"><div class="r"><span class="ok">✓</span><span><b>티켓지갑에 넣었어요</b><span class="link">되돌리기</span></span></div></div>';
-  if(v==='share')two+='<div class="tap t1"></div><div class="sheet"><div class="hh">사진 1장</div><div class="apps"><span><i></i>AirDrop</span><span><i></i>메시지</span><span><i></i>메일</span><span class="w"><i></i>티켓지갑</span><span><i></i>메모</span></div></div><div class="tap t2"></div><div class="added"><i>✓</i>티켓지갑에 넣었어요</div>';
-  two+='</div>';
   sc.innerHTML='<div class="isl"></div>'+
     '<div class="sc s1"><div class="hd">티켓</div>'+card('in1','#ED4545',72,false)+card('in2','#2EB366',104,false)+card('in3','#8F5CEB',136,true)+'</div>'+
-    two+
-    '<div class="sc s3">'+stack()+'<div class="tap"></div></div>'+
-    '<div class="sc s4">'+stack()+'<div class="glow r"><em>✕</em></div><div class="glow l"><em>▣</em></div><div class="tap t1"></div><div class="tap t2"></div></div>';
+    '<div class="sc s2">'+ticket()+'<div class="flash"></div><div class="thumb">'+ticket()+'</div>'+
+    '<div class="lk"><div class="ld">12월 11일 금요일</div><div class="lt">9:41</div><div class="wg"><i></i><span><b>뮤지컬 〈푸른 등대〉</b>1월 16일 (토) 14:00</span></div><div class="bt"></div></div>'+
+    '<div class="tap"></div><div class="wb"></div><div class="big">'+card('','#FFFFFF',36,true)+'</div></div>';
 }
 function show(i){
   scene=i;clearTimeout(timer);
   var scs=document.querySelectorAll('#tw-intro .sc');
   for(var k=0;k<scs.length;k++){scs[k].classList.remove('on');}
   var el=scs[i];if(!el)return;void el.offsetWidth;el.classList.add('on');
-  var key=['s1',cur||'ask','s3','s4'][i];
-  document.querySelector('#tw-intro .tw-cap').innerHTML=CAP[key];
+  document.querySelector('#tw-intro .tw-cap').innerHTML=CAP[i];
   var ds=document.querySelectorAll('#tw-intro .tw-dots span');
   for(var j=0;j<ds.length;j++){ds[j].className=j<i?'done':(j===i?'now':'');ds[j].style.setProperty('--d',LEN[j]+'ms');var b=ds[j].firstChild;b.style.animation='none';void b.offsetWidth;b.style.animation='';}
-  if(i<3)timer=setTimeout(function(){show(i+1);},LEN[i]);
+  if(i<CAP.length-1)timer=setTimeout(function(){show(i+1);},LEN[i]);
 }
 window.__twIntro={show:show,stop:function(){clearTimeout(timer);}};
 function openIntro(){var o=document.getElementById('tw-intro');o.classList.remove('hide');build();show(0);}
@@ -181,12 +130,12 @@ function startTest(){
   document.getElementById('tw-intro').classList.add('hide');
 }
 function mark(){var bs=document.querySelectorAll('#tw-set [data-v]');for(var i=0;i<bs.length;i++)bs[i].className=bs[i].getAttribute('data-v')===cur?'on':'';}
-addEventListener('tw-mode',function(e){var first=!cur;cur=e.detail;mark();var o=document.getElementById('tw-intro');if(first&&o&&!o.classList.contains('hide')){build();show(0);}});
+addEventListener('tw-mode',function(e){cur=e.detail;mark();});
 addEventListener('DOMContentLoaded',function(){
   var intro=document.createElement('div');intro.id='tw-intro';intro.className='tw-ui';
   intro.innerHTML='<div class="tw-in-wrap"><div class="tw-ph"><div class="tw-sc"></div></div>'+
    '<div class="tw-in-text"><h1>티켓지갑은 이런 앱이에요</h1><div class="tw-cap"></div>'+
-   '<div class="tw-dots"><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span></div>'+
+   '<div class="tw-dots"><span><i></i></span><span><i></i></span></div>'+
    '<div class="tw-how-t">테스트 화면 조작법</div>'+
    '<ul class="tw-how"><li><b>캡처</b> 휴대폰 화면 위에 떠 있는 동그란 버튼을 눌러요</li><li><b>홈 화면</b> 화면 맨 아래 막대를 위로 끌어 올려요</li><li><b>뒤로 가기</b> 화면 왼쪽 가장자리에서 오른쪽으로 끌어요</li></ul>'+
    '<div class="tw-btns"><button class="tw-start" type="button">테스트 시작</button><button class="tw-again" type="button">다시 보기</button></div></div></div>';
