@@ -8,31 +8,206 @@
 <style>
 html,body{margin:0;height:100%;background:#E6E7EB;overflow:hidden}
 #dc-root{position:absolute;left:0;top:0;width:402px;height:874px;transform-origin:0 0;transform:translate(var(--x,0px),var(--y,0px)) scale(var(--fit,1));border-radius:58px;overflow:hidden;box-shadow:0 0 0 12px #1C1C1E,0 0 0 13px #48484A,0 30px 70px rgba(0,0,0,.3)}
-#tw-ver{position:fixed;left:20px;top:20px;z-index:10;width:200px;padding:14px;border-radius:16px;background:#FFFFFF;box-shadow:0 4px 20px rgba(0,0,0,.08);font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;color:#111114;opacity:.45;transition:opacity .2s}
-#tw-ver:hover,#tw-ver:focus-within{opacity:1}
-#tw-ver p{margin:0 0 10px;font-size:12px;font-weight:600;color:#6B6C74}
-#tw-ver button{display:block;width:100%;margin:0 0 6px;padding:9px 12px;border:0;border-radius:10px;background:#F2F2F5;text-align:left;font:inherit;font-size:14px;font-weight:600;color:#111114;cursor:pointer}
-#tw-ver button span{display:block;margin-top:2px;font-size:12px;font-weight:400;color:#6B6C74}
-#tw-ver button.on{background:#1C1C1E;color:#FFFFFF}
-#tw-ver button.on span{color:#C7C7CC}
-#tw-ver button.reset{margin:10px 0 0;background:transparent;box-shadow:inset 0 0 0 1px #D1D1D6;font-weight:500;text-align:center}
+.tw-ui{font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;color:#111114;-webkit-font-smoothing:antialiased}
+.tw-ui button{font:inherit;cursor:pointer}
+
+/* 설정(진행자용) */
+#tw-gear{position:fixed;right:18px;top:18px;z-index:40;width:38px;height:38px;border:0;border-radius:50%;background:rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;color:#8E8E93;opacity:.55;transition:opacity .2s}
+#tw-gear:hover,#tw-gear.open{opacity:1}
+#tw-set{position:fixed;right:18px;top:64px;z-index:41;width:220px;padding:14px;border-radius:16px;background:#FFFFFF;box-shadow:0 10px 30px rgba(0,0,0,.14);display:none}
+#tw-set.open{display:block}
+#tw-set p{margin:0 0 8px;font-size:12px;font-weight:600;color:#6B6C74}
+#tw-set .seg{display:flex;gap:6px;margin-bottom:12px}
+#tw-set .seg button{flex:1;height:40px;border:0;border-radius:10px;background:#F2F2F5;font-size:16px;font-weight:700;color:#111114}
+#tw-set .seg button.on{background:#1C1C1E;color:#FFFFFF}
+#tw-set .wide{display:block;width:100%;height:38px;border:0;border-radius:10px;background:transparent;box-shadow:inset 0 0 0 1px #D1D1D6;font-size:14px;font-weight:500;color:#111114}
+
+/* 소개 화면 */
+#tw-intro{position:fixed;inset:0;z-index:30;background:#F5F5F7;display:flex;align-items:center;justify-content:center;overflow:auto}
+#tw-intro.hide{display:none}
+.tw-in-wrap{display:flex;align-items:center;gap:56px;padding:32px}
+.tw-in-text{width:360px;display:flex;flex-direction:column;gap:18px}
+.tw-in-text h1{margin:0;font-size:30px;font-weight:800;letter-spacing:-.5px;line-height:1.25}
+.tw-cap{min-height:84px;word-break:keep-all;font-size:19px;font-weight:600;line-height:1.5;letter-spacing:-.2px}
+.tw-cap b{color:#D7362D}
+.tw-dots{display:flex;gap:6px}
+.tw-dots span{width:22px;height:4px;border-radius:2px;background:#D1D1D6;overflow:hidden;position:relative}
+.tw-dots span i{position:absolute;left:0;top:0;bottom:0;width:0;background:#111114}
+.tw-dots span.done i{width:100%}
+.tw-dots span.now i{animation:twBar var(--d) linear forwards}
+@keyframes twBar{to{width:100%}}
+.tw-how{margin:4px 0 0;padding:14px 16px;border-radius:14px;background:#FFFFFF;list-style:none;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.45;color:#3A3A3C}
+.tw-how b{color:#111114}
+.tw-how-t{font-size:13px;font-weight:700;color:#6B6C74;margin-bottom:-10px}
+.tw-btns{display:flex;gap:10px;align-items:center}
+.tw-start{height:54px;padding:0 30px;border:0;border-radius:27px;background:#111114;color:#FFFFFF;font-size:17px;font-weight:700}
+.tw-again{height:54px;padding:0 18px;border:0;background:transparent;color:#6B6C74;font-size:15px;font-weight:600}
+
+/* 소개 애니메이션: 작은 휴대폰 */
+.tw-ph{position:relative;width:216px;height:470px;border-radius:38px;background:#1C1C1E;padding:8px;box-sizing:border-box;box-shadow:0 24px 60px rgba(0,0,0,.22);flex:none}
+.tw-sc{position:relative;width:100%;height:100%;border-radius:30px;overflow:hidden;background:#FFFFFF}
+.tw-sc .isl{position:absolute;left:50%;top:8px;width:58px;height:17px;margin-left:-29px;border-radius:9px;background:#000;z-index:50}
+.sc{position:absolute;inset:0;opacity:0}
+.sc.on{opacity:1}
+.hd{position:absolute;left:14px;top:36px;font-size:19px;font-weight:800}
+.card{position:absolute;left:10px;right:10px;height:300px;border-radius:12px;background:#FFFFFF;overflow:hidden}
+.card .bar{height:44px;background:#14395E;padding:8px 10px;box-sizing:border-box;color:#FFFFFF;font-size:7px;font-weight:700;letter-spacing:1px}
+.card .bar b{display:block;font-size:11px;letter-spacing:0;margin-top:3px}
+.card .ln{height:6px;border-radius:3px;background:#E3E4E8;margin:9px 12px 0}
+.card .qr{width:64px;height:64px;margin:16px auto 0;background:repeating-conic-gradient(#111114 0 25%,#FFFFFF 0 50%) 0 0/12px 12px;border:5px solid #111114;box-sizing:border-box}
+.tk{position:absolute;inset:0;background:#F4F5F7}
+.tk .top{position:absolute;left:0;right:0;top:0;height:58px;background:#FFFFFF;font-size:10px;font-weight:700;padding:36px 0 0 14px;box-sizing:border-box}
+.tk .card{top:72px;height:260px}
+.tap{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:rgba(0,0,0,.22);box-shadow:0 0 0 2px rgba(255,255,255,.9);opacity:0;z-index:60}
+.flash{position:absolute;inset:0;background:#FFFFFF;opacity:0;z-index:40}
+.thumb{position:absolute;left:0;top:0;width:200px;height:454px;transform-origin:0 0;border:4px solid #FFFFFF;box-sizing:border-box;border-radius:16px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.25);opacity:0;z-index:30}
+.box{position:absolute;left:68px;right:8px;bottom:12px;border-radius:14px;background:rgba(250,250,252,.98);box-shadow:0 6px 18px rgba(0,0,0,.2);padding:9px;box-sizing:border-box;opacity:0;z-index:35;font-size:9px}
+.box .r{display:flex;align-items:center;gap:6px}
+.box .ic{flex:none;width:20px;height:20px;border-radius:6px;background:linear-gradient(180deg,#F2554B,#D7362D)}
+.box .ok{flex:none;width:20px;height:20px;border-radius:50%;background:#34C759;color:#FFFFFF;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.box b{display:block;font-size:9.5px}
+.box .sub{color:#55565E}
+.box .link{color:#007AFF;font-weight:700}
+.box .bs{display:flex;gap:5px;margin-top:7px}
+.box .bs span{flex:1;height:22px;border-radius:11px;background:#E9E9EE;display:flex;align-items:center;justify-content:center;font-weight:700}
+.box .bs span.y{background:#111114;color:#FFFFFF}
+.sheet{position:absolute;left:0;right:0;bottom:0;height:170px;border-radius:14px 14px 0 0;background:#F2F2F7;transform:translateY(100%);z-index:45;padding:12px 10px;box-sizing:border-box}
+.sheet .hh{font-size:10px;font-weight:700;padding-bottom:9px;border-bottom:.5px solid rgba(60,60,67,.2)}
+.sheet .apps{display:flex;justify-content:space-between;padding:12px 2px 0}
+.sheet .apps span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:7px;color:#8E8E93}
+.sheet .apps i{width:32px;height:32px;border-radius:8px;background:#C7C7CC;opacity:.5}
+.sheet .apps span.w{color:#111114;font-weight:600}
+.sheet .apps span.w i{opacity:1;background:linear-gradient(180deg,#F2554B,#D7362D)}
+.added{position:absolute;inset:0;background:#FFFFFF;z-index:55;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:12px;font-weight:700;opacity:0}
+.added i{width:40px;height:40px;border-radius:50%;background:#34C759;color:#FFFFFF;font-style:normal;font-size:22px;display:flex;align-items:center;justify-content:center}
+.glow{position:absolute;top:0;bottom:0;width:44px;opacity:0;z-index:20}
+.glow.r{right:0;background:linear-gradient(90deg,rgba(255,59,48,0),rgba(255,59,48,.55))}
+.glow.l{left:0;background:linear-gradient(270deg,rgba(0,122,255,0),rgba(0,122,255,.5))}
+.glow em{position:absolute;top:210px;width:22px;height:22px;border-radius:50%;background:#FFFFFF;font-style:normal;font-size:12px;display:flex;align-items:center;justify-content:center}
+.glow.r em{right:8px;color:#FF3B30}
+.glow.l em{left:8px;color:#007AFF}
+
+/* 장면별 움직임(.on 이 붙을 때 처음부터) */
+.on .in1{animation:twUp .7s .2s cubic-bezier(.2,.9,.3,1) both}
+.on .in2{animation:twUp .7s .8s cubic-bezier(.2,.9,.3,1) both}
+.on .in3{animation:twUp .7s 1.4s cubic-bezier(.2,.9,.3,1) both}
+@keyframes twUp{from{transform:translateY(480px)}to{transform:none}}
+.on .flash{animation:twFlash .35s .7s ease both}
+@keyframes twFlash{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+.on .thumb{animation:twThumb .6s .9s cubic-bezier(.22,.9,.25,1) both}
+@keyframes twThumb{from{opacity:1;transform:none}to{opacity:1;transform:translate(10px,330px) scale(.25)}}
+.on .box.p1{animation:twBox 4s 1.6s both}
+@keyframes twBox{0%{opacity:0;transform:translateY(40px)}8%{opacity:1;transform:none}100%{opacity:1}}
+.on.vA .p1{animation:twBoxOut 1.8s 1.6s both}
+@keyframes twBoxOut{0%{opacity:0;transform:translateY(40px)}16%{opacity:1;transform:none}90%{opacity:1}100%{opacity:0}}
+.on.vA .p2{animation:twShow .3s 3.4s both}
+@keyframes twShow{from{opacity:0}to{opacity:1}}
+.on.vA .tap{left:157px;top:422px;animation:twTap .6s 2.9s both}
+@keyframes twTap{0%{opacity:0;transform:scale(1.6)}40%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.8)}}
+.on.vC .tap.t1{left:36px;top:388px;animation:twTap .6s 1.9s both}
+.on.vC .sheet{animation:twSheet .4s 2.4s cubic-bezier(.2,.9,.3,1) both}
+@keyframes twSheet{to{transform:none}}
+.on.vC .tap.t2{left:136px;top:343px;animation:twTap .6s 3.5s both}
+.on.vC .added{animation:twShow .3s 4.1s both}
+.on.s3 .tap{left:100px;top:118px;animation:twTap .6s .8s both}
+.on.s3 .cA{animation:twPileA .6s 1.3s cubic-bezier(.2,.9,.3,1) both}
+.on.s3 .cB{z-index:5;animation:twPick .6s 1.3s cubic-bezier(.2,.9,.3,1) both}
+.on.s3 .cC{animation:twPileC .6s 1.3s cubic-bezier(.2,.9,.3,1) both}
+.on.s3 .hd{animation:twHide .4s 1.3s both}
+@keyframes twPick{to{transform:translateY(-62px)}}
+@keyframes twPileA{to{transform:translateY(336px) scale(.94)}}
+@keyframes twPileC{to{transform:translateY(316px) scale(.97)}}
+@keyframes twHide{to{opacity:0}}
+.on.s4 .cC{animation:twDelR 2.2s .6s ease-in-out both}
+@keyframes twDelR{0%{transform:none}55%{transform:translateX(150px)}75%{transform:translateX(150px)}100%{transform:translateX(320px)}}
+.on.s4 .glow.r{animation:twGlow 2.1s .9s both}
+@keyframes twGlow{0%{opacity:0}30%{opacity:1}80%{opacity:1}100%{opacity:0}}
+.on.s4 .cB{animation:twDelL 2.2s 3.1s ease-in-out both}
+@keyframes twDelL{0%{transform:none}55%{transform:translateX(-150px)}75%{transform:translateX(-150px)}100%{transform:translateX(-320px)}}
+.on.s4 .glow.l{animation:twGlow 2.1s 3.4s both}
+.on.s4 .tap.t1{left:110px;top:200px;animation:twDrag1 1.4s .6s ease-in-out both}
+@keyframes twDrag1{0%{opacity:0}15%{opacity:1;transform:none}85%{opacity:1;transform:translateX(150px)}100%{opacity:0;transform:translateX(150px)}}
+.on.s4 .tap.t2{left:110px;top:150px;animation:twDrag2 1.4s 3.1s ease-in-out both}
+@keyframes twDrag2{0%{opacity:0}15%{opacity:1;transform:none}85%{opacity:1;transform:translateX(-150px)}100%{opacity:0;transform:translateX(-150px)}}
 </style>
 <script>
 (function(){
 function fit(){var w=innerWidth,h=innerHeight,f=Math.min((w-60)/402,(h-60)/874,1.3),st=document.documentElement.style;st.setProperty('--fit',f);st.setProperty('--x',((w-402*f)/2)+'px');st.setProperty('--y',((h-874*f)/2)+'px');}
 fit();addEventListener('resize',fit);
-var cur=null;
-function mark(){var bs=document.querySelectorAll('#tw-ver [data-v]');for(var i=0;i<bs.length;i++)bs[i].className=bs[i].getAttribute('data-v')===cur?'on':'';}
-addEventListener('tw-mode',function(e){cur=e.detail;mark();});
+var CODE={ask:'A',auto:'B',share:'C'};
+var cur=null,scene=0,timer=null;
+var CAP={
+  s1:'티켓지갑은 모바일 티켓을 <b>한곳에 모아 두는 앱</b>이에요.',
+  ask:'예매 완료 화면을 캡처하면 <b>“지갑에 넣을까요?”</b>가 떠요. 넣기를 누르면 들어가요.',
+  auto:'예매 완료 화면을 캡처하면 <b>티켓지갑에 바로</b> 들어가요. 넣고 싶지 않으면 되돌리기를 누르세요.',
+  share:'예매 완료 화면을 캡처한 뒤 미리보기를 눌러 <b>공유 → 티켓지갑</b>을 고르면 들어가요.',
+  s3:'입장할 때는 티켓지갑을 열고, <b>보여 줄 티켓을 눌러</b> 크게 띄워요.',
+  s4:'다 쓴 티켓은 <b>오른쪽 끝으로 밀면 삭제</b>, <b>왼쪽 끝으로 밀면 사진 앱에 보관</b>돼요.'
+};
+var LEN=[4200,5600,3800,5800];
+function card(cls,ring,top,qr){return '<div class="card '+cls+'" style="top:'+top+'px;box-shadow:inset 0 0 0 2px '+ring+',0 -2px 14px '+ring+'88"><div class="bar">MOBILE TICKET<b>뮤지컬 〈푸른 등대〉</b></div><div class="ln" style="width:60%"></div><div class="ln" style="width:44%"></div><div class="ln" style="width:52%"></div>'+(qr?'<div class="qr"></div>':'')+'</div>';}
+function ticket(){return '<div class="tk"><div class="top">‹ 예매 완료</div>'+card('','#FFFFFF',72,true)+'</div>';}
+var stack=function(){return '<div class="hd">티켓</div>'+card('cA','#ED4545',72,false)+card('cB','#2EB366',104,false)+card('cC','#8F5CEB',136,true);};
+function build(){
+  var sc=document.querySelector('#tw-intro .tw-sc');if(!sc)return;
+  var v=cur||'ask';
+  var two='<div class="sc s2 v'+CODE[v]+'">'+ticket()+'<div class="flash"></div><div class="thumb">'+ticket()+'</div>';
+  if(v==='ask')two+='<div class="box p1"><div class="r"><span class="ic"></span><span><b>티켓이 감지되었어요</b><span class="sub">지갑에 넣을까요?</span></span></div><div class="bs"><span>안 넣기</span><span class="y">넣기</span></div></div><div class="box p2"><div class="r"><span class="ok">✓</span><b>티켓지갑에 넣었어요</b></div></div><div class="tap"></div>';
+  if(v==='auto')two+='<div class="box p1"><div class="r"><span class="ok">✓</span><span><b>티켓지갑에 넣었어요</b><span class="link">되돌리기</span></span></div></div>';
+  if(v==='share')two+='<div class="tap t1"></div><div class="sheet"><div class="hh">사진 1장</div><div class="apps"><span><i></i>AirDrop</span><span><i></i>메시지</span><span><i></i>메일</span><span class="w"><i></i>티켓지갑</span><span><i></i>메모</span></div></div><div class="tap t2"></div><div class="added"><i>✓</i>티켓지갑에 넣었어요</div>';
+  two+='</div>';
+  sc.innerHTML='<div class="isl"></div>'+
+    '<div class="sc s1"><div class="hd">티켓</div>'+card('in1','#ED4545',72,false)+card('in2','#2EB366',104,false)+card('in3','#8F5CEB',136,true)+'</div>'+
+    two+
+    '<div class="sc s3">'+stack()+'<div class="tap"></div></div>'+
+    '<div class="sc s4">'+stack()+'<div class="glow r"><em>✕</em></div><div class="glow l"><em>▣</em></div><div class="tap t1"></div><div class="tap t2"></div></div>';
+}
+function show(i){
+  scene=i;clearTimeout(timer);
+  var scs=document.querySelectorAll('#tw-intro .sc');
+  for(var k=0;k<scs.length;k++){scs[k].classList.remove('on');}
+  var el=scs[i];if(!el)return;void el.offsetWidth;el.classList.add('on');
+  var key=['s1',cur||'ask','s3','s4'][i];
+  document.querySelector('#tw-intro .tw-cap').innerHTML=CAP[key];
+  var ds=document.querySelectorAll('#tw-intro .tw-dots span');
+  for(var j=0;j<ds.length;j++){ds[j].className=j<i?'done':(j===i?'now':'');ds[j].style.setProperty('--d',LEN[j]+'ms');var b=ds[j].firstChild;b.style.animation='none';void b.offsetWidth;b.style.animation='';}
+  if(i<3)timer=setTimeout(function(){show(i+1);},LEN[i]);
+}
+window.__twIntro={show:show,stop:function(){clearTimeout(timer);}};
+function openIntro(){var o=document.getElementById('tw-intro');o.classList.remove('hide');build();show(0);}
+function startTest(){
+  clearTimeout(timer);
+  if(window.__tw&&cur)window.__tw.setMode(cur);
+  document.getElementById('tw-intro').classList.add('hide');
+}
+function mark(){var bs=document.querySelectorAll('#tw-set [data-v]');for(var i=0;i<bs.length;i++)bs[i].className=bs[i].getAttribute('data-v')===cur?'on':'';}
+addEventListener('tw-mode',function(e){var first=!cur;cur=e.detail;mark();var o=document.getElementById('tw-intro');if(first&&o&&!o.classList.contains('hide')){build();show(0);}});
 addEventListener('DOMContentLoaded',function(){
-var box=document.createElement('div');box.id='tw-ver';
-box.innerHTML='<p>진행자용 · 버전 전환</p>'+
-'<button data-v="ask">묻기<span>캡처하면 넣을지 물어요</span></button>'+
-'<button data-v="auto">자동<span>바로 넣고, 되돌리기 가능</span></button>'+
-'<button data-v="share">공유로 넣기<span>묻지 않아요. 공유 버튼으로 직접 넣기</span></button>'+
-'<button class="reset" data-reset="1">처음부터 다시</button>';
-box.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||!window.__tw)return;var v=b.getAttribute('data-v')||cur;if(b.getAttribute('data-reset')||v!==cur){window.__tw.setMode(v);}});
-document.body.appendChild(box);mark();
+  var intro=document.createElement('div');intro.id='tw-intro';intro.className='tw-ui';
+  intro.innerHTML='<div class="tw-in-wrap"><div class="tw-ph"><div class="tw-sc"></div></div>'+
+   '<div class="tw-in-text"><h1>티켓지갑은 이런 앱이에요</h1><div class="tw-cap"></div>'+
+   '<div class="tw-dots"><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span></div>'+
+   '<div class="tw-how-t">테스트 화면 조작법</div>'+
+   '<ul class="tw-how"><li><b>캡처</b> 휴대폰 화면 위에 떠 있는 동그란 버튼을 눌러요</li><li><b>홈 화면</b> 화면 맨 아래 막대를 위로 끌어 올려요</li><li><b>뒤로 가기</b> 화면 왼쪽 가장자리에서 오른쪽으로 끌어요</li></ul>'+
+   '<div class="tw-btns"><button class="tw-start" type="button">테스트 시작</button><button class="tw-again" type="button">다시 보기</button></div></div></div>';
+  intro.querySelector('.tw-start').addEventListener('click',startTest);
+  intro.querySelector('.tw-again').addEventListener('click',function(){show(0);});
+  document.body.appendChild(intro);
+  var gear=document.createElement('button');gear.id='tw-gear';gear.className='tw-ui';gear.type='button';gear.setAttribute('aria-label','설정');
+  gear.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>';
+  var set=document.createElement('div');set.id='tw-set';set.className='tw-ui';
+  set.innerHTML='<p>버전</p><div class="seg"><button type="button" data-v="ask">A</button><button type="button" data-v="auto">B</button><button type="button" data-v="share">C</button></div><button type="button" class="wide">처음 화면으로</button>';
+  gear.addEventListener('click',function(e){e.stopPropagation();set.classList.toggle('open');gear.classList.toggle('open');});
+  set.addEventListener('click',function(e){
+    e.stopPropagation();var b=e.target.closest('button');if(!b)return;
+    var v=b.getAttribute('data-v');
+    if(v){cur=v;mark();if(window.__tw)window.__tw.setMode(v);}
+    set.classList.remove('open');gear.classList.remove('open');
+    openIntro();
+  });
+  document.addEventListener('click',function(){set.classList.remove('open');gear.classList.remove('open');});
+  document.body.appendChild(gear);document.body.appendChild(set);
+  mark();openIntro();
 });
 })();
 </script>
@@ -841,10 +1016,13 @@ var MISREAD = true;
 var MODE_SWITCH = true;
 // ask: 캡처하면 묻기 · auto: 바로 넣기 · share: 묻지 않음(캡처·사진 앱의 공유 버튼으로 직접 넣기)
 var MODES = ['ask', 'auto', 'share'];
+// 참가자가 주소를 봐도 버전을 모르게 a·b·c 로 적는다
+var MODE_CODE = { ask: 'a', auto: 'b', share: 'c' };
+var CODE_MODE = { a: 'ask', b: 'auto', c: 'share', gallery: 'share' };
 function startMode() {
   var m = AUTO_ADD ? 'auto' : (ASK_DEFAULT ? 'ask' : 'share');
   if (MODE_SWITCH) {
-    try { var v = new URLSearchParams(location.search).get('v'); if (v === 'gallery') v = 'share'; if (MODES.indexOf(v) >= 0) m = v; } catch (err) {}
+    try { var v = new URLSearchParams(location.search).get('v'); if (CODE_MODE[v]) v = CODE_MODE[v]; if (MODES.indexOf(v) >= 0) m = v; } catch (err) {}
   }
   return m;
 }
@@ -2137,7 +2315,7 @@ class Component extends DCLogic {
   // PC 유티: 버전을 바꾸면 처음 상태(잠금 화면)부터 다시 시작한다
   setMode(m) {
     if (MODES.indexOf(m) < 0) return;
-    try { history.replaceState(null, '', location.pathname + '?v=' + m); } catch (err) {}
+    try { history.replaceState(null, '', location.pathname + '?v=' + MODE_CODE[m]); } catch (err) {}
     this.reset();
     window.dispatchEvent(new CustomEvent('tw-mode', { detail: m }));
   }

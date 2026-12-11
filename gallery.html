@@ -824,10 +824,13 @@ var MISREAD = true;
 var MODE_SWITCH = false;
 // ask: 캡처하면 묻기 · auto: 바로 넣기 · share: 묻지 않음(캡처·사진 앱의 공유 버튼으로 직접 넣기)
 var MODES = ['ask', 'auto', 'share'];
+// 참가자가 주소를 봐도 버전을 모르게 a·b·c 로 적는다
+var MODE_CODE = { ask: 'a', auto: 'b', share: 'c' };
+var CODE_MODE = { a: 'ask', b: 'auto', c: 'share', gallery: 'share' };
 function startMode() {
   var m = AUTO_ADD ? 'auto' : (ASK_DEFAULT ? 'ask' : 'share');
   if (MODE_SWITCH) {
-    try { var v = new URLSearchParams(location.search).get('v'); if (v === 'gallery') v = 'share'; if (MODES.indexOf(v) >= 0) m = v; } catch (err) {}
+    try { var v = new URLSearchParams(location.search).get('v'); if (CODE_MODE[v]) v = CODE_MODE[v]; if (MODES.indexOf(v) >= 0) m = v; } catch (err) {}
   }
   return m;
 }
@@ -2120,7 +2123,7 @@ class Component extends DCLogic {
   // PC 유티: 버전을 바꾸면 처음 상태(잠금 화면)부터 다시 시작한다
   setMode(m) {
     if (MODES.indexOf(m) < 0) return;
-    try { history.replaceState(null, '', location.pathname + '?v=' + m); } catch (err) {}
+    try { history.replaceState(null, '', location.pathname + '?v=' + MODE_CODE[m]); } catch (err) {}
     this.reset();
     window.dispatchEvent(new CustomEvent('tw-mode', { detail: m }));
   }
