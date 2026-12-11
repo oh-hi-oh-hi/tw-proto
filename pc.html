@@ -230,7 +230,10 @@ function walletSel(){var s=T().state;if(s.screen!=='wallet'||!s.sel)return null;
 var DEF={
   t16:['<b>예매 사이트</b>에 접속해 1월 16일 〈푸른 등대〉를 예매하고, 공연장에서 보여 줄 수 있게 남겨 두세요.',
     function(){var cs=codesOn('1월 16일'),s=T().state;if(!cs.length)return false;
-      return s.tickets.some(function(x){return !x.gone&&cs.indexOf(x.code)>=0;})||s.photos.some(function(p){return cs.indexOf(p.code)>=0;});}],
+      return s.tickets.some(function(x){return !x.gone&&cs.indexOf(x.code)>=0;})||s.photos.some(function(p){return cs.indexOf(p.code)>=0;});},
+    // 공유 모달 버전: 캡처만 하고 끝나지 않도록 티켓지갑에 넣으라고 분명히 말하고, 지갑에 들어가야 완료
+    '<b>예매 사이트</b>에 접속해 1월 16일 〈푸른 등대〉를 예매하고, 공연장에서 보여 줄 수 있게 <b>티켓지갑 앱에 넣어 두세요</b>.',
+    function(){var cs=codesOn('1월 16일');return T().state.tickets.some(function(x){return !x.gone&&cs.indexOf(x.code)>=0;});}],
   jimin:['<b>메시지</b>에 접속해 지민의 메시지를 확인하고, 예매 사이트에서 1월 23일에 남은 자리를 찍어 지민에게 보내 주세요. (예매는 하지 않아요)',
     function(){return sentNew('jimin');}],
   t30:['<b>예매 사이트</b>에 접속해 1월 30일 공연을 예매하고, 메시지의 \'푸른 등대 모임\'에 예매 인증을 올려 주세요.',
@@ -238,7 +241,9 @@ var DEF={
   curtain:['<b>메시지</b>에 접속해 커튼콜에서 온 입금 안내 문자를 확인하고, 입금 기한을 잊지 않게 그 화면을 캡처해 두세요.',
     function(){return capNew(function(c){return c.chat==='curtain';});}],
   train:['<b>메시지</b>에 접속해 아빠가 보낸 기차표를 크게 열어 보고, 토요일에 쓸 수 있게 캡처해 두세요.',
-    function(){return capNew(function(c){return c.chat==='dad'&&!!c.view;});}],
+    function(){return capNew(function(c){return c.chat==='dad'&&!!c.view;});},
+    '<b>메시지</b>에 접속해 아빠가 보낸 기차표를 크게 열어 보고, 토요일에 쓸 수 있게 <b>티켓지갑 앱에 넣어 두세요</b>.',
+    function(){return T().state.tickets.some(function(x){return !x.gone&&x.code==='R-1219-0930';});}],
   seat31:['<b>예매 사이트</b>의 <b>예매 내역</b>에 가서 1월 31일 공연의 좌석 번호를 찾으세요.',
     function(){var s=T().state;return s.screen==='book'&&s.site.step==='list'&&!s.site.ask;}],
   sua:['<b>메시지</b>의 <b>\'푸른 등대 모임\' 대화방</b>에 가서 수아가 1월 16일 공연에서 앉는 좌석 열을 찾으세요.',
@@ -254,7 +259,8 @@ var ORDER={
   share:['train','curtain','sua','jimin','t16','seat31','t30']
 };
 function buildTasks(){var ids=(ORDER[cur]||ORDER.ask).concat(['move','show']);
-  TASKS=ids.map(function(id){return DEF[id][0];});CHECKS=ids.map(function(id){return DEF[id][1];});}
+  var sh=cur==='share';
+  TASKS=ids.map(function(id){var d=DEF[id];return sh&&d[2]?d[2]:d[0];});CHECKS=ids.map(function(id){var d=DEF[id];return sh&&d[3]?d[3]:d[1];});}
 buildTasks();
 function setDone(){done[task]=true;paintDone();}
 function paintDone(){var b=document.getElementById('tw-task');if(!b)return;var d=!!done[task];b.classList.toggle('done',d);
