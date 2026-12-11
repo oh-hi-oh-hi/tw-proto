@@ -215,22 +215,7 @@ function show(i){
 }
 window.__twIntro={show:show,stop:function(){clearTimeout(timer);}};
 function openIntro(){closeHow();var o=document.getElementById('tw-intro');o.classList.remove('hide');setOff(false);var tb=document.getElementById('tw-task');if(tb){tb.style.display='none';TOP=0;fit();}build();show(0);}
-var TASKS=[
-  '<b>예매 사이트</b>에 접속해 1월 16일 〈푸른 등대〉를 예매하고, 공연장에서 보여 줄 수 있게 남겨 두세요.',
-  '<b>메시지</b>에 접속해 지민의 메시지를 확인하고, 예매 사이트에서 1월 23일에 남은 자리를 찍어 지민에게 보내 주세요. (예매는 하지 않아요)',
-  '<b>예매 사이트</b>에 가서 1월 31일 공연의 좌석 번호를 찾으세요.',
-  '<b>메시지</b>에 접속해 도윤의 메시지를 확인하고, 예매 사이트의 〈푸른 등대〉 공연 정보 화면을 찍어 도윤에게 보내 주세요.',
-  '<b>예매 사이트</b>에 접속해 1월 30일 공연을 예매하고, 메시지의 \'푸른 등대 모임\'에 예매 인증을 올려 주세요.',
-  '<b>사진</b> 앱에 가서 지민에게 보냈던 좌석 화면 캡처를 찾아 크게 보세요.',
-  '<b>메시지</b>에 접속해 커튼콜에서 온 입금 안내 문자를 확인하고, 입금 기한을 잊지 않게 그 화면을 캡처해 두세요.',
-  '<b>메시지</b>에 접속해 엄마의 메시지를 확인하고, 예매 사이트에서 결제 직전 화면을 찍어 엄마에게 보내 주세요. 결제는 하지 마세요.',
-  '<b>메시지</b> 앱에 가서 수아가 1월 16일 공연에서 앉는 좌석 열을 찾으세요.',
-  '<b>메시지</b>에 접속해 이서의 메시지를 확인하고, 예매 사이트 첫 화면의 오픈 예정 공연을 찍어 이서에게 보내 주세요.',
-  '<b>메시지</b>에 접속해 아빠가 보낸 기차표를 크게 열어 보고, 토요일에 쓸 수 있게 캡처해 두세요.',
-  '<b>메시지</b>에 접속해 바다치과에서 온 예약 문자를 확인하고, 잊지 않게 캡처해 두세요.',
-  '공연 날이 되었어요. <b>휴대폰 화면을 끄고</b> 공연장으로 이동하세요.',
-  '공연장에 도착했어요. 1월 16일 공연의 입장 화면을 보여 주세요.'
-];
+var TASKS=[],CHECKS=[];
 // 과제마다 다 했는지 보는 조건(휴대폰 상태를 읽어서 판단)
 var caps=[],capBase=0,sentBase={},done={};
 addEventListener('tw-cap',function(e){caps.push(e.detail);});
@@ -241,24 +226,36 @@ function capNew(f){for(var i=capBase;i<caps.length;i++)if(f(caps[i]))return true
 function codesOn(day){return T().state.bookings.filter(function(b){return b.when.indexOf(day)===0;}).map(function(b){return b.code;});}
 function viewing(){var t=T(),s=t.state,v=s.viewer;if(s.screen!=='photos'||!v)return null;try{return t.photoList(v.key)[v.index]||null;}catch(err){return null;}}
 function walletSel(){var s=T().state;if(s.screen!=='wallet'||!s.sel)return null;return s.tickets.find(function(x){return x.id===s.sel;})||null;}
-var CHECKS=[
-  function(){var cs=codesOn('1월 16일'),s=T().state;if(!cs.length)return false;
-    return s.tickets.some(function(x){return !x.gone&&cs.indexOf(x.code)>=0;})||s.photos.some(function(p){return cs.indexOf(p.code)>=0;});},
-  function(){return sentNew('jimin');},
-  function(){var s=T().state;return s.screen==='book'&&s.site.step==='list'&&!s.site.ask;},
-  function(){return sentNew('doyun');},
-  function(){return codesOn('1월 30일').length>0&&sentNew('group');},
-  function(){var p=viewing();if(!p)return false;var c=T().state.chats.find(function(x){return x.id==='jimin';});
-    var sn=c?c.msgs.filter(function(m){return m.me;}).map(function(m){return m.snap;}):[];return sn.length?sn.indexOf(p.snap)>=0:!!p.shot;},
-  function(){return capNew(function(c){return c.chat==='curtain';});},
-  function(){return sentNew('mom');},
-  function(){var s=T().state;return s.screen==='msg'&&s.msg.chat==='group';},
-  function(){return sentNew('iseo');},
-  function(){return capNew(function(c){return c.chat==='dad'&&!!c.view;});},
-  function(){return capNew(function(c){return c.chat==='dentist';});},
-  function(){return false;},
-  function(){var cs=codesOn('1월 16일');var t=walletSel();if(t&&cs.indexOf(t.code)>=0)return true;var p=viewing();return !!(p&&cs.indexOf(p.code)>=0);}
-];
+// 과제 내용과 다 했는지 보는 조건
+var DEF={
+  t16:['<b>예매 사이트</b>에 접속해 1월 16일 〈푸른 등대〉를 예매하고, 공연장에서 보여 줄 수 있게 남겨 두세요.',
+    function(){var cs=codesOn('1월 16일'),s=T().state;if(!cs.length)return false;
+      return s.tickets.some(function(x){return !x.gone&&cs.indexOf(x.code)>=0;})||s.photos.some(function(p){return cs.indexOf(p.code)>=0;});}],
+  jimin:['<b>메시지</b>에 접속해 지민의 메시지를 확인하고, 예매 사이트에서 1월 23일에 남은 자리를 찍어 지민에게 보내 주세요. (예매는 하지 않아요)',
+    function(){return sentNew('jimin');}],
+  t30:['<b>예매 사이트</b>에 접속해 1월 30일 공연을 예매하고, 메시지의 \'푸른 등대 모임\'에 예매 인증을 올려 주세요.',
+    function(){return codesOn('1월 30일').length>0&&sentNew('group');}],
+  curtain:['<b>메시지</b>에 접속해 커튼콜에서 온 입금 안내 문자를 확인하고, 입금 기한을 잊지 않게 그 화면을 캡처해 두세요.',
+    function(){return capNew(function(c){return c.chat==='curtain';});}],
+  train:['<b>메시지</b>에 접속해 아빠가 보낸 기차표를 크게 열어 보고, 토요일에 쓸 수 있게 캡처해 두세요.',
+    function(){return capNew(function(c){return c.chat==='dad'&&!!c.view;});}],
+  seat31:['<b>예매 사이트</b>의 <b>예매 내역</b>에 가서 1월 31일 공연의 좌석 번호를 찾으세요.',
+    function(){var s=T().state;return s.screen==='book'&&s.site.step==='list'&&!s.site.ask;}],
+  sua:['<b>메시지</b> 앱의 \'푸른 등대 모임\'에 가서 수아가 1월 16일 공연에서 앉는 좌석 열을 찾으세요.',
+    function(){var s=T().state;return s.screen==='msg'&&s.msg.chat==='group';}],
+  move:['공연 날이 되었어요. <b>휴대폰 화면을 끄고</b> 공연장으로 이동하세요.',function(){return false;}],
+  show:['공연장에 도착했어요. 1월 16일 공연의 입장 화면을 보여 주세요.',
+    function(){var cs=codesOn('1월 16일');var t=walletSel();if(t&&cs.indexOf(t.code)>=0)return true;var p=viewing();return !!(p&&cs.indexOf(p.code)>=0);}]
+};
+// 버전마다 순서를 바꾼다(마지막 두 과제는 고정). 조작 과제(seat31·sua)는 붙지 않게 둔다.
+var ORDER={
+  ask:['t16','jimin','seat31','t30','curtain','sua','train'],
+  auto:['t30','seat31','train','t16','sua','jimin','curtain'],
+  share:['train','curtain','sua','jimin','t16','seat31','t30']
+};
+function buildTasks(){var ids=(ORDER[cur]||ORDER.ask).concat(['move','show']);
+  TASKS=ids.map(function(id){return DEF[id][0];});CHECKS=ids.map(function(id){return DEF[id][1];});}
+buildTasks();
 function setDone(){done[task]=true;paintDone();}
 function paintDone(){var b=document.getElementById('tw-task');if(!b)return;var d=!!done[task];b.classList.toggle('done',d);
   b.querySelector('.no').lastChild.textContent=task===TASKS.length-1?'모든 과제를 마쳤어요':'완료했어요';
@@ -266,7 +263,7 @@ function paintDone(){var b=document.getElementById('tw-task');if(!b)return;var d
 setInterval(function(){var b=document.getElementById('tw-task');if(!T()||!b||b.style.display==='none'||done[task])return;
   try{if(CHECKS[task]())setDone();}catch(err){}},400);
 var task=0,off=false,moving=false;
-var MOVE=TASKS.length-2;
+var MOVE=7;
 function setOff(v){off=v;var o=document.getElementById('tw-off');if(o)o.classList.toggle('on',v);
   if(v&&task===MOVE&&!moving&&document.getElementById('tw-task').style.display!=='none')goVenue();}
 // 공연장으로 이동: 테스트 화면 전체가 어두워졌다가 밝아진다. 다음 과제로 넘어간다.
@@ -288,7 +285,7 @@ function startTest(){
   clearTimeout(timer);
   if(window.__tw&&cur)window.__tw.setMode(cur);
   document.getElementById('tw-intro').classList.add('hide');closeHow();
-  setOff(false);caps=[];done={};
+  setOff(false);caps=[];done={};buildTasks();
   var b=document.getElementById('tw-task');b.style.display='flex';showTask(0);
 }
 // 버전마다 티켓이 들어가는 방법(소개 화면에 보여 준다)
