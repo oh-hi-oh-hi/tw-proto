@@ -22,6 +22,15 @@ html,body{margin:0;height:100%;background:#E6E7EB;overflow:hidden}
 #tw-set .seg button.on{background:#1C1C1E;color:#FFFFFF}
 #tw-set .wide{display:block;width:100%;height:38px;border:0;border-radius:10px;background:transparent;box-shadow:inset 0 0 0 1px #D1D1D6;font-size:14px;font-weight:500;color:#111114}
 
+/* 과제(휴대폰 위) */
+#tw-task{position:fixed;left:50%;top:16px;z-index:20;transform:translateX(-50%);width:min(640px,calc(100vw - 140px));box-sizing:border-box;padding:12px 12px 12px 18px;border-radius:16px;background:#FFFFFF;box-shadow:0 6px 20px rgba(0,0,0,.08);display:flex;align-items:center;gap:14px}
+#tw-task .no{flex:none;font-size:13px;font-weight:700;color:#6B6C74;white-space:nowrap}
+#tw-task .tx{flex:1;font-size:16px;font-weight:600;line-height:1.45;letter-spacing:-.2px;word-break:keep-all}
+#tw-task .tx b{font-weight:800}
+#tw-task .nav{flex:none;display:flex;gap:6px}
+#tw-task .nav button{width:34px;height:34px;border:0;border-radius:50%;background:#F2F2F5;color:#111114;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center}
+#tw-task .nav button:disabled{opacity:.3;cursor:default}
+
 /* 소개 화면 */
 #tw-intro{position:fixed;inset:0;z-index:30;background:#F5F5F7;display:flex;align-items:center;justify-content:center;overflow:auto}
 #tw-intro.hide{display:none}
@@ -92,7 +101,8 @@ html,body{margin:0;height:100%;background:#E6E7EB;overflow:hidden}
 </style>
 <script>
 (function(){
-function fit(){var w=innerWidth,h=innerHeight,f=Math.min((w-60)/402,(h-60)/874,1.3),st=document.documentElement.style;st.setProperty('--fit',f);st.setProperty('--x',((w-402*f)/2)+'px');st.setProperty('--y',((h-874*f)/2)+'px');}
+var TOP=0;
+function fit(){var w=innerWidth,h=innerHeight,f=Math.min((w-60)/402,(h-TOP-50)/874,1.3),st=document.documentElement.style;st.setProperty('--fit',f);st.setProperty('--x',((w-402*f)/2)+'px');st.setProperty('--y',(TOP+(h-TOP-874*f)/2)+'px');}
 fit();addEventListener('resize',fit);
 var cur=null,scene=0,timer=null;
 var CAP=[
@@ -122,11 +132,28 @@ function show(i){
   if(i<CAP.length-1)timer=setTimeout(function(){show(i+1);},LEN[i]);
 }
 window.__twIntro={show:show,stop:function(){clearTimeout(timer);}};
-function openIntro(){var o=document.getElementById('tw-intro');o.classList.remove('hide');build();show(0);}
+function openIntro(){var o=document.getElementById('tw-intro');o.classList.remove('hide');var tb=document.getElementById('tw-task');if(tb){tb.style.display='none';TOP=0;fit();}build();show(0);}
+var TASKS=[
+  '<b>예매 사이트</b>에 접속해 1월 16일 〈푸른 등대〉를 예매하고, 공연장에서 보여 줄 수 있게 남겨 두세요.',
+  '<b>메시지</b>에 접속해 지민의 메시지를 확인하고, 예매 사이트에서 1월 23일에 남은 자리를 찍어 지민에게 보내 주세요. (예매는 하지 않아요)',
+  '<b>예매 사이트</b>에 접속해 1월 30일 공연을 예매하고, 메시지의 \'푸른 등대 모임\'에 예매 인증을 올려 주세요.',
+  '<b>메시지</b>에 접속해 엄마의 메시지를 확인하고, 예매 사이트에서 결제 직전 화면을 찍어 엄마에게 보내 주세요. 결제는 하지 마세요.',
+  '<b>티켓지갑</b>에 접속해 1월 16일 공연장 입장 화면을 보여 주세요.'
+];
+var task=0;
+function showTask(i){
+  task=Math.max(0,Math.min(TASKS.length-1,i));
+  var b=document.getElementById('tw-task');if(!b)return;
+  b.querySelector('.no').textContent='과제 '+(task+1)+' / '+TASKS.length;
+  b.querySelector('.tx').innerHTML=TASKS[task];
+  b.querySelector('.pv').disabled=task===0;b.querySelector('.nx').disabled=task===TASKS.length-1;
+  TOP=b.offsetHeight+28;fit();
+}
 function startTest(){
   clearTimeout(timer);
   if(window.__tw&&cur)window.__tw.setMode(cur);
   document.getElementById('tw-intro').classList.add('hide');
+  var b=document.getElementById('tw-task');b.style.display='flex';showTask(0);
 }
 function mark(){var bs=document.querySelectorAll('#tw-set [data-v]');for(var i=0;i<bs.length;i++)bs[i].className=bs[i].getAttribute('data-v')===cur?'on':'';}
 addEventListener('tw-mode',function(e){cur=e.detail;mark();});
@@ -154,6 +181,12 @@ addEventListener('DOMContentLoaded',function(){
     openIntro();
   });
   document.addEventListener('click',function(){set.classList.remove('open');gear.classList.remove('open');});
+  var tb=document.createElement('div');tb.id='tw-task';tb.className='tw-ui';tb.style.display='none';
+  tb.innerHTML='<span class="no"></span><span class="tx"></span><span class="nav"><button type="button" class="pv" aria-label="이전 과제">‹</button><button type="button" class="nx" aria-label="다음 과제">›</button></span>';
+  tb.querySelector('.pv').addEventListener('click',function(){showTask(task-1);});
+  tb.querySelector('.nx').addEventListener('click',function(){showTask(task+1);});
+  document.body.appendChild(tb);
+  addEventListener('resize',function(){if(tb.style.display!=='none'){TOP=tb.offsetHeight+28;fit();}});
   document.body.appendChild(gear);document.body.appendChild(set);
   mark();openIntro();
 });
@@ -2033,7 +2066,11 @@ class Component extends DCLogic {
     this.clearCap();
     this.setState({ shotMode: 'editor', editor: true, prompt: null });
   }
-  openDone() { this.setState({ doneSheet: true }); }
+  openDone() {
+    // 공유 모달로 넣는 버전: 티켓지갑에 공유한 캡처는 완료를 누르면 묻지 않고 닫는다(지갑에만 남고 사진 앱엔 저장 안 함)
+    if (this.state.mode === 'share' && this.shotInfo && this.shotInfo.shared) { this.deleteShot(); return; }
+    this.setState({ doneSheet: true });
+  }
   closeDone() { this.setState({ doneSheet: false }); }
   closeEditor() { this.setState({ doneSheet: false, editor: false, share: null, shot: null, shotMode: 'thumb', thumbDx: 0 }); }
   saveShot() { if (this.shotInfo) this.shotInfo.save = true; this.commitShot(); this.closeEditor(); }
@@ -2067,6 +2104,7 @@ class Component extends DCLogic {
     var self = this, sh = this.state.share;
     if (!sh) return;
     var added = this.addTicket(sh.snap, sh.code);
+    if (this.state.editor && this.shotInfo && this.shotInfo.snap === sh.snap) this.shotInfo.shared = true;
     this.setState({ share: null, hud: true, hudSnap: sh.snap, hudDup: !added });
     this.later(function () { self.setState({ hud: false }); }, 1300);
   }

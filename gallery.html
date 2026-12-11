@@ -1893,7 +1893,11 @@ class Component extends DCLogic {
     this.clearCap();
     this.setState({ shotMode: 'editor', editor: true, prompt: null });
   }
-  openDone() { this.setState({ doneSheet: true }); }
+  openDone() {
+    // 공유 모달로 넣는 버전: 티켓지갑에 공유한 캡처는 완료를 누르면 묻지 않고 닫는다(지갑에만 남고 사진 앱엔 저장 안 함)
+    if (this.state.mode === 'share' && this.shotInfo && this.shotInfo.shared) { this.deleteShot(); return; }
+    this.setState({ doneSheet: true });
+  }
   closeDone() { this.setState({ doneSheet: false }); }
   closeEditor() { this.setState({ doneSheet: false, editor: false, share: null, shot: null, shotMode: 'thumb', thumbDx: 0 }); }
   saveShot() { if (this.shotInfo) this.shotInfo.save = true; this.commitShot(); this.closeEditor(); }
@@ -1927,6 +1931,7 @@ class Component extends DCLogic {
     var self = this, sh = this.state.share;
     if (!sh) return;
     var added = this.addTicket(sh.snap, sh.code);
+    if (this.state.editor && this.shotInfo && this.shotInfo.snap === sh.snap) this.shotInfo.shared = true;
     this.setState({ share: null, hud: true, hudSnap: sh.snap, hudDup: !added });
     this.later(function () { self.setState({ hud: false }); }, 1300);
   }
