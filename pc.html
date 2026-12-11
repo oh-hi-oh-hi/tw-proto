@@ -74,22 +74,23 @@ html,body{margin:0;height:100%;background:#E6E7EB;overflow:hidden}
 @keyframes twShow{from{opacity:0}to{opacity:1}}
 @keyframes twTap{0%{opacity:0;transform:scale(1.6)}40%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.8)}}
 /* 2장면: 캡처 → 잠금 화면 위젯 → 바로 티켓 */
-.lk{position:absolute;inset:0;z-index:48;opacity:0;color:#FFFFFF;text-align:center;background:radial-gradient(9% 5% at 12% 42%,rgba(255,214,140,.9) 0%,rgba(255,214,140,0) 100%),radial-gradient(7% 4% at 86% 35%,rgba(255,226,170,.75) 0%,rgba(255,226,170,0) 100%),linear-gradient(180deg,#DAD7D1 0%,#CCC5BB 20%,#AD9886 40%,#75604F 60%,#43352C 80%,#2B231E 100%)}
-.lk .ld{margin-top:42px;font-size:10px;font-weight:600}
-.lk .lt{font-size:50px;font-weight:700;line-height:56px;letter-spacing:-1px}
-.lk .wg{margin:10px auto 0;width:158px;height:46px;border-radius:14px;background:rgba(255,255,255,.3);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:flex;align-items:center;gap:8px;padding:0 10px;box-sizing:border-box;text-align:left;font-size:8px}
-.lk .wg i{flex:none;width:26px;height:26px;border-radius:7px;background:linear-gradient(180deg,#F2554B,#D7362D)}
-.lk .wg b{display:block;font-size:9px;margin-bottom:1px}
-.lk .bt{position:absolute;left:50%;bottom:8px;width:70px;height:4px;margin-left:-35px;border-radius:2px;background:#FFFFFF}
+.lk{position:absolute;inset:0;z-index:48;opacity:0;color:#FFFFFF;text-align:center;background:radial-gradient(9% 5% at 9% 40%,rgba(255,214,140,.9) 0%,rgba(255,214,140,0) 100%),radial-gradient(7% 4% at 88% 33%,rgba(255,226,170,.75) 0%,rgba(255,226,170,0) 100%),radial-gradient(6% 4% at 74% 58%,rgba(255,205,150,.55) 0%,rgba(255,205,150,0) 100%),radial-gradient(60% 30% at 70% 75%,rgba(150,96,70,.55) 0%,rgba(150,96,70,0) 100%),linear-gradient(180deg,#DAD7D1 0%,#CCC5BB 20%,#AD9886 40%,#75604F 60%,#43352C 80%,#2B231E 100%)}
+.lk .ld{margin-top:42px;font-size:10px;font-weight:600;opacity:.92;text-shadow:0 1px 3px rgba(0,0,0,.25)}
+.lk .lt{font-size:50px;font-weight:700;line-height:1;letter-spacing:-1px;text-shadow:0 1px 6px rgba(0,0,0,.25)}
+.lk .wg{margin:8px auto 0;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center}
+.lk .lb{position:absolute;left:23px;right:23px;bottom:27px;display:flex;justify-content:space-between}
+.lk .lb span{width:25px;height:25px;border-radius:50%;background:rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center}
+.lk .sw{position:absolute;left:0;right:0;bottom:12px;font-size:6.5px;font-weight:600;opacity:.85}
+.lk .bt{position:absolute;left:50%;bottom:4px;width:67px;height:2.5px;margin-left:-33.5px;border-radius:2px;background:rgba(255,255,255,.9)}
 .wb{position:absolute;inset:0;z-index:50;background:#FFFFFF;opacity:0}
 .big{position:absolute;inset:0;z-index:51;opacity:0}
 .big .card{top:36px;height:360px}
 .big .qr{width:96px;height:96px;margin-top:26px}
 .on.s2 .lk{animation:twLk .45s 2.1s cubic-bezier(.2,.9,.3,1) both}
 @keyframes twLk{from{opacity:0;transform:translateY(-30px)}to{opacity:1;transform:none}}
-.on.s2 .tap{left:100px;top:147px;animation:twTap .6s 3.3s both}
+.on.s2 .tap{left:100px;top:130px;animation:twTap .6s 3.3s both}
 .on.s2 .wb{animation:twShow .25s 3.8s both}
-.on.s2 .big{transform-origin:100px 147px;animation:twBig .5s 3.8s cubic-bezier(.2,.9,.3,1) both}
+.on.s2 .big{transform-origin:100px 130px;animation:twBig .5s 3.8s cubic-bezier(.2,.9,.3,1) both}
 @keyframes twBig{from{opacity:0;transform:scale(.25)}to{opacity:1;transform:none}}
 </style>
 <script>
@@ -109,7 +110,10 @@ function build(){
   sc.innerHTML='<div class="isl"></div>'+
     '<div class="sc s1"><div class="hd">티켓</div>'+card('in1','#ED4545',72,false)+card('in2','#2EB366',104,false)+card('in3','#8F5CEB',136,true)+'</div>'+
     '<div class="sc s2">'+ticket()+'<div class="flash"></div><div class="thumb">'+ticket()+'</div>'+
-    '<div class="lk"><div class="ld">12월 11일 금요일</div><div class="lt">9:41</div><div class="wg"><i></i><span><b>뮤지컬 〈푸른 등대〉</b>1월 16일 (토) 14:00</span></div><div class="bt"></div></div>'+
+    '<div class="lk"><div class="ld">12월 11일 금요일</div><div class="lt">9:41</div>'+
+    '<div class="wg"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7h18v3a2 2 0 000 4v3H3v-3a2 2 0 000-4z"/><path d="M9 7v10" stroke-dasharray="2 2"/></svg></div>'+
+    '<div class="lb"><span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round"><path d="M8 3h8v4l-2 3v11h-4V10L8 7z"/></svg></span><span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round"><path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span></div>'+
+    '<div class="sw">위로 쓸어올려 열기</div><div class="bt"></div></div>'+
     '<div class="tap"></div><div class="wb"></div><div class="big">'+card('','#FFFFFF',36,true)+'</div></div>';
 }
 function show(i){
