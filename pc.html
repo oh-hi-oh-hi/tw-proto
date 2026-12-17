@@ -225,7 +225,7 @@ var INTRO={
   ask:['새 아이폰에 티켓지갑을<br>설치했어요','홈 화면에서 <b>티켓지갑</b>을 열고 안내를 따라 해 보세요. 안내가 끝나면 화면 위에 과제가 하나씩 나와요.'],
   gal:['이번에는 티켓지갑 없이<br>해 볼게요','평소에 쓰는 아이폰처럼 해 보세요. 화면 위에 과제가 하나씩 나와요.']
 };
-function openIntro(){closeHow();var o=document.getElementById('tw-intro');var t=INTRO[cur==='gal'?'gal':'ask'];
+function openIntro(){closeHow();if(window.__tw&&window.__tw.setClock)window.__tw.setClock(null);var o=document.getElementById('tw-intro');var t=INTRO[cur==='gal'?'gal':'ask'];
   o.querySelector('h1').innerHTML=t[0];o.querySelector('.tw-cap').innerHTML=t[1];
   o.classList.remove('hide');setOff(false);var tb=document.getElementById('tw-task');if(tb){tb.style.display='none';TOP=0;fit();}}
 var TASKS=[],CHECKS=[];
@@ -241,19 +241,21 @@ function viewing(){var t=T(),s=t.state,v=s.viewer;if(s.screen!=='photos'||!v)ret
 function walletSel(){var s=T().state;if(s.screen!=='wallet'||!s.sel)return null;return s.tickets.find(function(x){return x.id===s.sel;})||null;}
 // 과제 내용과 다 했는지 보는 조건
 var mapN=0,mapBase=0;addEventListener('tw-map',function(){mapN++;});
-function hasCode(code){var s=T().state;return s.tickets.some(function(x){return !x.gone&&x.code===code;})||s.photos.some(function(p){return p.code===code;});}
+function inWallet(code){return T().state.tickets.some(function(x){return !x.gone&&x.code===code;});}
+function hasCode(code){return inWallet(code)||T().state.photos.some(function(p){return p.code===code;});}
+// 티켓지갑 버전은 티켓지갑에 넣어야 끝, 갤러리 버전은 어디든 남기면 끝
+function kept(code){return cur==='gal'?hasCode(code):inWallet(code);}
+function keepTx(){return cur==='gal'?'남겨 두세요':'티켓지갑에 넣어 두세요';}
 var DEF={
   tut:['홈 화면에서 <b>티켓지갑</b>을 열고, 안내를 끝까지 따라 해 보세요.',function(){return T().state.onboarded;}],
-  t16:['<b>예매 사이트</b>에 접속해 1월 16일 〈푸른 등대〉를 예매하고, 공연장에서 보여 줄 수 있게 남겨 두세요.',
-    function(){var cs=codesOn('1월 16일');return cs.some(hasCode);}],
-  train:['<b>메시지</b>에 접속해 아빠가 보낸 기차표를 확인하고, 토요일에 쓸 수 있게 남겨 두세요.',
-    function(){return hasCode('R-1219-0930');}],
+  t16:[function(){return '<b>예매 사이트</b>에 접속해 1월 16일 〈푸른 등대〉를 예매하고, 공연장에서 보여 줄 수 있게 '+keepTx()+'.';},
+    function(){var cs=codesOn('1월 16일');return cs.some(kept);}],
+  train:[function(){return '<b>메시지</b>에 접속해 아빠가 보낸 기차표를 확인하고, 토요일에 쓸 수 있게 '+keepTx()+'.';},
+    function(){return kept('R-1219-0930');}],
   t30:['<b>예매 사이트</b>에 접속해 1월 30일 공연을 예매하고, 메시지의 \'푸른 등대 모임\'에 예매 인증을 올려 주세요.',
     function(){return codesOn('1월 30일').length>0&&sentNew('group');}],
-  map:['1월 16일 공연장에 가는 길을 지도에서 찾아보세요.',function(){return mapN>mapBase;}],
-  time:['1월 30일 공연 시작이 30분 늦춰졌다는 연락을 받았어요. 나중에 헷갈리지 않게 바꿔 두세요.',
-    function(){var cs=codesOn('1월 30일');return T().state.tickets.some(function(x){return !x.gone&&cs.indexOf(x.code)>=0&&x.ev&&x.at0&&x.ev.at!==x.at0;});}],
-  days:['1월 30일 공연까지 며칠 남았는지 확인해 보세요.',function(){return false;}],
+  map:['티켓지갑을 활용해 공연장에 가는 길을 찾아보세요.',function(){return mapN>mapBase;}],
+  days:['티켓지갑을 활용해 1월 30일 공연까지 남은 시간을 확인해 보세요.',function(){return false;}],
   find:['토요일에 탈 기차의 좌석 번호를 확인해 보세요.',
     function(){var t=walletSel();if(t&&t.code==='R-1219-0930')return true;var p=viewing();return !!(p&&p.code==='R-1219-0930');}],
   move:['공연 날이 되었어요. <b>휴대폰 화면을 끄고</b> 공연장으로 이동하세요.',function(){return false;}],
@@ -263,12 +265,16 @@ var DEF={
 // 티켓지갑: 튜토리얼 → 넣기 → 시간·장소 버튼 → 여러 장 중 찾기 → 끄고 이동 → 보여 주기
 // 갤러리: 같은 티켓을 남긴 뒤 끄고 이동 → 보여 주기(꺼내는 시간 비교)
 var ORDER={
-  ask:['tut','t16','train','t30','map','time','days','find','move','show'],
+  ask:['tut','t16','train','t30','map','days','find','move','show'],
   gal:['t16','train','t30','move','show']
 };
-var MOVE=8;
-function buildTasks(){var ids=ORDER[cur]||ORDER.ask;MOVE=ids.indexOf('move');
-  TASKS=ids.map(function(id){return DEF[id][0];});CHECKS=ids.map(function(id){return DEF[id][1];});}
+var MOVE=8,IDS=[];
+function buildTasks(){var ids=ORDER[cur]||ORDER.ask;IDS=ids;MOVE=ids.indexOf('move');
+  TASKS=ids.map(function(id){var t=DEF[id][0];return typeof t==='function'?t():t;});CHECKS=ids.map(function(id){return DEF[id][1];});}
+// 남은 시간 과제: 1월 30일 공연이 하루 안으로 다가오게, 이 과제 동안만 휴대폰 시각을 공연 5시간 전으로 옮긴다
+function clockFor(id){if(id!=='days')return null;
+  var b=T().state.bookings.find(function(x){return x.when.indexOf('1월 30일')===0;}),hm=b?/(\d{1,2}):(\d{2})/.exec(b.when):null;
+  return new Date(2027,0,30,hm?+hm[1]:19,hm?+hm[2]:0).getTime()-5*3600000;}
 buildTasks();
 var tArm=false,tStart=null;
 function pad2(n){return (n<10?'0':'')+n;}
@@ -299,6 +305,7 @@ function showTask(i){
   task=Math.max(0,Math.min(TASKS.length-1,i));
   var b=document.getElementById('tw-task');if(!b)return;
   tArm=MOVE>=0&&task===MOVE+1&&!done[task];tStart=null;mapBase=mapN;
+  if(T()&&T().setClock)T().setClock(clockFor(IDS[task]));
   capBase=caps.length;sentBase={};if(T())['jimin','doyun','group','mom','iseo'].forEach(function(id){sentBase[id]=sentTo(id);});
   paintDone();
   b.querySelector('.tx').innerHTML=TASKS[task];
@@ -1852,8 +1859,11 @@ function chatTime(at, now) {
 function startMsg() { return { chat: null, picker: false, pick: null, view: null }; }
 // 처음 들어 있는 샘플 티켓 4장: 시뮬레이터의 실제 앱에 넣어 둔 샘플과 같은 이미지·색
 function startTickets() { return []; }
+// 테스트용 가상 시계: 과제에 따라 휴대폰 시각을 옮길 때 쓴다(0이면 실제 시각).
+var CLOCK_OFF = 0;
+function nowMs() { return Date.now() + CLOCK_OFF; }
 function startState() {
-  var now = Date.now(), mode = startMode();
+  var now = nowMs(), mode = startMode();
   return {
     screen: 'lock', origin: ORIGIN.wallet, faceId: false,
     lockDy: 0, lockDrag: false, lockLeaving: false,
@@ -1975,12 +1985,12 @@ class Component extends DCLogic {
     this.needBottom = false;
     var self = this;
     this.setRoot = function (el) { if (el) self.rootEl = el; };
-    this.tick = setInterval(function () { self.setState({ now: Date.now() }); }, 15000);
+    this.tick = setInterval(function () { self.setState({ now: nowMs() }); }, 15000);
     // 지갑을 보는 동안 1시간 안에 시작하는 티켓이 있으면 1초마다 다시 그린다(초 단위 타이머).
     this.secTick = setInterval(function () {
       var st = self.state;
       if (st.screen !== 'wallet') return;
-      var t = Date.now();
+      var t = nowMs();
       var soon = st.tickets.some(function (k) {
         var ev = !k.gone && k.ev;
         return ev && ev.hasTime && ev.at - t > -1000 && ev.at - t <= 3600 * 1000;
@@ -1989,6 +1999,8 @@ class Component extends DCLogic {
     }, 1000);
     if (MODE_SWITCH) {
       window.__tw = this;
+      // 휴대폰 시각을 at(ms)으로 옮긴다. null이면 실제 시각으로 돌아온다.
+      this.setClock = function (at) { CLOCK_OFF = at == null ? 0 : at - Date.now(); self.setState({ now: nowMs() }); };
       setTimeout(function () { window.dispatchEvent(new CustomEvent('tw-mode', { detail: self.state.mode })); }, 0);
     }
   }
