@@ -1892,11 +1892,11 @@ function eventText(at, hasTime) {
   return hasTime ? day + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) : day;
 }
 // 실제 앱 TicketCountdown과 같은 문구. 1시간 안은 초까지 넘어가는 타이머.
-// 시작 시간이 다가온 정도(0~1): 일주일 전 0 → 시작 시각 1. 시간 버튼이 이만큼 빨개진다(Shared/Ticket.swift urgency와 같음).
+// 시작 시간이 다가온 정도(0~1): 하루 전 0 → 시작 시각 1로 끊김 없이. 시간 버튼이 이만큼 빨개진다(Shared/Ticket.swift urgency와 같음).
 function urgency(at, now, hasTime) {
   var start = at;
   if (hasTime === false) { var d = new Date(at); start = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); }
-  return Math.min(Math.max(1 - (start - now) / (7 * 86400000), 0), 1);
+  return Math.min(Math.max(1 - (start - now) / 86400000, 0), 1);
 }
 function leftText(at, now, hasTime) {
   var a0 = new Date(now), b0 = new Date(at);
