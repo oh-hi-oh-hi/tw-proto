@@ -20,6 +20,13 @@ html,body{margin:0;height:100%;background:#E6E7EB;overflow:hidden}
 #tw-set .seg{display:flex;gap:6px;margin-bottom:12px}
 #tw-set .seg button{flex:1;height:40px;border:0;border-radius:10px;background:#F2F2F5;font-size:16px;font-weight:700;color:#111114}
 #tw-set .seg button.on{background:#1C1C1E;color:#FFFFFF}
+#tw-set{width:250px}
+#tw-set .rec{margin:0 0 10px;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;font-size:13px;color:#111114}
+#tw-set .rec li{display:flex;justify-content:space-between;gap:8px}
+#tw-set .rec li span{color:#8E8E93}
+#tw-set .rec li.none{color:#8E8E93}
+#tw-set .avg{margin:0 0 8px;font-size:13px;font-weight:600;color:#111114;line-height:1.5}
+#tw-set .wide + .wide{margin-top:6px}
 #tw-set .wide{display:block;width:100%;height:38px;border:0;border-radius:10px;background:transparent;box-shadow:inset 0 0 0 1px #D1D1D6;font-size:14px;font-weight:500;color:#111114}
 
 /* 과제(휴대폰 위) */
@@ -214,7 +221,13 @@ function show(i){
   if(i<CAP.length-1)timer=setTimeout(function(){show(i+1);},LEN[i]);
 }
 window.__twIntro={show:show,stop:function(){clearTimeout(timer);}};
-function openIntro(){closeHow();var o=document.getElementById('tw-intro');o.classList.remove('hide');setOff(false);var tb=document.getElementById('tw-task');if(tb){tb.style.display='none';TOP=0;fit();}build();show(0);}
+var INTRO={
+  ask:['새 아이폰에 티켓지갑을<br>설치했어요','홈 화면에서 <b>티켓지갑</b>을 열고 안내를 따라 해 보세요. 안내가 끝나면 화면 위에 과제가 하나씩 나와요.'],
+  gal:['이번에는 티켓지갑 없이<br>해 볼게요','평소에 쓰는 아이폰처럼 해 보세요. 화면 위에 과제가 하나씩 나와요.']
+};
+function openIntro(){closeHow();var o=document.getElementById('tw-intro');var t=INTRO[cur==='gal'?'gal':'ask'];
+  o.querySelector('h1').innerHTML=t[0];o.querySelector('.tw-cap').innerHTML=t[1];
+  o.classList.remove('hide');setOff(false);var tb=document.getElementById('tw-task');if(tb){tb.style.display='none';TOP=0;fit();}}
 var TASKS=[],CHECKS=[];
 // 과제마다 다 했는지 보는 조건(휴대폰 상태를 읽어서 판단)
 var caps=[],capBase=0,sentBase={},done={};
@@ -227,50 +240,54 @@ function codesOn(day){return T().state.bookings.filter(function(b){return b.when
 function viewing(){var t=T(),s=t.state,v=s.viewer;if(s.screen!=='photos'||!v)return null;try{return t.photoList(v.key)[v.index]||null;}catch(err){return null;}}
 function walletSel(){var s=T().state;if(s.screen!=='wallet'||!s.sel)return null;return s.tickets.find(function(x){return x.id===s.sel;})||null;}
 // 과제 내용과 다 했는지 보는 조건
+var mapN=0,mapBase=0;addEventListener('tw-map',function(){mapN++;});
+function hasCode(code){var s=T().state;return s.tickets.some(function(x){return !x.gone&&x.code===code;})||s.photos.some(function(p){return p.code===code;});}
 var DEF={
+  tut:['홈 화면에서 <b>티켓지갑</b>을 열고, 안내를 끝까지 따라 해 보세요.',function(){return T().state.onboarded;}],
   t16:['<b>예매 사이트</b>에 접속해 1월 16일 〈푸른 등대〉를 예매하고, 공연장에서 보여 줄 수 있게 남겨 두세요.',
-    function(){var cs=codesOn('1월 16일'),s=T().state;if(!cs.length)return false;
-      return s.tickets.some(function(x){return !x.gone&&cs.indexOf(x.code)>=0;})||s.photos.some(function(p){return cs.indexOf(p.code)>=0;});},
-    // 공유 모달 버전: 캡처만 하고 끝나지 않도록 티켓지갑에 넣으라고 분명히 말하고, 지갑에 들어가야 완료
-    '<b>예매 사이트</b>에 접속해 1월 16일 〈푸른 등대〉를 예매하고, 공연장에서 보여 줄 수 있게 <b>티켓지갑 앱에 넣어 두세요</b>.',
-    function(){var cs=codesOn('1월 16일');return T().state.tickets.some(function(x){return !x.gone&&cs.indexOf(x.code)>=0;});}],
-  jimin:['<b>메시지</b>에 접속해 지민의 메시지를 확인하고, 예매 사이트에서 1월 23일에 남은 자리를 찍어 지민에게 보내 주세요. (예매는 하지 않아요)',
-    function(){return sentNew('jimin');}],
+    function(){var cs=codesOn('1월 16일');return cs.some(hasCode);}],
+  train:['<b>메시지</b>에 접속해 아빠가 보낸 기차표를 확인하고, 토요일에 쓸 수 있게 남겨 두세요.',
+    function(){return hasCode('R-1219-0930');}],
   t30:['<b>예매 사이트</b>에 접속해 1월 30일 공연을 예매하고, 메시지의 \'푸른 등대 모임\'에 예매 인증을 올려 주세요.',
     function(){return codesOn('1월 30일').length>0&&sentNew('group');}],
-  curtain:['<b>메시지</b>에 접속해 커튼콜에서 온 입금 안내 문자를 확인하고, 입금 기한을 잊지 않게 그 화면을 캡처해 두세요.',
-    function(){return capNew(function(c){return c.chat==='curtain';});}],
-  train:['<b>메시지</b>에 접속해 아빠가 보낸 기차표를 크게 열어 보고, 토요일에 쓸 수 있게 캡처해 두세요.',
-    function(){return capNew(function(c){return c.chat==='dad'&&!!c.view;});},
-    '<b>메시지</b>에 접속해 아빠가 보낸 기차표를 크게 열어 보고, 토요일에 쓸 수 있게 <b>티켓지갑 앱에 넣어 두세요</b>.',
-    function(){return T().state.tickets.some(function(x){return !x.gone&&x.code==='R-1219-0930';});}],
-  seat31:['<b>예매 사이트</b>의 <b>예매 내역</b>에 가서 1월 31일 공연의 좌석 번호를 찾으세요.',
-    function(){var s=T().state;return s.screen==='book'&&s.site.step==='list'&&!s.site.ask;}],
-  sua:['<b>메시지</b>의 <b>\'푸른 등대 모임\' 대화방</b>에 가서 수아가 1월 16일 공연에서 앉는 좌석 열을 찾으세요.',
-    function(){var s=T().state;return s.screen==='msg'&&s.msg.chat==='group';}],
+  map:['1월 16일 공연장에 가는 길을 지도에서 찾아보세요.',function(){return mapN>mapBase;}],
+  time:['1월 30일 공연 시작이 30분 늦춰졌다는 연락을 받았어요. 나중에 헷갈리지 않게 바꿔 두세요.',
+    function(){var cs=codesOn('1월 30일');return T().state.tickets.some(function(x){return !x.gone&&cs.indexOf(x.code)>=0&&x.ev&&x.at0&&x.ev.at!==x.at0;});}],
+  days:['1월 30일 공연까지 며칠 남았는지 확인해 보세요.',function(){return false;}],
+  find:['토요일에 탈 기차의 좌석 번호를 확인해 보세요.',
+    function(){var t=walletSel();if(t&&t.code==='R-1219-0930')return true;var p=viewing();return !!(p&&p.code==='R-1219-0930');}],
   move:['공연 날이 되었어요. <b>휴대폰 화면을 끄고</b> 공연장으로 이동하세요.',function(){return false;}],
   show:['공연장에 도착했어요. 1월 16일 공연의 입장 화면을 보여 주세요.',
     function(){var cs=codesOn('1월 16일');var t=walletSel();if(t&&cs.indexOf(t.code)>=0)return true;var p=viewing();return !!(p&&cs.indexOf(p.code)>=0);}]
 };
-// 버전마다 순서를 바꾼다(마지막 두 과제는 고정). 조작 과제(seat31·sua)는 붙지 않게 둔다.
+// 티켓지갑: 튜토리얼 → 넣기 → 시간·장소 버튼 → 여러 장 중 찾기 → 끄고 이동 → 보여 주기
+// 갤러리: 같은 티켓을 남긴 뒤 끄고 이동 → 보여 주기(꺼내는 시간 비교)
 var ORDER={
-  ask:['t16','jimin','seat31','t30','curtain','sua','train'],
-  auto:['t30','seat31','train','t16','sua','jimin','curtain'],
-  share:['train','curtain','sua','jimin','t16','seat31','t30']
+  ask:['tut','t16','train','t30','map','time','days','find','move','show'],
+  gal:['t16','train','t30','move','show']
 };
-function buildTasks(){var ids=(ORDER[cur]||ORDER.ask).concat(['move','show']);
-  var sh=cur==='share';
-  TASKS=ids.map(function(id){var d=DEF[id];return sh&&d[2]?d[2]:d[0];});CHECKS=ids.map(function(id){var d=DEF[id];return sh&&d[3]?d[3]:d[1];});}
+var MOVE=8;
+function buildTasks(){var ids=ORDER[cur]||ORDER.ask;MOVE=ids.indexOf('move');
+  TASKS=ids.map(function(id){return DEF[id][0];});CHECKS=ids.map(function(id){return DEF[id][1];});}
 buildTasks();
-function setDone(){done[task]=true;paintDone();}
+var tArm=false,tStart=null;
+function pad2(n){return (n<10?'0':'')+n;}
+function loadTimes(){try{return JSON.parse(localStorage.getItem('tw-times')||'[]');}catch(err){return [];}}
+function saveTime(sec){var a=loadTimes();a.push({m:cur==='gal'?'gal':'app',s:Math.round(sec*10)/10,d:Date.now()});try{localStorage.setItem('tw-times',JSON.stringify(a));}catch(err){}paintTimes();}
+function paintTimes(){var el=document.getElementById('tw-times');if(!el)return;var a=loadTimes();
+  el.innerHTML=a.length?a.slice(-8).reverse().map(function(r){var t=new Date(r.d);return '<li><b>'+(r.m==='gal'?'갤러리':'티켓지갑')+' '+r.s.toFixed(1)+'초</b><span>'+(t.getMonth()+1)+'/'+t.getDate()+' '+pad2(t.getHours())+':'+pad2(t.getMinutes())+'</span></li>';}).join(''):'<li class="none">아직 없어요</li>';
+  var av=document.getElementById('tw-avg');if(!av)return;
+  var f=function(m){var xs=a.filter(function(r){return r.m===m;});if(!xs.length)return '–';var sum=0;xs.forEach(function(r){sum+=r.s;});return (sum/xs.length).toFixed(1)+'초 ('+xs.length+'회)';};
+  av.innerHTML='평균 티켓지갑 '+f('app')+'<br>평균 갤러리 '+f('gal');}
+function setDone(){if(!done[task]&&task===MOVE+1&&tStart!==null){saveTime((performance.now()-tStart)/1000);tStart=null;tArm=false;}done[task]=true;paintDone();}
 function paintDone(){var b=document.getElementById('tw-task');if(!b)return;var d=!!done[task];b.classList.toggle('done',d);
   b.querySelector('.no').lastChild.textContent=task===TASKS.length-1?'모든 과제를 마쳤어요':'완료했어요';
   var nx=b.querySelector('.nx');nx.innerHTML=d&&task<TASKS.length-1?'다음 과제 ›':'›';}
 setInterval(function(){var b=document.getElementById('tw-task');if(!T()||!b||b.style.display==='none'||done[task])return;
-  try{if(CHECKS[task]())setDone();}catch(err){}},400);
+  try{if(CHECKS[task]())setDone();}catch(err){}},100);
 var task=0,off=false,moving=false;
-var MOVE=7;
 function setOff(v){off=v;var o=document.getElementById('tw-off');if(o)o.classList.toggle('on',v);
+  if(!v&&tArm&&tStart===null)tStart=performance.now();
   if(v&&task===MOVE&&!moving&&document.getElementById('tw-task').style.display!=='none')goVenue();}
 // 공연장으로 이동: 테스트 화면 전체가 어두워졌다가 밝아진다. 다음 과제로 넘어간다.
 function goVenue(){
@@ -281,6 +298,7 @@ function goVenue(){
 function showTask(i){
   task=Math.max(0,Math.min(TASKS.length-1,i));
   var b=document.getElementById('tw-task');if(!b)return;
+  tArm=MOVE>=0&&task===MOVE+1&&!done[task];tStart=null;mapBase=mapN;
   capBase=caps.length;sentBase={};if(T())['jimin','doyun','group','mom','iseo'].forEach(function(id){sentBase[id]=sentTo(id);});
   paintDone();
   b.querySelector('.tx').innerHTML=TASKS[task];
@@ -351,13 +369,12 @@ addEventListener('tw-mode',function(e){cur=e.detail;mark();});
 addEventListener('tw-lock',function(){setOff(true);});
 addEventListener('DOMContentLoaded',function(){
   var intro=document.createElement('div');intro.id='tw-intro';intro.className='tw-ui';
-  intro.innerHTML='<div class="tw-in-wrap"><div class="tw-ph"><div class="tw-sc"></div></div>'+
-   '<div class="tw-in-text"><h1>티켓지갑은 이런 앱이에요</h1><div class="tw-cap"></div>'+
-   '<div class="tw-dots"><span><i></i></span></div>'+
+  intro.innerHTML='<div class="tw-in-wrap">'+
+   '<div class="tw-in-text"><h1></h1><div class="tw-cap"></div>'+
    '<div class="tw-how-t">테스트 화면 조작법</div>'+
-   '<ul class="tw-how"><li><b>캡처</b> 휴대폰 화면 위에 떠 있는 동그란 버튼을 눌러요</li><li><b>홈 화면</b> 화면 맨 아래 막대를 위로 끌어 올려요</li><li><b>뒤로 가기</b> 화면 왼쪽 가장자리에서 오른쪽으로 끌어요</li><li><b>화면 끄기·켜기</b> 휴대폰 오른쪽 옆 버튼을 눌러요</li></ul>'+
-   '<div class="tw-btns"><button class="tw-start" type="button">테스트 시작</button><button class="tw-again" type="button">다시 보기</button></div></div></div>';
-  intro.querySelector('.tw-start').addEventListener('click',openHow);
+   '<ul class="tw-how"><li><b>캡처</b> 휴대폰 화면 위에 떠 있는 동그란 버튼을 눌러요</li><li><b>홈 화면</b> 화면 맨 아래 막대를 위로 끌어 올려요</li><li><b>뒤로 가기</b> 화면 왼쪽 가장자리에서 오른쪽으로 끌어요</li><li><b>길게 누르기</b> 마우스 버튼을 누른 채로 잠시 기다려요</li><li><b>화면 끄기·켜기</b> 휴대폰 오른쪽 옆 버튼을 눌러요</li></ul>'+
+   '<div class="tw-btns"><button class="tw-start" type="button">테스트 시작</button></div></div></div>';
+  intro.querySelector('.tw-start').addEventListener('click',startTest);
   var how=document.createElement('div');how.id='tw-how';how.className='tw-ui hide';
   how.innerHTML='<div class="tw-in-wrap"><div class="tw-ph"><div class="tw-sc"></div></div>'+
    '<div class="tw-in-text"><h1>이번 테스트에서<br>티켓을 넣는 방법</h1><p class="hw-one"></p>'+
@@ -365,21 +382,23 @@ addEventListener('DOMContentLoaded',function(){
   how.querySelector('.tw-start').addEventListener('click',startTest);
   how.querySelector('.tw-again').addEventListener('click',playHow);
   document.body.appendChild(how);
-  intro.querySelector('.tw-again').addEventListener('click',function(){show(0);});
   document.body.appendChild(intro);
   var gear=document.createElement('button');gear.id='tw-gear';gear.className='tw-ui';gear.type='button';gear.setAttribute('aria-label','설정');
   gear.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>';
   var set=document.createElement('div');set.id='tw-set';set.className='tw-ui';
-  set.innerHTML='<p>버전</p><div class="seg"><button type="button" data-v="ask">A</button><button type="button" data-v="auto">B</button><button type="button" data-v="share">C</button></div><button type="button" class="wide">처음부터 다시</button>';
-  gear.addEventListener('click',function(e){e.stopPropagation();set.classList.toggle('open');gear.classList.toggle('open');});
+  set.innerHTML='<p>버전</p><div class="seg"><button type="button" data-v="ask">티켓지갑</button><button type="button" data-v="gal">갤러리</button></div>'+
+    '<p>꺼내는 시간 <span style="font-weight:500">(다시 켠 때 → 입장 화면)</span></p><div class="avg" id="tw-avg"></div><ul class="rec" id="tw-times"></ul>'+
+    '<button type="button" class="wide" data-act="reset">처음부터 다시</button><button type="button" class="wide" data-act="clear">기록 지우기</button>';
+  gear.addEventListener('click',function(e){e.stopPropagation();paintTimes();set.classList.toggle('open');gear.classList.toggle('open');});
   set.addEventListener('click',function(e){
     e.stopPropagation();var b=e.target.closest('button');if(!b)return;
+    if(b.getAttribute('data-act')==='clear'){if(confirm('꺼내는 시간 기록을 모두 지울까요?')){try{localStorage.removeItem('tw-times');}catch(err){}paintTimes();}return;}
     var v=b.getAttribute('data-v');
     if(v){cur=v;mark();if(window.__tw)window.__tw.setMode(v);}
     set.classList.remove('open');gear.classList.remove('open');
-    // 앱 소개는 처음 들어올 때 한 번만. 버전을 바꾸거나 다시 시작하면 넣는 방법 화면부터
+    // 버전을 바꾸거나 다시 시작하면 처음 설치한 상태로 돌아가 소개 화면부터
     if(!v&&window.__tw&&cur)window.__tw.setMode(cur);
-    openHow();
+    openIntro();
   });
   document.addEventListener('click',function(){set.classList.remove('open');gear.classList.remove('open');});
   var side=document.createElement('button');side.id='tw-side';side.type='button';side.setAttribute('aria-label','측면 버튼(화면 끄기·켜기)');side.innerHTML='<i></i>';
@@ -411,7 +430,7 @@ addEventListener('DOMContentLoaded',function(){
   document.body.appendChild(tb);
   addEventListener('resize',function(){if(tb.style.display!=='none'){TOP=tb.offsetHeight+28;fit();}});
   document.body.appendChild(gear);document.body.appendChild(set);
-  mark();openIntro();
+  mark();paintTimes();openIntro();
 });
 })();
 </script>
@@ -465,7 +484,7 @@ p,h1,h2,h3{margin:0}
 <div style="position: absolute; left: 0; top: 0; width: 2010px; height: 874px; transform: translateX({{ homeX }}px); transition: {{ homeTr }}">
 <div class="tw-app tw-off" aria-disabled="true" aria-label="Siri (이 프로토타입에서는 쓸 수 없음)" style="position: absolute; left: 19px; top: 78px; width: 84px; border: 0; padding: 0; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 6px"><span class="tw-ic" style="display: block; position: relative; width: 64px; height: 64px"><span style="display: block; position: relative; width: 72px; height: 72px; transform: scale(0.8889); transform-origin: 0 0"><span style="width: 72px; height: 72px; border-radius: 17px; background: linear-gradient(180deg, #F4F4F7 0%, #DADAE0 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.22)"><span style="width: 48px; height: 48px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #B8B8C0 0%, #55555C 38%, #16161A 78%); box-shadow: inset 0 -6px 10px rgba(120,170,255,0.35), inset 0 4px 8px rgba(255,255,255,0.35)"></span></span></span></span><span class="tw-lb">Siri</span></div>
 <div class="tw-app tw-off" aria-disabled="true" aria-label="Take a shot (이 프로토타입에서는 쓸 수 없음)" style="position: absolute; left: 112px; top: 78px; width: 84px; border: 0; padding: 0; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 6px"><span class="tw-ic" style="display: block; position: relative; width: 64px; height: 64px"><span style="display: block; position: relative; width: 72px; height: 72px; transform: scale(0.8889); transform-origin: 0 0"><span style="width: 72px; height: 72px; border-radius: 17px; background: #111114; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.22)"><span style="width: 30px; height: 30px; border-radius: 50%; border: 3px solid #FFFFFF; box-sizing: border-box; display: flex; align-items: center; justify-content: center"><span style="width: 12px; height: 12px; border-radius: 50%; background: #FFFFFF"></span></span></span></span></span><span class="tw-lb">Take a shot</span></div>
-<button class="tw-app tw-press" onClick="{{ openWallet }}" aria-label="티켓지갑" style="position: absolute; left: 205px; top: 78px; width: 84px; border: 0; padding: 0; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 6px"><span class="tw-ic" style="display: block; position: relative; width: 64px; height: 64px"><span style="display: block; position: relative; width: 72px; height: 72px; transform: scale(0.8889); transform-origin: 0 0"><span style="width: 72px; height: 72px; border-radius: 17px; background: linear-gradient(180deg, #F2554B 0%, #D7362D 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.22)"><svg width="46" height="46" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="3.5" width="13" height="4" rx="1.2" fill="#FFFFFF" opacity=".55"/><rect x="4.5" y="5" width="15" height="4" rx="1.2" fill="#FFFFFF" opacity=".75"/><rect x="3.5" y="7" width="17" height="11.5" rx="2" fill="#FFFFFF"/><rect x="5.5" y="9" width="5" height="1.2" rx=".6" fill="#E0443A"/><rect x="5.5" y="10.8" width="3.4" height=".9" rx=".45" fill="#C9C9CE"/><path d="M6 13.4v3.4M7.2 13.4v3.4M8 13.4v3.4M9.4 13.4v3.4M10.3 13.4v3.4M11.6 13.4v3.4M12.4 13.4v3.4M13.8 13.4v3.4M15 13.4v3.4M15.8 13.4v3.4M17.2 13.4v3.4M18 13.4v3.4" stroke="#2A2A30" stroke-width=".55"/></svg></span></span></span><span class="tw-lb">티켓지갑</span></button>
+<button class="tw-app tw-press" onClick="{{ openWallet }}" aria-label="티켓지갑" style="visibility: {{ walletVis }}; position: absolute; left: 205px; top: 78px; width: 84px; border: 0; padding: 0; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 6px"><span class="tw-ic" style="display: block; position: relative; width: 64px; height: 64px"><span style="display: block; position: relative; width: 72px; height: 72px; transform: scale(0.8889); transform-origin: 0 0"><span style="width: 72px; height: 72px; border-radius: 17px; background: linear-gradient(180deg, #F2554B 0%, #D7362D 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.22)"><svg width="46" height="46" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="3.5" width="13" height="4" rx="1.2" fill="#FFFFFF" opacity=".55"/><rect x="4.5" y="5" width="15" height="4" rx="1.2" fill="#FFFFFF" opacity=".75"/><rect x="3.5" y="7" width="17" height="11.5" rx="2" fill="#FFFFFF"/><rect x="5.5" y="9" width="5" height="1.2" rx=".6" fill="#E0443A"/><rect x="5.5" y="10.8" width="3.4" height=".9" rx=".45" fill="#C9C9CE"/><path d="M6 13.4v3.4M7.2 13.4v3.4M8 13.4v3.4M9.4 13.4v3.4M10.3 13.4v3.4M11.6 13.4v3.4M12.4 13.4v3.4M13.8 13.4v3.4M15 13.4v3.4M15.8 13.4v3.4M17.2 13.4v3.4M18 13.4v3.4" stroke="#2A2A30" stroke-width=".55"/></svg></span></span></span><span class="tw-lb">티켓지갑</span></button>
 <div class="tw-app tw-off" aria-disabled="true" aria-label="당근 (이 프로토타입에서는 쓸 수 없음)" style="position: absolute; left: 298px; top: 78px; width: 84px; border: 0; padding: 0; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 6px"><span class="tw-ic" style="display: block; position: relative; width: 64px; height: 64px"><span style="display: block; position: relative; width: 72px; height: 72px; transform: scale(0.8889); transform-origin: 0 0"><span style="width: 72px; height: 72px; border-radius: 17px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.22)"><span style="width: 30px; height: 30px; border-radius: 50%; background: #F27A1A"></span></span><span style="position: absolute; top: -7px; right: -9px; min-width: 26px; height: 26px; padding: 0 7px; box-sizing: border-box; border-radius: 13px; background: #FF3B30; color: #FFFFFF; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center">7</span></span></span><span class="tw-lb">당근</span></div>
 <button class="tw-app tw-press" onClick="{{ openPhotos }}" aria-label="사진" style="position: absolute; left: 421px; top: 78px; width: 84px; border: 0; padding: 0; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 6px"><span class="tw-ic" style="display: block; position: relative; width: 64px; height: 64px"><span style="display: block; width: 64px; height: 64px; border-radius: 15px; overflow: hidden; background: #FFFFFF; box-shadow: 0 4px 12px rgba(0,0,0,0.22)"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="19.5" rx="7.2" ry="11.5" fill="#F9B500" opacity=".86" transform="rotate(0 32 32)"/><ellipse cx="32" cy="19.5" rx="7.2" ry="11.5" fill="#F47B20" opacity=".86" transform="rotate(45 32 32)"/><ellipse cx="32" cy="19.5" rx="7.2" ry="11.5" fill="#E8443A" opacity=".86" transform="rotate(90 32 32)"/><ellipse cx="32" cy="19.5" rx="7.2" ry="11.5" fill="#C240A8" opacity=".86" transform="rotate(135 32 32)"/><ellipse cx="32" cy="19.5" rx="7.2" ry="11.5" fill="#7C4DD6" opacity=".86" transform="rotate(180 32 32)"/><ellipse cx="32" cy="19.5" rx="7.2" ry="11.5" fill="#3E8EDE" opacity=".86" transform="rotate(225 32 32)"/><ellipse cx="32" cy="19.5" rx="7.2" ry="11.5" fill="#36B5A2" opacity=".86" transform="rotate(270 32 32)"/><ellipse cx="32" cy="19.5" rx="7.2" ry="11.5" fill="#8DC63F" opacity=".86" transform="rotate(315 32 32)"/></svg></span></span><span class="tw-lb">사진</span></button>
 <div class="tw-app tw-off" aria-disabled="true" aria-label="카메라 (이 프로토타입에서는 쓸 수 없음)" style="position: absolute; left: 514px; top: 78px; width: 84px; border: 0; padding: 0; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 6px"><span class="tw-ic" style="display: block; position: relative; width: 64px; height: 64px"><span style="display: block; width: 64px; height: 64px; border-radius: 15px; overflow: hidden; background: linear-gradient(180deg, #E4E5EA 0%, #B4B6BE 100%); box-shadow: 0 4px 12px rgba(0,0,0,0.22)"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="21" width="40" height="27" rx="6" fill="#2A2B30"/><rect x="24" y="16" width="16" height="8" rx="3" fill="#2A2B30"/><circle cx="32" cy="34.5" r="9" fill="#55575F"/><circle cx="32" cy="34.5" r="5.500" fill="#15161A"/><circle cx="45.500" cy="26.500" r="1.800" fill="#F5C542"/></svg></span></span><span class="tw-lb">카메라</span></div>
@@ -513,13 +532,13 @@ p,h1,h2,h3{margin:0}
 <div style="position: absolute; left: 0; right: 0; top: 112px; bottom: 0; overflow: hidden">
 <div style="position: absolute; left: 0; top: 0; width: 402px; height: 1264px; transform: translateY({{ libY }}px); transition: {{ libTr }}">
 <div style="position: absolute; left: 24px; top: 10px; width: 166px; height: 166px; border-radius: 26px; background: rgba(255,255,255,0.16)"></div>
-<button class="tw-press" onClick="{{ openWallet }}" aria-label="티켓지갑" style="position: absolute; left: 36px; top: 22px; width: 64px; height: 64px; border: 0; padding: 0; background: transparent"><span class="tw-ic" style="display: block; position: relative; width: 64px; height: 64px"><span style="display: block; position: relative; width: 72px; height: 72px; transform: scale(0.8889); transform-origin: 0 0"><span style="width: 72px; height: 72px; border-radius: 17px; background: linear-gradient(180deg, #F2554B 0%, #D7362D 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.22)"><svg width="46" height="46" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="3.5" width="13" height="4" rx="1.2" fill="#FFFFFF" opacity=".55"/><rect x="4.5" y="5" width="15" height="4" rx="1.2" fill="#FFFFFF" opacity=".75"/><rect x="3.5" y="7" width="17" height="11.5" rx="2" fill="#FFFFFF"/><rect x="5.5" y="9" width="5" height="1.2" rx=".6" fill="#E0443A"/><rect x="5.5" y="10.8" width="3.4" height=".9" rx=".45" fill="#C9C9CE"/><path d="M6 13.4v3.4M7.2 13.4v3.4M8 13.4v3.4M9.4 13.4v3.4M10.3 13.4v3.4M11.6 13.4v3.4M12.4 13.4v3.4M13.8 13.4v3.4M15 13.4v3.4M15.8 13.4v3.4M17.2 13.4v3.4M18 13.4v3.4" stroke="#2A2A30" stroke-width=".55"/></svg></span></span></span></button>
+<button class="tw-press" onClick="{{ openWallet }}" aria-label="티켓지갑" style="visibility: {{ walletVis }}; position: absolute; left: 36px; top: 22px; width: 64px; height: 64px; border: 0; padding: 0; background: transparent"><span class="tw-ic" style="display: block; position: relative; width: 64px; height: 64px"><span style="display: block; position: relative; width: 72px; height: 72px; transform: scale(0.8889); transform-origin: 0 0"><span style="width: 72px; height: 72px; border-radius: 17px; background: linear-gradient(180deg, #F2554B 0%, #D7362D 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.22)"><svg width="46" height="46" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="3.5" width="13" height="4" rx="1.2" fill="#FFFFFF" opacity=".55"/><rect x="4.5" y="5" width="15" height="4" rx="1.2" fill="#FFFFFF" opacity=".75"/><rect x="3.5" y="7" width="17" height="11.5" rx="2" fill="#FFFFFF"/><rect x="5.5" y="9" width="5" height="1.2" rx=".6" fill="#E0443A"/><rect x="5.5" y="10.8" width="3.4" height=".9" rx=".45" fill="#C9C9CE"/><path d="M6 13.4v3.4M7.2 13.4v3.4M8 13.4v3.4M9.4 13.4v3.4M10.3 13.4v3.4M11.6 13.4v3.4M12.4 13.4v3.4M13.8 13.4v3.4M15 13.4v3.4M15.8 13.4v3.4M17.2 13.4v3.4M18 13.4v3.4" stroke="#2A2A30" stroke-width=".55"/></svg></span></span></span></button>
 <button class="tw-press" onClick="{{ openBook }}" aria-label="예매 사이트" style="position: absolute; left: 114px; top: 22px; width: 64px; height: 64px; border: 0; padding: 0; background: transparent"><span class="tw-ic" style="display: block; position: relative; width: 64px; height: 64px"><span style="display: block; position: relative; width: 72px; height: 72px; transform: scale(0.8889); transform-origin: 0 0"><span style="width: 72px; height: 72px; border-radius: 17px; background: linear-gradient(180deg, #1D4C7A 0%, #10304F 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.22)"><svg width="44" height="44" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3.5" width="18" height="1.6" rx=".8" fill="#F4E3B5"/><path d="M4 5.1h6.2c-.4 4.6-2 9.3-4.4 13.4H4z" fill="#E2524A"/><path d="M20 5.1h-6.2c.4 4.6 2 9.3 4.4 13.4H20z" fill="#E2524A"/><path d="M12 10.2l.9 1.9 2 .2-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.2z" fill="#F4E3B5"/></svg></span></span></span></button>
 <button class="tw-press" onClick="{{ openPhotos }}" aria-label="사진" style="position: absolute; left: 36px; top: 100px; width: 64px; height: 64px; border: 0; padding: 0; background: transparent"><span class="tw-ic" style="display: block; position: relative; width: 64px; height: 64px"><span style="display: block; width: 64px; height: 64px; border-radius: 15px; overflow: hidden; background: #FFFFFF; box-shadow: 0 4px 12px rgba(0,0,0,0.22)"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="19.5" rx="7.2" ry="11.5" fill="#F9B500" opacity=".86" transform="rotate(0 32 32)"/><ellipse cx="32" cy="19.5" rx="7.2" ry="11.5" fill="#F47B20" opacity=".86" transform="rotate(45 32 32)"/><ellipse cx="32" cy="19.5" rx="7.2" ry="11.5" fill="#E8443A" opacity=".86" transform="rotate(90 32 32)"/><ellipse cx="32" cy="19.5" rx="7.2" ry="11.5" fill="#C240A8" opacity=".86" transform="rotate(135 32 32)"/><ellipse cx="32" cy="19.5" rx="7.2" ry="11.5" fill="#7C4DD6" opacity=".86" transform="rotate(180 32 32)"/><ellipse cx="32" cy="19.5" rx="7.2" ry="11.5" fill="#3E8EDE" opacity=".86" transform="rotate(225 32 32)"/><ellipse cx="32" cy="19.5" rx="7.2" ry="11.5" fill="#36B5A2" opacity=".86" transform="rotate(270 32 32)"/><ellipse cx="32" cy="19.5" rx="7.2" ry="11.5" fill="#8DC63F" opacity=".86" transform="rotate(315 32 32)"/></svg></span></span></button>
 <div class="tw-off" aria-hidden="true" style="position: absolute; left: 114px; top: 100px; width: 64px; height: 64px"><span style="position: absolute; left: 0px; top: 0px; width: 28px; height: 28px"><span class="tw-ic" style="display: block; position: relative; width: 64px; height: 64px; transform: scale(0.4375); transform-origin: 0 0"><span style="display: block; width: 64px; height: 64px; border-radius: 15px; overflow: hidden; background: linear-gradient(180deg, #A4A6AD 0%, #6E7078 100%); box-shadow: 0 4px 12px rgba(0,0,0,0.22)"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="17" fill="none" stroke="#ECECF0" stroke-width="8" stroke-dasharray="6.500 4.180"/><circle cx="32" cy="32" r="15" fill="none" stroke="#ECECF0" stroke-width="5"/><circle cx="32" cy="32" r="5.500" fill="#ECECF0"/></svg></span></span></span><span style="position: absolute; left: 36px; top: 0px; width: 28px; height: 28px"><span class="tw-ic" style="display: block; position: relative; width: 64px; height: 64px; transform: scale(0.4375); transform-origin: 0 0"><span style="display: block; width: 64px; height: 64px; border-radius: 15px; overflow: hidden; background: linear-gradient(180deg, #E4E5EA 0%, #B4B6BE 100%); box-shadow: 0 4px 12px rgba(0,0,0,0.22)"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="21" width="40" height="27" rx="6" fill="#2A2B30"/><rect x="24" y="16" width="16" height="8" rx="3" fill="#2A2B30"/><circle cx="32" cy="34.5" r="9" fill="#55575F"/><circle cx="32" cy="34.5" r="5.500" fill="#15161A"/><circle cx="45.500" cy="26.500" r="1.800" fill="#F5C542"/></svg></span></span></span><span style="position: absolute; left: 0px; top: 36px; width: 28px; height: 28px"><span class="tw-ic" style="display: block; position: relative; width: 64px; height: 64px; transform: scale(0.4375); transform-origin: 0 0"><span style="display: block; width: 64px; height: 64px; border-radius: 15px; overflow: hidden; background: linear-gradient(180deg, #5AC8FA 0%, #1E7CF2 100%); box-shadow: 0 4px 12px rgba(0,0,0,0.22)"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><rect x="11" y="18" width="42" height="28" rx="5" fill="#FFFFFF"/><path d="M13 21l19 14 19-14" fill="none" stroke="#3A8DF4" stroke-width="2.400" stroke-linejoin="round"/></svg></span></span></span><span style="position: absolute; left: 36px; top: 36px; width: 28px; height: 28px"><span class="tw-ic" style="display: block; position: relative; width: 64px; height: 64px; transform: scale(0.4375); transform-origin: 0 0"><span style="display: block; width: 64px; height: 64px; border-radius: 15px; overflow: hidden; background: #E6F0DF; box-shadow: 0 4px 12px rgba(0,0,0,0.22)"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><path d="M-4 44L30 20l18 10 22-18" fill="none" stroke="#FFFFFF" stroke-width="9"/><path d="M-4 44L30 20l18 10 22-18" fill="none" stroke="#F5D469" stroke-width="5"/><path d="M10 -4l14 72" fill="none" stroke="#FFFFFF" stroke-width="6"/><path d="M44 50h30v18H44z" fill="#9CCBF0"/><circle cx="42" cy="40" r="8" fill="#2F7DF6" stroke="#FFFFFF" stroke-width="2.500"/><path d="M42 35.500l3.300 8-3.300-1.600-3.300 1.600z" fill="#FFFFFF"/></svg></span></span></span></div>
 <span style="position: absolute; left: 24px; top: 182px; width: 166px; text-align: center; color: #FFFFFF; font-size: 13px; font-weight: 500; text-shadow: 0 1px 3px rgba(0,0,0,0.35)">제안</span>
 <div style="position: absolute; left: 212px; top: 10px; width: 166px; height: 166px; border-radius: 26px; background: rgba(255,255,255,0.16)"></div>
-<button class="tw-press" onClick="{{ openWallet }}" aria-label="티켓지갑" style="position: absolute; left: 224px; top: 22px; width: 64px; height: 64px; border: 0; padding: 0; background: transparent"><span class="tw-ic" style="display: block; position: relative; width: 64px; height: 64px"><span style="display: block; position: relative; width: 72px; height: 72px; transform: scale(0.8889); transform-origin: 0 0"><span style="width: 72px; height: 72px; border-radius: 17px; background: linear-gradient(180deg, #F2554B 0%, #D7362D 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.22)"><svg width="46" height="46" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="3.5" width="13" height="4" rx="1.2" fill="#FFFFFF" opacity=".55"/><rect x="4.5" y="5" width="15" height="4" rx="1.2" fill="#FFFFFF" opacity=".75"/><rect x="3.5" y="7" width="17" height="11.5" rx="2" fill="#FFFFFF"/><rect x="5.5" y="9" width="5" height="1.2" rx=".6" fill="#E0443A"/><rect x="5.5" y="10.8" width="3.4" height=".9" rx=".45" fill="#C9C9CE"/><path d="M6 13.4v3.4M7.2 13.4v3.4M8 13.4v3.4M9.4 13.4v3.4M10.3 13.4v3.4M11.6 13.4v3.4M12.4 13.4v3.4M13.8 13.4v3.4M15 13.4v3.4M15.8 13.4v3.4M17.2 13.4v3.4M18 13.4v3.4" stroke="#2A2A30" stroke-width=".55"/></svg></span></span></span></button>
+<button class="tw-press" onClick="{{ openWallet }}" aria-label="티켓지갑" style="visibility: {{ walletVis }}; position: absolute; left: 224px; top: 22px; width: 64px; height: 64px; border: 0; padding: 0; background: transparent"><span class="tw-ic" style="display: block; position: relative; width: 64px; height: 64px"><span style="display: block; position: relative; width: 72px; height: 72px; transform: scale(0.8889); transform-origin: 0 0"><span style="width: 72px; height: 72px; border-radius: 17px; background: linear-gradient(180deg, #F2554B 0%, #D7362D 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.22)"><svg width="46" height="46" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="3.5" width="13" height="4" rx="1.2" fill="#FFFFFF" opacity=".55"/><rect x="4.5" y="5" width="15" height="4" rx="1.2" fill="#FFFFFF" opacity=".75"/><rect x="3.5" y="7" width="17" height="11.5" rx="2" fill="#FFFFFF"/><rect x="5.5" y="9" width="5" height="1.2" rx=".6" fill="#E0443A"/><rect x="5.5" y="10.8" width="3.4" height=".9" rx=".45" fill="#C9C9CE"/><path d="M6 13.4v3.4M7.2 13.4v3.4M8 13.4v3.4M9.4 13.4v3.4M10.3 13.4v3.4M11.6 13.4v3.4M12.4 13.4v3.4M13.8 13.4v3.4M15 13.4v3.4M15.8 13.4v3.4M17.2 13.4v3.4M18 13.4v3.4" stroke="#2A2A30" stroke-width=".55"/></svg></span></span></span></button>
 <button class="tw-press" onClick="{{ openBook }}" aria-label="예매 사이트" style="position: absolute; left: 302px; top: 22px; width: 64px; height: 64px; border: 0; padding: 0; background: transparent"><span class="tw-ic" style="display: block; position: relative; width: 64px; height: 64px"><span style="display: block; position: relative; width: 72px; height: 72px; transform: scale(0.8889); transform-origin: 0 0"><span style="width: 72px; height: 72px; border-radius: 17px; background: linear-gradient(180deg, #1D4C7A 0%, #10304F 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.22)"><svg width="44" height="44" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3.5" width="18" height="1.6" rx=".8" fill="#F4E3B5"/><path d="M4 5.1h6.2c-.4 4.6-2 9.3-4.4 13.4H4z" fill="#E2524A"/><path d="M20 5.1h-6.2c.4 4.6 2 9.3 4.4 13.4H20z" fill="#E2524A"/><path d="M12 10.2l.9 1.9 2 .2-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.2z" fill="#F4E3B5"/></svg></span></span></span></button>
 <div class="tw-off" aria-label="당근 (이 프로토타입에서는 쓸 수 없음)" style="position: absolute; left: 224px; top: 100px; width: 64px; height: 64px"><span class="tw-ic" style="display: block; position: relative; width: 64px; height: 64px"><span style="display: block; position: relative; width: 72px; height: 72px; transform: scale(0.8889); transform-origin: 0 0"><span style="width: 72px; height: 72px; border-radius: 17px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.22)"><span style="width: 30px; height: 30px; border-radius: 50%; background: #F27A1A"></span></span><span style="position: absolute; top: -7px; right: -9px; min-width: 26px; height: 26px; padding: 0 7px; box-sizing: border-box; border-radius: 13px; background: #FF3B30; color: #FFFFFF; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center">7</span></span></span></div>
 <div class="tw-off" aria-label="Take a shot (이 프로토타입에서는 쓸 수 없음)" style="position: absolute; left: 302px; top: 100px; width: 64px; height: 64px"><span class="tw-ic" style="display: block; position: relative; width: 64px; height: 64px"><span style="display: block; position: relative; width: 72px; height: 72px; transform: scale(0.8889); transform-origin: 0 0"><span style="width: 72px; height: 72px; border-radius: 17px; background: #111114; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.22)"><span style="width: 30px; height: 30px; border-radius: 50%; border: 3px solid #FFFFFF; box-sizing: border-box; display: flex; align-items: center; justify-content: center"><span style="width: 12px; height: 12px; border-radius: 50%; background: #FFFFFF"></span></span></span></span></span></div>
@@ -728,6 +747,121 @@ p,h1,h2,h3{margin:0}
 </sc-if>
 
 </div>
+</sc-if>
+<!-- 튜토리얼(처음 실행): App/Onboarding 과 같은 순서·문구. 공유 목록 단계는 '캡처하면 묻기' 버전이라 뺐다 -->
+<sc-if value="{{ obOn }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 60; background: #FFFFFF; color: #111114; display: flex; flex-direction: column; padding: 62px 0 34px; box-sizing: border-box">
+<div role="img" aria-label="튜토리얼 진행" style="height: 6px; margin-top: 14px; display: flex; justify-content: center; gap: 6px">
+<span style="width: {{ obW0 }}px; height: 6px; border-radius: 3px; background: {{ obC0 }}; transition: width .3s, background .3s"></span>
+<span style="width: {{ obW1 }}px; height: 6px; border-radius: 3px; background: {{ obC1 }}; transition: width .3s, background .3s"></span>
+<span style="width: {{ obW2 }}px; height: 6px; border-radius: 3px; background: {{ obC2 }}; transition: width .3s, background .3s"></span>
+<span style="width: {{ obW3 }}px; height: 6px; border-radius: 3px; background: {{ obC3 }}; transition: width .3s, background .3s"></span>
+</div>
+<div style="padding: 44px 28px 0; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center">
+<p role="heading" style="font-size: 28px; font-weight: 700; letter-spacing: -0.4px; line-height: 1.25; word-break: keep-all">{{ obTitle }}</p>
+<p style="font-size: 17px; line-height: 1.45; color: #6B6C74; white-space: pre-line; word-break: keep-all">{{ obMsg }}</p>
+</div>
+<div style="flex: 1; min-height: 0; position: relative; display: flex; align-items: center; justify-content: center; padding: 20px 24px 0">
+<sc-if value="{{ obIntro }}" hint-placeholder-val="{{ true }}">
+<div aria-hidden="true" style="position: relative; width: 230px; height: 330px; border-radius: 30px; background: #F2F2F7; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.10)">
+<p style="position: absolute; left: 18px; top: 22px; font-size: 22px; font-weight: 800">티켓</p>
+<div style="position: absolute; left: 12px; right: 12px; top: 66px; height: 200px; border-radius: 12px; background: #FFFFFF; box-shadow: inset 0 0 0 2px #2EB366, 0 -2px 12px rgba(46,179,102,0.35)"><div style="height: 40px; border-radius: 12px 12px 0 0; background: #1F3A5F"></div></div>
+<div style="position: absolute; left: 12px; right: 12px; top: 128px; height: 200px; border-radius: 12px; background: #FFFFFF; box-shadow: inset 0 0 0 2px #8F5CEB, 0 -2px 12px rgba(143,92,235,0.35)"><div style="height: 40px; border-radius: 12px 12px 0 0; background: #B03636"></div></div>
+<div style="position: absolute; left: 12px; right: 12px; top: 190px; height: 200px; border-radius: 12px; background: #FFFFFF; box-shadow: inset 0 0 0 2px #FA8F21, 0 -2px 12px rgba(250,143,33,0.35)"><div style="height: 40px; border-radius: 12px 12px 0 0; background: #2C7A55"></div><div style="width: 54px; height: 54px; margin: 22px auto 0; background: repeating-conic-gradient(#111114 0 25%, #FFFFFF 0 50%) 0 0/10px 10px; border: 4px solid #111114; box-sizing: border-box"></div></div>
+</div>
+</sc-if>
+<sc-if value="{{ obCap }}" hint-placeholder-val="{{ false }}">
+<div style="position: relative; width: 250px; height: 380px; border-radius: 18px; background: #FFFFFF; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.14), 0 0 0 0.5px rgba(0,0,0,0.08)">
+<div style="height: 96px; padding: 18px 20px; box-sizing: border-box; background: #1F3A5F; color: #FFFFFF">
+<p style="font-size: 11px; font-weight: 700; letter-spacing: 1.5px; opacity: 0.8">MOBILE TICKET · 연습용</p>
+<p style="margin-top: 8px; font-size: 21px; font-weight: 800">뮤지컬 〈연습 무대〉</p>
+</div>
+<div style="padding: 16px 20px 0; display: grid; grid-template-columns: 52px 1fr; row-gap: 7px; font-size: 13px">
+<span style="color: #6B6C74">일시</span><span style="font-weight: 700">12월 20일 (일) 19:00</span>
+<span style="color: #6B6C74">좌석</span><span style="font-weight: 700">R석 A열 1번</span>
+<span style="color: #6B6C74">예매</span><span style="font-weight: 700">P0000-0001</span>
+</div>
+<div style="width: 112px; height: 112px; margin: 22px auto 0; background: repeating-conic-gradient(#111114 0 25%, #FFFFFF 0 50%) 0 0/14px 14px; border: 7px solid #111114; box-sizing: border-box"></div>
+<sc-if value="{{ obCapDone }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: rgba(255,255,255,0.72); display: flex; align-items: center; justify-content: center; animation: twFade .2s ease">
+<div style="width: 76px; height: 76px; border-radius: 50%; background: #34C759; display: flex; align-items: center; justify-content: center; animation: twPop .3s ease"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div>
+</div>
+</sc-if>
+</div>
+</sc-if>
+<sc-if value="{{ obPhotos }}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="display: grid; grid-template-columns: repeat(3, 76px); gap: 4px; padding: 4px; border-radius: 22px; background: #F2F2F7">
+<span style="height: 76px; border-radius: 6px; background: #C9DDF2"></span><span style="height: 76px; border-radius: 6px; background: #F3D9B8"></span><span style="height: 76px; border-radius: 6px; background: #CFE5CF"></span>
+<span style="height: 76px; border-radius: 6px; background: #E7D3EE"></span><span style="position: relative; height: 76px; border-radius: 6px; background: #FFFFFF; box-shadow: inset 0 0 0 2px #FF3B30"><span style="position: absolute; left: 8px; right: 8px; top: 8px; height: 16px; border-radius: 3px; background: #1F3A5F"></span><span style="position: absolute; left: 24px; top: 32px; width: 28px; height: 28px; background: repeating-conic-gradient(#111114 0 25%, #FFFFFF 0 50%) 0 0/7px 7px"></span><span style="position: absolute; right: -8px; bottom: -8px; width: 26px; height: 26px; border-radius: 50%; background: #FF3B30; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg></span></span><span style="height: 76px; border-radius: 6px; background: #F6E3A8"></span>
+<span style="height: 76px; border-radius: 6px; background: #D5D9E8"></span><span style="height: 76px; border-radius: 6px; background: #F2CFCF"></span><span style="height: 76px; border-radius: 6px; background: #CDE8E6"></span>
+</div>
+</sc-if>
+<sc-if value="{{ obLock }}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{ obWidget }}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="width: 210px; height: 400px; border-radius: 34px; background: {{ wall }}; color: #FFFFFF; display: flex; flex-direction: column; align-items: center; box-shadow: 0 12px 34px rgba(0,0,0,0.22); animation: twPop .3s ease">
+<p style="margin-top: 44px; font-size: 11px; font-weight: 600; opacity: 0.92">{{ lockDate }}</p>
+<p style="font-size: 52px; font-weight: 700; line-height: 1; letter-spacing: -1px">{{ clock }}</p>
+<span style="margin-top: 10px; width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,0.22); box-shadow: 0 0 0 2px #34C759; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7h18v3a2 2 0 000 4v3H3v-3a2 2 0 000-4z"/><path d="M9 7v10" stroke-dasharray="2 2"/></svg></span>
+</div>
+</sc-if>
+<sc-if value="{{ obNoWidget }}" hint-placeholder-val="{{ true }}">
+<div style="width: 100%; max-width: 340px; padding: 18px 18px 8px; box-sizing: border-box; border-radius: 22px; background: #F2F2F7">
+<p style="font-size: 13px; font-weight: 700; color: #6B6C74; margin-bottom: 10px">시계 아래 위젯</p>
+<ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 15px; line-height: 1.4; word-break: keep-all">
+<li style="display: flex; gap: 10px"><span style="flex: none; width: 22px; height: 22px; border-radius: 50%; background: #111114; color: #FFFFFF; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">1</span>잠금 화면을 길게 눌러요</li>
+<li style="display: flex; gap: 10px"><span style="flex: none; width: 22px; height: 22px; border-radius: 50%; background: #111114; color: #FFFFFF; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">2</span>‘사용자화’를 누르고 ‘잠금 화면’을 골라요</li>
+<li style="display: flex; gap: 10px"><span style="flex: none; width: 22px; height: 22px; border-radius: 50%; background: #111114; color: #FFFFFF; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">3</span>시계 아래 ‘위젯 추가’ 칸을 눌러요</li>
+<li style="display: flex; gap: 10px"><span style="flex: none; width: 22px; height: 22px; border-radius: 50%; background: #111114; color: #FFFFFF; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">4</span>목록에서 ‘티켓지갑’을 찾아 눌러요</li>
+<li style="display: flex; gap: 10px"><span style="flex: none; width: 22px; height: 22px; border-radius: 50%; background: #111114; color: #FFFFFF; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">5</span>위젯을 하나 눌러 넣고 ‘완료’를 눌러요</li>
+</ol>
+</div>
+</sc-if>
+</sc-if>
+</div>
+<div style="min-height: 124px; padding: 24px 24px 8px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px">
+<sc-if value="{{ obIntro }}" hint-placeholder-val="{{ true }}">
+<button class="tw-tap" onClick="{{ obNext }}" style="height: 54px; border: 0; border-radius: 27px; background: #007AFF; color: #FFFFFF; font-size: 17px; font-weight: 600">시작하기</button>
+</sc-if>
+<sc-if value="{{ obCap }}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{ obCapDone }}" hint-placeholder-val="{{ false }}"><button class="tw-tap" onClick="{{ obNext }}" style="height: 54px; border: 0; border-radius: 27px; background: #007AFF; color: #FFFFFF; font-size: 17px; font-weight: 600">계속</button></sc-if>
+<sc-if value="{{ obCapWait }}" hint-placeholder-val="{{ true }}"><button class="tw-tap" onClick="{{ obNext }}" style="height: 44px; border: 0; background: transparent; color: #8E8E93; font-size: 15px">나중에 해 볼게요</button></sc-if>
+</sc-if>
+<sc-if value="{{ obPhotos }}" hint-placeholder-val="{{ false }}">
+<button class="tw-tap" onClick="{{ obPhotoAsk }}" style="height: 54px; border: 0; border-radius: 27px; background: #007AFF; color: #FFFFFF; font-size: 17px; font-weight: 600">사진 접근 허용</button>
+<button class="tw-tap" onClick="{{ obNext }}" style="height: 44px; border: 0; background: transparent; color: #8E8E93; font-size: 15px">나중에</button>
+</sc-if>
+<sc-if value="{{ obLock }}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{ obWidget }}" hint-placeholder-val="{{ false }}"><button class="tw-tap" onClick="{{ obNext }}" style="height: 54px; border: 0; border-radius: 27px; background: #007AFF; color: #FFFFFF; font-size: 17px; font-weight: 600">계속</button></sc-if>
+<sc-if value="{{ obNoWidget }}" hint-placeholder-val="{{ true }}"><button class="tw-tap" onClick="{{ obNext }}" style="height: 54px; border: 0; border-radius: 27px; background: #007AFF; color: #FFFFFF; font-size: 17px; font-weight: 600">추가했어요</button></sc-if>
+</sc-if>
+</div>
+<sc-if value="{{ obAlertOn }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 5; background: rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; animation: twFade .15s ease">
+<div role="alertdialog" aria-label="사진 접근" style="width: 280px; border-radius: 16px; background: rgba(242,242,247,0.97); overflow: hidden; text-align: center; animation: twPop .22s ease">
+<div style="padding: 20px 16px 16px">
+<p style="font-size: 17px; font-weight: 600; line-height: 1.3; word-break: keep-all">‘티켓지갑’이(가) 사용자의 사진 보관함에 접근하려고 합니다.</p>
+<p style="margin-top: 6px; font-size: 13px; line-height: 1.4; color: #3A3A3C; word-break: keep-all">앱에서 티켓을 삭제할 때 갤러리에 있는 같은 캡처도 함께 정리해요.</p>
+</div>
+<button class="tw-tap" onClick="{{ obNext }}" style="display: block; width: 100%; height: 46px; border: 0; border-top: 0.5px solid rgba(60,60,67,0.3); background: transparent; color: #007AFF; font-size: 17px">제한된 접근 허용…</button>
+<button class="tw-tap" onClick="{{ obNext }}" style="display: block; width: 100%; height: 46px; border: 0; border-top: 0.5px solid rgba(60,60,67,0.3); background: transparent; color: #007AFF; font-size: 17px">전체 접근 허용</button>
+<button class="tw-tap" onClick="{{ obNext }}" style="display: block; width: 100%; height: 46px; border: 0; border-top: 0.5px solid rgba(60,60,67,0.3); background: transparent; color: #007AFF; font-size: 17px; font-weight: 600">허용 안 함</button>
+</div>
+</div>
+</sc-if>
+</div>
+</sc-if>
+<!-- 튜토리얼 마지막: 사용법 연습(지갑 위에 안내 줄) -->
+<sc-if value="{{ obPractice }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: absolute; left: 0; right: 0; top: 0; z-index: 4000; padding: 62px 20px 0; height: 120px; box-sizing: border-box; background: rgba(249,249,251,0.96); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: 0 0.5px 0 rgba(60,60,67,0.3); display: flex; align-items: center; gap: 12px; color: #111114">
+<span aria-hidden="true" style="flex: none; width: 26px; height: 26px; border-radius: 50%; background: {{ pIconColor }}; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>
+<span style="flex: 1; font-size: 16px; font-weight: 600; line-height: 1.35; word-break: keep-all">{{ pText }}</span>
+<sc-if value="{{ pGoing }}" hint-placeholder-val="{{ true }}"><span style="font-size: 14px; color: #8E8E93; font-variant-numeric: tabular-nums">{{ pNum }}</span></sc-if>
+</div>
+<sc-if value="{{ pDone }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 4000; padding: 12px 24px 42px; background: rgba(249,249,251,0.96); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); animation: twSheetUp .3s cubic-bezier(.2,.9,.3,1)">
+<button class="tw-tap" onClick="{{ obFinish }}" style="display: block; width: 100%; height: 54px; border: 0; border-radius: 27px; background: #007AFF; color: #FFFFFF; font-size: 17px; font-weight: 600">시작하기</button>
+</div>
+</sc-if>
 </sc-if>
 
 <!-- 예매 사이트: 공연 예매 앱 -->
@@ -1194,9 +1328,9 @@ p,h1,h2,h3{margin:0}
 <div style="display: flex; flex-direction: column; align-items: center">
 <p style="margin-top: 84px; font-size: 20px; font-weight: 600; opacity: 0.92; text-shadow: 0 1px 6px rgba(0,0,0,0.25)">{{ lockDate }}</p>
 <p style="font-size: 100px; font-weight: 700; line-height: 1; letter-spacing: -2px; text-shadow: 0 2px 12px rgba(0,0,0,0.25)">{{ clock }}</p>
-<button aria-label="티켓 위젯: 티켓지갑 열기" onClick="{{ openFromWidget }}" style="margin-top: 16px; width: 64px; height: 64px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.22); color: #FFFFFF; display: flex; align-items: center; justify-content: center; position: relative">
+<sc-if value="{{ hasWidget }}" hint-placeholder-val="{{ false }}"><button aria-label="티켓 위젯: 티켓지갑 열기" onClick="{{ openFromWidget }}" style="margin-top: 16px; width: 64px; height: 64px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.22); color: #FFFFFF; display: flex; align-items: center; justify-content: center; position: relative">
 <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v3a2 2 0 000 4v3H3v-3a2 2 0 000-4z"/><path d="M9 7v10" stroke-dasharray="2 2"/></svg><sc-if value="{{ hasLockCount }}" hint-placeholder-val="{{ true }}"><span aria-label="{{ lockCountLabel }}" style="position: absolute; top: -4px; right: -6px; min-width: 26px; height: 26px; padding: 0 7px; box-sizing: border-box; border-radius: 13px; background: #FF3B30; color: #FFFFFF; font-size: 15px; font-weight: 700; line-height: 26px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,0.3)">{{ lockCount }}</span></sc-if>
-</button>
+</button></sc-if>
 </div>
 <div style="position: absolute; left: 46px; right: 46px; bottom: 54px; display: flex; justify-content: space-between">
 <div style="width: 50px; height: 50px; border-radius: 50%; background: rgba(0,0,0,0.28); display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8v4l-2 3v11h-4V10L8 7z"/></svg></div>
@@ -1214,6 +1348,101 @@ p,h1,h2,h3{margin:0}
 </div>
 </sc-if>
 
+<!-- 잠금 화면 편집(길게 누르기): 사용자화 → 잠금 화면 → 위젯 추가 칸 → 위젯 목록 → 티켓지갑 → 완료 -->
+<sc-if value="{{ lkGallery }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ lkExit }}" style="position: absolute; inset: 0; z-index: 21; overflow: hidden; background: #0B0B0F; animation: twFade .2s ease">
+<div aria-hidden="true" style="position: absolute; inset: -40px; background: {{ wall }}; filter: blur(30px) brightness(0.5)"></div>
+<div aria-label="지금 잠금 화면" style="position: absolute; left: 66px; top: 118px; width: 270px; height: 587px; border-radius: 42px; overflow: hidden; background: {{ wall }}; color: #FFFFFF; box-shadow: 0 20px 60px rgba(0,0,0,0.45); display: flex; flex-direction: column; align-items: center; animation: twPop .28s cubic-bezier(.2,.9,.3,1)">
+<p style="margin-top: 56px; font-size: 13.5px; font-weight: 600; opacity: 0.92">{{ lockDate }}</p>
+<p style="font-size: 67px; font-weight: 700; line-height: 1; letter-spacing: -1.5px">{{ clock }}</p>
+<sc-if value="{{ hasWidget }}" hint-placeholder-val="{{ false }}"><span style="margin-top: 11px; width: 43px; height: 43px; border-radius: 50%; background: rgba(255,255,255,0.22); display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v3a2 2 0 000 4v3H3v-3a2 2 0 000-4z"/><path d="M9 7v10" stroke-dasharray="2 2"/></svg></span></sc-if>
+</div>
+<div style="position: absolute; left: 0; right: 0; top: 728px; display: flex; justify-content: center; align-items: center; gap: 14px">
+<button class="tw-tap" onClick="{{ lkCustomize }}" style="height: 46px; padding: 0 26px; border: 0; border-radius: 23px; background: rgba(255,255,255,0.24); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); color: #FFFFFF; font-size: 17px; font-weight: 600">사용자화</button>
+<span aria-hidden="true" style="width: 46px; height: 46px; border-radius: 50%; background: #0A84FF; opacity: 0.5; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ lkChoose }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ lkExit }}" style="position: absolute; inset: 0; z-index: 21; overflow: hidden; background: #0B0B0F; animation: twFade .2s ease">
+<div aria-hidden="true" style="position: absolute; inset: -40px; background: {{ wall }}; filter: blur(30px) brightness(0.5)"></div>
+<div style="position: absolute; left: 0; right: 0; top: 220px; display: flex; justify-content: center; gap: 20px">
+<button class="tw-tap" onClick="{{ lkChooseLock }}" aria-label="잠금 화면 사용자화" style="border: 0; padding: 0; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 14px; color: #FFFFFF">
+<span style="width: 160px; height: 348px; border-radius: 30px; overflow: hidden; background: {{ wall }}; display: flex; flex-direction: column; align-items: center; box-shadow: 0 14px 40px rgba(0,0,0,0.4)">
+<span style="margin-top: 34px; font-size: 8.5px; font-weight: 600">{{ lockDate }}</span>
+<span style="font-size: 40px; font-weight: 700; line-height: 1; letter-spacing: -1px">{{ clock }}</span>
+</span>
+<span style="font-size: 15px; font-weight: 600">잠금 화면</span>
+</button>
+<div aria-disabled="true" aria-label="홈 화면 (이 프로토타입에서는 쓸 수 없음)" style="display: flex; flex-direction: column; align-items: center; gap: 14px; color: #FFFFFF; opacity: 0.5">
+<span style="width: 160px; height: 348px; border-radius: 30px; overflow: hidden; background: {{ wall }}; display: grid; grid-template-columns: repeat(4, 22px); grid-auto-rows: 22px; gap: 12px 12px; padding: 34px 17px 0; box-sizing: border-box; align-content: start; filter: blur(1.5px)">
+<i style="border-radius: 6px; background: rgba(255,255,255,0.5)"></i><i style="border-radius: 6px; background: rgba(255,255,255,0.5)"></i><i style="border-radius: 6px; background: rgba(255,255,255,0.5)"></i><i style="border-radius: 6px; background: rgba(255,255,255,0.5)"></i>
+<i style="border-radius: 6px; background: rgba(255,255,255,0.5)"></i><i style="border-radius: 6px; background: rgba(255,255,255,0.5)"></i><i style="border-radius: 6px; background: rgba(255,255,255,0.5)"></i><i style="border-radius: 6px; background: rgba(255,255,255,0.5)"></i>
+</span>
+<span style="font-size: 15px; font-weight: 600">홈 화면</span>
+</div>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ lkEdit }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 22; overflow: hidden; background: {{ wall }}; color: #FFFFFF; animation: twFade .2s ease">
+<div style="position: absolute; left: 20px; right: 20px; top: 58px; display: flex; justify-content: space-between">
+<button class="tw-tap" onClick="{{ lkExit }}" style="height: 38px; padding: 0 18px; border: 0; border-radius: 19px; background: rgba(255,255,255,0.24); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); color: #FFFFFF; font-size: 16px; font-weight: 600">취소</button>
+<button class="tw-tap" onClick="{{ lkDone }}" style="height: 38px; padding: 0 18px; border: 0; border-radius: 19px; background: #FFFFFF; color: #111114; font-size: 16px; font-weight: 700">완료</button>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center">
+<div style="margin-top: 112px; padding: 2px 14px; border-radius: 12px; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.5)"><p style="font-size: 20px; font-weight: 600; opacity: 0.92">{{ lockDate }}</p></div>
+<div style="margin-top: 6px; padding: 0 12px; border-radius: 22px; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.5)"><p style="font-size: 100px; font-weight: 700; line-height: 1; letter-spacing: -2px">{{ clock }}</p></div>
+<button class="tw-tap" onClick="{{ lkOpenSheet }}" aria-label="위젯 추가" style="margin-top: 12px; width: 300px; height: 84px; border: 0; border-radius: 22px; background: rgba(255,255,255,0.14); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.5); color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 16px; font-weight: 600">
+<sc-if value="{{ lkNoPick }}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>위젯 추가</sc-if>
+<sc-if value="{{ lkHasPick }}" hint-placeholder-val="{{ false }}"><span style="position: relative; width: 64px; height: 64px; border-radius: 50%; background: rgba(255,255,255,0.22); display: flex; align-items: center; justify-content: center; animation: twPop .25s ease"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v3a2 2 0 000 4v3H3v-3a2 2 0 000-4z"/><path d="M9 7v10" stroke-dasharray="2 2"/></svg><span role="button" aria-label="위젯 빼기" onClick="{{ lkRemove }}" style="position: absolute; left: -6px; top: -6px; width: 24px; height: 24px; border-radius: 50%; background: #D1D1D6; color: #111114; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#111114" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></span></span></sc-if>
+</button>
+</div>
+<div aria-hidden="true" style="position: absolute; left: 46px; right: 46px; bottom: 54px; display: flex; justify-content: space-between">
+<span style="width: 50px; height: 50px; border-radius: 50%; background: rgba(0,0,0,0.28)"></span><span style="width: 50px; height: 50px; border-radius: 50%; background: rgba(0,0,0,0.28)"></span>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ lkSheetOn }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 23">
+<div onClick="{{ lkCloseSheet }}" style="position: absolute; inset: 0; background: rgba(0,0,0,0.25); animation: twFade .2s ease"></div>
+<div role="dialog" aria-label="위젯 추가" style="position: absolute; left: 0; right: 0; bottom: 0; height: 590px; border-radius: 38px 38px 0 0; background: #F2F2F7; color: #111114; overflow: hidden; animation: twSheetUp .32s cubic-bezier(.2,.9,.3,1)">
+<sc-if value="{{ lkSheetList }}" hint-placeholder-val="{{ true }}">
+<div style="padding: 20px 18px 0; display: flex; gap: 10px; align-items: center">
+<div style="flex: 1; height: 38px; border-radius: 19px; background: rgba(120,120,128,0.14); display: flex; align-items: center; gap: 6px; padding: 0 12px; color: #8E8E93; font-size: 16px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8E8E93" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>위젯 검색</div>
+<button class="tw-tap" onClick="{{ lkCloseSheet }}" aria-label="닫기" style="width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(120,120,128,0.16); display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#6B6C74" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+<p style="padding: 18px 20px 8px; font-size: 13px; font-weight: 600; color: #6B6C74">제안</p>
+<div aria-hidden="true" style="padding: 0 18px; display: flex; gap: 12px; opacity: 0.5">
+<span style="width: 172px; height: 70px; border-radius: 18px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 12px"><span style="width: 40px; height: 40px; border-radius: 50%; box-shadow: inset 0 0 0 4px #34C759"></span><span style="width: 40px; height: 40px; border-radius: 50%; box-shadow: inset 0 0 0 4px #34C759"></span></span>
+<span style="width: 172px; height: 70px; border-radius: 18px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 600; color: #1D6FE0">12°</span>
+</div>
+<div style="margin: 18px 16px 0; border-radius: 16px; background: #FFFFFF; overflow: hidden">
+<div aria-disabled="true" style="height: 50px; padding: 0 14px; display: flex; align-items: center; gap: 12px; font-size: 16px; opacity: 0.45"><span style="width: 30px; height: 30px; border-radius: 7px; background: #34C759; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="#FFFFFF"><rect x="3" y="8" width="16" height="9" rx="2"/><rect x="20" y="11" width="2" height="3" rx="1"/></svg></span>배터리</div>
+<div aria-disabled="true" style="height: 50px; padding: 0 14px; display: flex; align-items: center; gap: 12px; font-size: 16px; opacity: 0.45; border-top: 0.5px solid rgba(60,60,67,0.18)"><span style="flex: none; display: block; position: relative; width: 30px; height: 30px; border-radius: 7px; overflow: hidden"><span style="display: block; position: relative; width: 64px; height: 64px; transform: scale(0.4688); transform-origin: 0 0"><span style="display: flex; flex-direction: column; align-items: center; width: 64px; height: 64px; border-radius: 15px; background: #FFFFFF; box-shadow: 0 4px 12px rgba(0,0,0,0.22); color: #111114"><span style="margin-top: 7px; font-size: 12px; font-weight: 600; line-height: 14px; color: #F0443A">{{ calDay }}</span><span style="font-size: 33px; font-weight: 400; line-height: 36px; letter-spacing: -1px">{{ calDate }}</span></span></span></span>캘린더</div>
+<div aria-disabled="true" style="height: 50px; padding: 0 14px; display: flex; align-items: center; gap: 12px; font-size: 16px; opacity: 0.45; border-top: 0.5px solid rgba(60,60,67,0.18)"><span style="flex: none; display: block; position: relative; width: 30px; height: 30px; border-radius: 7px; overflow: hidden"><span style="display: block; position: relative; width: 64px; height: 64px; transform: scale(0.4688); transform-origin: 0 0"><span style="display: block; width: 64px; height: 64px; border-radius: 15px; overflow: hidden; background: linear-gradient(180deg, #4AA3F5 0%, #1D6FE0 100%); box-shadow: 0 4px 12px rgba(0,0,0,0.22)"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="25" cy="25" r="10" fill="#FFD23F"/><path d="M22 46a8 8 0 010-16 11 11 0 0121 2 7 7 0 010 14z" fill="#FFFFFF"/></svg></span></span></span>날씨</div>
+<div aria-disabled="true" style="height: 50px; padding: 0 14px; display: flex; align-items: center; gap: 12px; font-size: 16px; opacity: 0.45; border-top: 0.5px solid rgba(60,60,67,0.18)"><span style="flex: none; display: block; position: relative; width: 30px; height: 30px; border-radius: 7px; overflow: hidden"><span style="display: block; position: relative; width: 64px; height: 64px; transform: scale(0.4688); transform-origin: 0 0"><span style="display: block; width: 64px; height: 64px; border-radius: 15px; overflow: hidden; background: #FFFFFF; box-shadow: 0 4px 12px rgba(0,0,0,0.22)"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="17" cy="19" r="4.500" fill="#2F7DF6"/><circle cx="17" cy="32" r="4.500" fill="#F0443A"/><circle cx="17" cy="45" r="4.500" fill="#F7A33B"/><path d="M27 19h26M27 32h26M27 45h26" stroke="#C9CAD1" stroke-width="2.200" stroke-linecap="round"/></svg></span></span></span>미리 알림</div>
+<div aria-disabled="true" style="height: 50px; padding: 0 14px; display: flex; align-items: center; gap: 12px; font-size: 16px; opacity: 0.45; border-top: 0.5px solid rgba(60,60,67,0.18)"><span style="flex: none; display: block; position: relative; width: 30px; height: 30px; border-radius: 7px; overflow: hidden"><span style="display: block; position: relative; width: 64px; height: 64px; transform: scale(0.4688); transform-origin: 0 0"><span style="display: block; width: 64px; height: 64px; border-radius: 15px; overflow: hidden; background: #111114; box-shadow: 0 4px 12px rgba(0,0,0,0.22)"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="24" fill="#FFFFFF"/><path d="M32 32V16M32 32l10 6" stroke="#111114" stroke-width="2.600" stroke-linecap="round"/><path d="M32 32l-9 12" stroke="#F0443A" stroke-width="1.400" stroke-linecap="round"/><circle cx="32" cy="32" r="2.200" fill="#111114"/></svg></span></span></span>시계</div>
+<button class="tw-tap" onClick="{{ lkPickApp }}" style="visibility: {{ walletVis }}; width: 100%; height: 50px; padding: 0 14px; border: 0; border-top: 0.5px solid rgba(60,60,67,0.18); background: transparent; display: flex; align-items: center; gap: 12px; font-size: 16px; color: #111114; text-align: left"><span style="flex: none; display: block; position: relative; width: 30px; height: 30px; border-radius: 7px; overflow: hidden"><span style="display: block; position: relative; width: 64px; height: 64px; transform: scale(0.4688); transform-origin: 0 0"><span style="display: block; position: relative; width: 72px; height: 72px; transform: scale(0.8889); transform-origin: 0 0"><span style="width: 72px; height: 72px; border-radius: 17px; background: linear-gradient(180deg, #F2554B 0%, #D7362D 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.22)"><svg width="46" height="46" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="3.5" width="13" height="4" rx="1.2" fill="#FFFFFF" opacity=".55"/><rect x="4.5" y="5" width="15" height="4" rx="1.2" fill="#FFFFFF" opacity=".75"/><rect x="3.5" y="7" width="17" height="11.5" rx="2" fill="#FFFFFF"/><rect x="5.5" y="9" width="5" height="1.2" rx=".6" fill="#E0443A"/><rect x="5.5" y="10.8" width="3.4" height=".9" rx=".45" fill="#C9C9CE"/><path d="M6 13.4v3.4M7.2 13.4v3.4M8 13.4v3.4M9.4 13.4v3.4M10.3 13.4v3.4M11.6 13.4v3.4M12.4 13.4v3.4M13.8 13.4v3.4M15 13.4v3.4M15.8 13.4v3.4M17.2 13.4v3.4M18 13.4v3.4" stroke="#2A2A30" stroke-width=".55"/></svg></span></span></span></span><span style="flex: 1">티켓지갑</span><svg width="9" height="14" viewBox="0 0 9 14" fill="none" stroke="#C4C4C7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l5 5-5 5"/></svg></button>
+<div aria-disabled="true" style="height: 50px; padding: 0 14px; display: flex; align-items: center; gap: 12px; font-size: 16px; opacity: 0.45; border-top: 0.5px solid rgba(60,60,67,0.18)"><span style="flex: none; display: block; position: relative; width: 30px; height: 30px; border-radius: 7px; overflow: hidden"><span style="display: block; position: relative; width: 64px; height: 64px; transform: scale(0.4688); transform-origin: 0 0"><span style="display: block; width: 64px; height: 64px; border-radius: 15px; overflow: hidden; background: #111114; box-shadow: 0 4px 12px rgba(0,0,0,0.22)"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="21" fill="none" stroke="#FA114F" stroke-width="5.500" stroke-dasharray="110 22" stroke-linecap="round" transform="rotate(-90 32 32)"/><circle cx="32" cy="32" r="14.500" fill="none" stroke="#A6FF00" stroke-width="5.500" stroke-dasharray="70 22" stroke-linecap="round" transform="rotate(-90 32 32)"/><circle cx="32" cy="32" r="8" fill="none" stroke="#00E5FF" stroke-width="5.500" stroke-dasharray="34 16" stroke-linecap="round" transform="rotate(-90 32 32)"/></svg></span></span></span>피트니스</div>
+</div>
+</sc-if>
+<sc-if value="{{ lkSheetTicket }}" hint-placeholder-val="{{ false }}">
+<div style="padding: 20px 18px 0; display: flex; justify-content: space-between; align-items: center">
+<button class="tw-tap" onClick="{{ lkBack }}" aria-label="뒤로" style="width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(120,120,128,0.16); display: flex; align-items: center; justify-content: center"><svg width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="#6B6C74" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2L2 8l6 6"/></svg></button>
+<button class="tw-tap" onClick="{{ lkCloseSheet }}" aria-label="닫기" style="width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(120,120,128,0.16); display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#6B6C74" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 30px 0; text-align: center">
+<span style="flex: none; display: block; position: relative; width: 56px; height: 56px; border-radius: 13px; overflow: hidden"><span style="display: block; position: relative; width: 64px; height: 64px; transform: scale(0.8750); transform-origin: 0 0"><span style="display: block; position: relative; width: 72px; height: 72px; transform: scale(0.8889); transform-origin: 0 0"><span style="width: 72px; height: 72px; border-radius: 17px; background: linear-gradient(180deg, #F2554B 0%, #D7362D 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.22)"><svg width="46" height="46" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="3.5" width="13" height="4" rx="1.2" fill="#FFFFFF" opacity=".55"/><rect x="4.5" y="5" width="15" height="4" rx="1.2" fill="#FFFFFF" opacity=".75"/><rect x="3.5" y="7" width="17" height="11.5" rx="2" fill="#FFFFFF"/><rect x="5.5" y="9" width="5" height="1.2" rx=".6" fill="#E0443A"/><rect x="5.5" y="10.8" width="3.4" height=".9" rx=".45" fill="#C9C9CE"/><path d="M6 13.4v3.4M7.2 13.4v3.4M8 13.4v3.4M9.4 13.4v3.4M10.3 13.4v3.4M11.6 13.4v3.4M12.4 13.4v3.4M13.8 13.4v3.4M15 13.4v3.4M15.8 13.4v3.4M17.2 13.4v3.4M18 13.4v3.4" stroke="#2A2A30" stroke-width=".55"/></svg></span></span></span></span>
+<p style="margin-top: 6px; font-size: 22px; font-weight: 700">티켓지갑</p>
+<p style="font-size: 15px; line-height: 1.4; color: #6B6C74; word-break: keep-all">잠금 화면에서 누르면 넣어 둔 티켓이 바로 열려요.</p>
+<button class="tw-tap" onClick="{{ lkAdd }}" aria-label="티켓 열기 위젯 넣기" style="margin-top: 28px; width: 150px; height: 150px; border: 0; border-radius: 30px; background: {{ wall }}; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 24px rgba(0,0,0,0.18)"><span style="width: 64px; height: 64px; border-radius: 50%; background: rgba(255,255,255,0.22); display: flex; align-items: center; justify-content: center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v3a2 2 0 000 4v3H3v-3a2 2 0 000-4z"/><path d="M9 7v10" stroke-dasharray="2 2"/></svg></span></button>
+<p style="margin-top: 6px; font-size: 15px; font-weight: 600">티켓 열기</p>
+</div>
+</sc-if>
+</div>
+</div>
+</sc-if>
 <!-- 왼쪽 가장자리를 쓸어 뒤로 가기 -->
 <sc-if value="{{ edgeOn }}" hint-placeholder-val="{{ false }}">
 <div style="position: absolute; inset: 0; z-index: 11; pointer-events: none; background: rgba(0,0,0,{{ edgeDim }})"></div>
@@ -1293,7 +1522,7 @@ p,h1,h2,h3{margin:0}
 <div aria-label="AirDrop (이 프로토타입에서는 쓸 수 없음)" style="border: 0; background: transparent; padding: 0; width: 66px; display: flex; flex-direction: column; align-items: center; gap: 7px; opacity: .38"><span class="tw-ic" style="display: block; position: relative; width: 60px; height: 60px"><span style="display: block; position: relative; width: 64px; height: 64px; transform: scale(0.9375); transform-origin: 0 0"><span style="display: block; width: 64px; height: 64px; border-radius: 15px; background: linear-gradient(180deg, #5AC8FA 0%, #1E7CF2 100%)"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="6" fill="#FFFFFF"/><path d="M22 42a14 14 0 1120 0M16 48a22 22 0 1132 0" fill="none" stroke="#FFFFFF" stroke-width="3.200" stroke-linecap="round"/></svg></span></span></span><span style="font-size: 11px; line-height: 13px; color: #111114; white-space: nowrap">AirDrop</span></div>
 <div aria-label="메시지 (이 프로토타입에서는 쓸 수 없음)" style="border: 0; background: transparent; padding: 0; width: 66px; display: flex; flex-direction: column; align-items: center; gap: 7px; opacity: .38"><span class="tw-ic" style="display: block; position: relative; width: 60px; height: 60px"><span style="display: block; position: relative; width: 64px; height: 64px; transform: scale(0.9375); transform-origin: 0 0"><span style="display: block; position: relative; width: 72px; height: 72px; transform: scale(0.8889); transform-origin: 0 0"><span style="width: 72px; height: 72px; border-radius: 17px; display: flex; align-items: center; justify-content: center; background: linear-gradient(180deg, #6EE27E 0%, #2DBE49 100%)"><svg width="44" height="44" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5c4.7 0 8.5 3 8.5 6.8S16.7 18 12 18c-.9 0-1.8-.1-2.6-.3-1.2.9-2.8 1.6-4.6 1.8.7-.8 1.2-1.7 1.4-2.6C4.6 15.7 3.5 13.6 3.5 11.3 3.5 7.5 7.3 4.5 12 4.5z" fill="#FFFFFF"/></svg></span></span></span></span><span style="font-size: 11px; line-height: 13px; color: #111114; white-space: nowrap">메시지</span></div>
 <div aria-label="메일 (이 프로토타입에서는 쓸 수 없음)" style="border: 0; background: transparent; padding: 0; width: 66px; display: flex; flex-direction: column; align-items: center; gap: 7px; opacity: .38"><span class="tw-ic" style="display: block; position: relative; width: 60px; height: 60px"><span style="display: block; position: relative; width: 64px; height: 64px; transform: scale(0.9375); transform-origin: 0 0"><span style="display: block; width: 64px; height: 64px; border-radius: 15px; overflow: hidden; background: linear-gradient(180deg, #5AC8FA 0%, #1E7CF2 100%); box-shadow: 0 4px 12px rgba(0,0,0,0.22)"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><rect x="11" y="18" width="42" height="28" rx="5" fill="#FFFFFF"/><path d="M13 21l19 14 19-14" fill="none" stroke="#3A8DF4" stroke-width="2.400" stroke-linejoin="round"/></svg></span></span></span><span style="font-size: 11px; line-height: 13px; color: #111114; white-space: nowrap">메일</span></div>
-<button class="tw-press" onClick="{{ shareToWallet }}" aria-label="티켓지갑" style="border: 0; background: transparent; padding: 0; width: 66px; display: flex; flex-direction: column; align-items: center; gap: 7px"><span class="tw-ic" style="display: block; position: relative; width: 60px; height: 60px"><span style="display: block; position: relative; width: 64px; height: 64px; transform: scale(0.9375); transform-origin: 0 0"><span style="display: block; position: relative; width: 72px; height: 72px; transform: scale(0.8889); transform-origin: 0 0"><span style="width: 72px; height: 72px; border-radius: 17px; background: linear-gradient(180deg, #F2554B 0%, #D7362D 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.22)"><svg width="46" height="46" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="3.5" width="13" height="4" rx="1.2" fill="#FFFFFF" opacity=".55"/><rect x="4.5" y="5" width="15" height="4" rx="1.2" fill="#FFFFFF" opacity=".75"/><rect x="3.5" y="7" width="17" height="11.5" rx="2" fill="#FFFFFF"/><rect x="5.5" y="9" width="5" height="1.2" rx=".6" fill="#E0443A"/><rect x="5.5" y="10.8" width="3.4" height=".9" rx=".45" fill="#C9C9CE"/><path d="M6 13.4v3.4M7.2 13.4v3.4M8 13.4v3.4M9.4 13.4v3.4M10.3 13.4v3.4M11.6 13.4v3.4M12.4 13.4v3.4M13.8 13.4v3.4M15 13.4v3.4M15.8 13.4v3.4M17.2 13.4v3.4M18 13.4v3.4" stroke="#2A2A30" stroke-width=".55"/></svg></span></span></span></span><span style="font-size: 11px; line-height: 13px; color: #111114; white-space: nowrap">티켓지갑</span></button>
+<button class="tw-press" onClick="{{ shareToWallet }}" aria-label="티켓지갑" style="visibility: {{ walletVis }}; border: 0; background: transparent; padding: 0; width: 66px; display: flex; flex-direction: column; align-items: center; gap: 7px"><span class="tw-ic" style="display: block; position: relative; width: 60px; height: 60px"><span style="display: block; position: relative; width: 64px; height: 64px; transform: scale(0.9375); transform-origin: 0 0"><span style="display: block; position: relative; width: 72px; height: 72px; transform: scale(0.8889); transform-origin: 0 0"><span style="width: 72px; height: 72px; border-radius: 17px; background: linear-gradient(180deg, #F2554B 0%, #D7362D 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.22)"><svg width="46" height="46" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="3.5" width="13" height="4" rx="1.2" fill="#FFFFFF" opacity=".55"/><rect x="4.5" y="5" width="15" height="4" rx="1.2" fill="#FFFFFF" opacity=".75"/><rect x="3.5" y="7" width="17" height="11.5" rx="2" fill="#FFFFFF"/><rect x="5.5" y="9" width="5" height="1.2" rx=".6" fill="#E0443A"/><rect x="5.5" y="10.8" width="3.4" height=".9" rx=".45" fill="#C9C9CE"/><path d="M6 13.4v3.4M7.2 13.4v3.4M8 13.4v3.4M9.4 13.4v3.4M10.3 13.4v3.4M11.6 13.4v3.4M12.4 13.4v3.4M13.8 13.4v3.4M15 13.4v3.4M15.8 13.4v3.4M17.2 13.4v3.4M18 13.4v3.4" stroke="#2A2A30" stroke-width=".55"/></svg></span></span></span></span><span style="font-size: 11px; line-height: 13px; color: #111114; white-space: nowrap">티켓지갑</span></button>
 <div aria-label="메모 (이 프로토타입에서는 쓸 수 없음)" style="border: 0; background: transparent; padding: 0; width: 66px; display: flex; flex-direction: column; align-items: center; gap: 7px; opacity: .38"><span class="tw-ic" style="display: block; position: relative; width: 60px; height: 60px"><span style="display: block; position: relative; width: 64px; height: 64px; transform: scale(0.9375); transform-origin: 0 0"><span style="display: block; width: 64px; height: 64px; border-radius: 15px; overflow: hidden; background: #FFFFFF; box-shadow: 0 4px 12px rgba(0,0,0,0.22)"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><rect x="0" y="0" width="64" height="19" fill="#F7CE46"/><path d="M0 19h64" stroke="#D9B22F" stroke-width="1"/><path d="M10 30h44M10 40h44M10 50h30" stroke="#D5D6DB" stroke-width="2" stroke-linecap="round"/></svg></span></span></span><span style="font-size: 11px; line-height: 13px; color: #111114; white-space: nowrap">메모</span></div>
 </div>
 <div style="margin: 0 16px; border-radius: 12px; overflow: hidden; background: #FFFFFF">
@@ -1361,10 +1590,11 @@ var MISREAD = false;
 // PC 유티용: 한 페이지에서 묻기·사진 앱만·자동을 바꿔 쓴다(주소의 ?v= 로 시작 버전을 정함)
 var MODE_SWITCH = true;
 // ask: 캡처하면 묻기 · auto: 바로 넣기 · share: 묻지 않음(캡처·사진 앱의 공유 버튼으로 직접 넣기)
-var MODES = ['ask', 'auto', 'share'];
+// gal: 티켓지갑이 없는 아이폰(사진 앱에만 남기기) — 꺼내는 시간 비교용
+var MODES = ['ask', 'auto', 'share', 'gal'];
 // 참가자가 주소를 봐도 버전을 모르게 a·b·c 로 적는다
-var MODE_CODE = { ask: 'a', auto: 'b', share: 'c' };
-var CODE_MODE = { a: 'ask', b: 'auto', c: 'share', gallery: 'share' };
+var MODE_CODE = { ask: 'a', auto: 'b', share: 'c', gal: 'g' };
+var CODE_MODE = { a: 'ask', b: 'auto', c: 'share', g: 'gal', gallery: 'share' };
 function startMode() {
   var m = AUTO_ADD ? 'auto' : (ASK_DEFAULT ? 'ask' : 'share');
   if (MODE_SWITCH) {
@@ -1381,6 +1611,8 @@ var CARD_H = CARD_W * (2622 - 186) / 1206;
 var STACK_TOP = SAFE_T + HEADER_H;
 var PILE_FRONT = H - SAFE_B - PILE_VISIBLE;
 var MAX_FRONT_TOP = PILE_FRONT - 240;
+// 사용법 연습 문구: App/Onboarding/PracticeStep.swift
+var P_TEXT = ['카드를 아래로 밀어서 넘겨 보세요', '아래에 쌓인 카드를 누르면 한 번에 돌아와요', '카드를 눌러서 크게 보세요', '카드를 한 번 더 누르면 돌아가요', '카드를 오른쪽 끝까지 끌고 놓으면 지울 수 있어요', '준비가 끝났어요'];
 // Shared/TicketColor.swift
 // 빨강은 쓰지 않는다
 var PALETTE = [[46, 179, 102], [143, 92, 235], [250, 143, 33], [20, 168, 191], [237, 87, 161], [242, 194, 20], [56, 120, 245]];
@@ -1608,7 +1840,10 @@ function startState() {
     flash: false, shot: null, shotMode: 'thumb', thumbDx: 0, thumbDrag: false,
     editor: false, share: null, doneSheet: false, hud: false, hudSnap: '', hudDup: false, mapToast: null,
     press: null, mapPick: null, wSheet: null,
-    prompt: null, ask: mode !== 'share', mode: mode,
+    prompt: null, ask: mode !== 'share' && mode !== 'gal', mode: mode,
+    // 테스트 페이지(pc)는 처음 설치한 상태: 튜토리얼을 아직 안 봤고, 잠금 화면 위젯도 없다
+    onboarded: !MODE_SWITCH, ob: 0, obAlert: false, pStage: 0,
+    widget: !MODE_SWITCH, lockEdit: null, lkSheet: null, lkPick: false,
     atX: W - AT - 6, atY: 560, atDrag: false,
     photos: startPhotos(now), ptab: 'lib', album: null, viewer: null,
     chats: startChats(now), msg: startMsg(), bookings: startBookings(),
@@ -1726,7 +1961,7 @@ class Component extends DCLogic {
     }
   }
   componentDidMount() { this.afterRender(); }
-  componentDidUpdate() { this.afterRender(); }
+  componentDidUpdate() { this.afterRender(); this.obCheck(); }
   componentWillUnmount() { this.clearTimers(); this.clearCap(); clearInterval(this.tick); clearInterval(this.secTick); if (this.raf) cancelAnimationFrame(this.raf); }
   later(fn, ms) { var t = setTimeout(fn, ms); this.timers.push(t); return t; }
   clearTimers() { this.timers.forEach(clearTimeout); this.timers = []; }
@@ -1878,8 +2113,17 @@ class Component extends DCLogic {
 
   // 잠금 화면: 위로 쓸어올리기
   lockDown(e) {
-    if (this.state.faceId || this.state.lockLeaving) return;
+    var self = this;
+    if (this.state.faceId || this.state.lockLeaving || this.state.lockEdit) return;
     this.g = { kind: 'lock', y0: e.clientY, sc: phoneScale(e.currentTarget), moved: false, el: e.currentTarget, pid: e.pointerId };
+    // 움직이지 않고 0.6초 누르고 있으면 잠금 화면 편집(아이폰과 같음)
+    clearTimeout(this.lockHold);
+    this.lockHold = setTimeout(function () {
+      var g = self.g;
+      if (!g || g.kind !== 'lock' || g.moved) return;
+      self.g = null;
+      self.setState({ lockEdit: 'gallery', lkSheet: null, lockDy: 0, lockDrag: false });
+    }, 600);
   }
   lockMove(e) {
     var g = this.g;
@@ -1888,12 +2132,14 @@ class Component extends DCLogic {
     if (!g.moved) {
       if (Math.abs(dy) < 8) return;
       g.moved = true;
+      clearTimeout(this.lockHold);
       try { g.el.setPointerCapture(g.pid); } catch (err) {}
     }
     this.setState({ lockDy: Math.min(0, dy), lockDrag: true });
   }
   lockUp() {
     var g = this.g;
+    clearTimeout(this.lockHold);
     this.g = null;
     if (!g || g.kind !== 'lock' || !g.moved) return;
     if (this.state.lockDy < -90) this.unlock();
@@ -1904,9 +2150,21 @@ class Component extends DCLogic {
     this.setState({ lockLeaving: true, lockDrag: false });
     this.later(function () { self.setState({ screen: 'home', lockLeaving: false, lockDy: 0 }); }, 340);
   }
+  // ---- 잠금 화면 편집: 사용자화 → 잠금 화면 → 위젯 추가 칸 → 티켓지갑 → 완료 ----
+  lkExit() { this.setState({ lockEdit: null, lkSheet: null }); }
+  lkCustomize(e) { if (e) e.stopPropagation(); this.setState({ lockEdit: 'choose' }); }
+  lkChooseLock(e) { if (e) e.stopPropagation(); this.setState({ lockEdit: 'edit', lkPick: this.state.widget, lkSheet: null }); }
+  lkOpenSheet() { if (!this.state.lkPick) this.setState({ lkSheet: 'list' }); }
+  lkCloseSheet() { this.setState({ lkSheet: null }); }
+  lkPickApp() { this.setState({ lkSheet: 'ticket' }); }
+  lkBack() { this.setState({ lkSheet: 'list' }); }
+  lkAdd() { this.setState({ lkPick: true, lkSheet: null }); }
+  lkRemove(e) { if (e) e.stopPropagation(); this.setState({ lkPick: false }); }
+  lkDone() { this.setState({ widget: this.state.lkPick, lockEdit: null, lkSheet: null }); }
+
   openFromWidget() {
     var self = this;
-    if (this.state.faceId) return;
+    if (this.state.faceId || this.state.lockEdit || !this.state.widget) return;
     this.setState({ faceId: true });
     this.later(function () {
       self.setState({ faceId: false, lockDy: 0 });
@@ -2479,7 +2737,7 @@ class Component extends DCLogic {
     var vis = s.tickets.filter(function (t) { return !t.gone; });
     var info = ticketInfo(code, s.bookings);
     var t = { id: 't' + (++this.seq), snap: snap, code: code || null, color: nextColor(vis), gone: false, seen: false,
-      ev: info && !info.choices ? { venue: info.venue, at: info.at, hasTime: info.hasTime } : null,
+      ev: info && !info.choices ? { venue: info.venue, at: info.at, hasTime: info.hasTime } : null, at0: info && !info.choices ? info.at : null,
       choices: info && info.choices && info.choices.length > 1 ? info.choices : null };
     this.setState({ tickets: s.tickets.concat([t]) });
     if (s.screen === 'wallet') this.later(function () { self.showUnseen(); }, 60);
@@ -2514,6 +2772,7 @@ class Component extends DCLogic {
     if (s.screen === 'book' && st.step === 'cxdone' && st.cancel && !st.cancelling) other = 'C-' + st.cancel.code;
     else if (chatNow && ms.view) other = ms.view.code || null;
     else if (chatNow && !ms.picker && chatNow.tk) other = chatNow.tk;
+    if (s.screen === 'wallet' && !s.onboarded && s.ob === 1) other = 'PRACTICE';
     var isTicket = real || misread || !!other;
     var code = real ? st.done.code : (misread ? 'M-' + id : other);
     this.shotInfo = { snap: id, code: code, save: true };
@@ -2651,6 +2910,7 @@ class Component extends DCLogic {
       '구글 지도': 'https://www.google.com/maps/search/?api=1&query=' + q
     }[app || MAP_APPS[0]];
     this.setState({ mapPick: null });
+    if (MODE_SWITCH) { try { window.dispatchEvent(new CustomEvent('tw-map', { detail: { venue: venue, app: app } })); } catch (err) {} }
     try { window.open(url, '_blank', 'noopener'); } catch (err) {}
   }
   // ---- 카드 위 장소·남은 시간 버튼: 누르면 지도 고르기(장소), 0.35초 길게 누르면 고치기 ----
@@ -2951,6 +3211,41 @@ class Component extends DCLogic {
     }
   }
 
+  // ---- 튜토리얼(App/Onboarding 과 같은 순서): 소개 → 넣기 연습 → 사진 접근 → 잠금 화면 → 사용법 연습 ----
+  obNext() {
+    var ob = this.state.ob + 1;
+    var patch = { ob: ob, obAlert: false };
+    if (ob === 4) {
+      // 사용법 연습: 샘플 카드 3장을 더 넣어 넣기 연습 티켓과 함께 4장으로 연습한다
+      var tickets = this.state.tickets.slice(), self = this;
+      ['sua', 'train', 'coupon'].forEach(function (snap) {
+        var vis = tickets.filter(function (t) { return !t.gone; });
+        tickets.push({ id: 't' + (++self.seq), snap: snap, code: 'PRACTICE', color: nextColor(vis), gone: false, seen: true, ev: null, at0: null, choices: null });
+      });
+      patch.tickets = tickets; patch.pStage = 0; patch.sel = null; patch.deal = 0; patch.overshoot = 0; patch.wAnim = 'reload';
+    }
+    this.setState(patch);
+  }
+  obPhotoAsk() { this.setState({ obAlert: true }); }
+  obFinish() {
+    var tickets = this.state.tickets.filter(function (t) { return t.code !== 'PRACTICE'; });
+    this.setState({ onboarded: true, ob: 0, pStage: 0, tickets: tickets, sel: null, deal: 0, overshoot: 0, drag: null, pend: null, alert: null, wAnim: 'reload' });
+    if (MODE_SWITCH) { try { window.dispatchEvent(new CustomEvent('tw-onboarded')); } catch (err) {} }
+  }
+  // 사용법 연습 단계는 지갑에서 실제로 한 동작을 보고 넘어간다
+  obCheck() {
+    var s = this.state;
+    if (s.onboarded || s.ob !== 4 || s.screen !== 'wallet') return;
+    var n = s.tickets.filter(function (t) { return !t.gone && t.code === 'PRACTICE'; }).length;
+    var st = s.pStage, next = st;
+    if (st === 0 && !s.sel && s.deal >= 1 && !s.drag) next = 1;
+    else if (st === 1 && !s.sel && s.deal === 0 && !s.drag) next = 2;
+    else if (st === 2 && s.sel) next = 3;
+    else if (st === 3 && !s.sel) { next = 4; this.obCount = n; }
+    else if (st === 4 && n < (this.obCount || 0)) next = 5;
+    if (next !== st) this.setState({ pStage: next });
+  }
+
   // PC 유티: 버전을 바꾸면 처음 상태(잠금 화면)부터 다시 시작한다
   setMode(m) {
     if (MODES.indexOf(m) < 0) return;
@@ -3210,6 +3505,21 @@ class Component extends DCLogic {
       appTf = 'translateY(' + (s.barDy * 0.35).toFixed(1) + 'px) scale(' + (1 - k2).toFixed(3) + ')';
       appTr = 'none'; appRadius = 44;
     }
+    var obOn = s.screen === 'wallet' && !s.onboarded && s.ob < 4 && s.mode !== 'gal';
+    var obPractice = s.screen === 'wallet' && !s.onboarded && s.ob === 4 && s.mode !== 'gal';
+    var obCapDone = s.tickets.some(function (t) { return !t.gone && t.code === 'PRACTICE'; });
+    var obTitle = '', obMsg = '';
+    if (s.ob === 0) { obTitle = '캡처한 티켓을 한곳에'; obMsg = '예매한 표를 캡처해서 넣어 두고,\n입장할 때 바로 꺼내 보여 주세요.'; }
+    else if (s.ob === 1) {
+      if (obCapDone) { obTitle = '티켓이 들어왔어요'; obMsg = '앞으로도 캡처하고 ‘넣기’만 누르면 돼요.\n연습용 티켓은 끝나면 지워 드려요.'; }
+      else if (s.prompt === 'ask') { obTitle = '이제 티켓지갑에 넣어요'; obMsg = '아래에 뜬 알림에서 ‘넣기’를 눌러 보세요.'; }
+      else { obTitle = '이 화면을 캡처해 보세요'; obMsg = '티켓 화면을 캡처하면\n지갑에 넣을지 바로 물어봐요.'; }
+    }
+    else if (s.ob === 2) { obTitle = '갤러리도 함께 정리돼요'; obMsg = '티켓 사용 후 앱에서 삭제하면\n갤러리에서도 바로 정리돼요.'; }
+    else if (s.ob === 3) {
+      if (s.widget) { obTitle = '잠금 화면에 추가했어요'; obMsg = '이제 잠금 화면에서 누르면\n티켓이 바로 열려요.'; }
+      else { obTitle = '잠금 화면에서 바로 열기'; obMsg = '잠금 화면에 위젯을 추가하고,\n넣어둔 티켓을 3초만에 꺼내기!'; }
+    }
     var lockTf = s.lockLeaving ? 'translateY(-874px)' : 'translateY(' + s.lockDy.toFixed(1) + 'px)';
     var lockTr = s.lockDrag ? 'none' : 'transform .34s cubic-bezier(.3,.8,.3,1), opacity .34s';
     var lockOpacity = s.lockLeaving ? 0.4 : Math.max(0.4, 1 + s.lockDy / 700);
@@ -3286,6 +3596,23 @@ class Component extends DCLogic {
       onNameKey: function (e) { if (e.key === 'Enter') self.saveVenue(); },
       saveVenue: function () { self.saveVenue(); }, clearVenue: function () { self.clearVenue(); },
       venueSaveOff: !(ws && ws.kind === 'venue' && (ws.name || '').trim()), venueSaveOpacity: ws && ws.kind === 'venue' && (ws.name || '').trim() ? 1 : 0.35,
+      // 튜토리얼
+      obOn: obOn, obIntro: obOn && s.ob === 0, obCap: obOn && s.ob === 1, obPhotos: obOn && s.ob === 2, obLock: obOn && s.ob === 3,
+      obTitle: obTitle, obMsg: obMsg, obCapDone: obCapDone, obCapWait: obOn && s.ob === 1 && !obCapDone && s.prompt !== 'ask',
+      obW0: s.ob === 0 ? 18 : 6, obW1: s.ob === 1 ? 18 : 6, obW2: s.ob === 2 ? 18 : 6, obW3: s.ob === 3 ? 18 : 6,
+      obC0: s.ob === 0 ? '#111114' : '#C7C7CC', obC1: s.ob === 1 ? '#111114' : '#C7C7CC', obC2: s.ob === 2 ? '#111114' : '#C7C7CC', obC3: s.ob === 3 ? '#111114' : '#C7C7CC',
+      obWidget: !!s.widget, obNoWidget: !s.widget, obAlertOn: obOn && s.ob === 2 && s.obAlert,
+      obPractice: obPractice, pText: P_TEXT[s.pStage] || '', pNum: (s.pStage + 1) + '/5', pGoing: obPractice && s.pStage < 5, pDone: obPractice && s.pStage >= 5,
+      pIconColor: s.pStage >= 5 ? '#34C759' : '#007AFF',
+      obNext: function () { self.obNext(); }, obPhotoAsk: function () { self.obPhotoAsk(); }, obFinish: function () { self.obFinish(); },
+      // 잠금 화면 위젯·편집
+      hasWidget: !!s.widget && s.mode !== 'gal', lkGallery: s.screen === 'lock' && s.lockEdit === 'gallery', lkChoose: s.screen === 'lock' && s.lockEdit === 'choose',
+      lkEdit: s.screen === 'lock' && s.lockEdit === 'edit', lkSheetOn: s.screen === 'lock' && s.lockEdit === 'edit' && !!s.lkSheet,
+      lkSheetList: s.lkSheet === 'list', lkSheetTicket: s.lkSheet === 'ticket', lkHasPick: !!s.lkPick, lkNoPick: !s.lkPick,
+      lkExit: function () { self.lkExit(); }, lkCustomize: function (e) { self.lkCustomize(e); }, lkChooseLock: function (e) { self.lkChooseLock(e); },
+      lkOpenSheet: function () { self.lkOpenSheet(); }, lkCloseSheet: function () { self.lkCloseSheet(); }, lkPickApp: function () { self.lkPickApp(); },
+      lkBack: function () { self.lkBack(); }, lkAdd: function () { self.lkAdd(); }, lkRemove: function (e) { self.lkRemove(e); }, lkDone: function () { self.lkDone(); },
+      walletVis: s.mode === 'gal' ? 'hidden' : 'visible',
       isLock: s.screen === 'lock', hasLockCount: lockCount > 0, lockCount: lockCount > 99 ? '99+' : String(lockCount), lockCountLabel: '티켓 ' + lockCount + '장', isWallet: s.screen === 'wallet', isBook: s.screen === 'book', isPhotos: isPhotos,
       isMsg: isMsg, msgList: isMsg && !chat, chatOpen: !!chat, chatRows: chatRows, bubbles: bubbles,
       msgView: !!mv, mvFrom: mv ? mv.from : '', mvSnap: mvLk ? mvLk.snap : '', mvBg: mvLk ? (mvLk.snap ? '#FFFFFF' : mvLk.bg) : 'transparent',
