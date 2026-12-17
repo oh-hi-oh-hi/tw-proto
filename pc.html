@@ -661,9 +661,9 @@ p,h1,h2,h3{margin:0}
 <!-- 카드 위쪽: 왼쪽 장소(누르면 지도 고르기, 길게 누르면 고치기) 또는 일정 확정하기, 오른쪽 남은 시간(길게 누르면 고치기). 맨 앞 카드가 아니면 흐리게·터치는 카드로 -->
 <sc-if value="{{ item.hasInfo }}" hint-placeholder-val="{{ false }}"><div aria-hidden="{{ item.infoHidden }}" style="position: absolute; left: 10px; right: 10px; top: 10px; display: flex; align-items: flex-start; gap: 8px; opacity: {{ item.infoOpacity }}; pointer-events: none; transition: opacity .2s ease-out">
 <sc-if value="{{ item.hasChoose }}" hint-placeholder-val="{{ false }}"><button aria-label="일정 확정하기. 이 캡처에서 찾은 일정 중 하나를 골라 확정해요" onPointerDown="{{ item.stop }}" onPointerUp="{{ item.stop }}" onClick="{{ item.chooseOpen }}" style="height: 30px; display: flex; align-items: center; gap: 5px; padding: 0 10px; border: 0; border-radius: 999px; background: #FF9500; color: #FFFFFF; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; pointer-events: {{ item.infoPE }}"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FFFFFF"/><path d="M12 6.8v6.4" stroke="#FF9500" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="17" r="1.5" fill="#FF9500"/></svg>일정 확정하기</button></sc-if>
-<sc-if value="{{ item.hasMap }}" hint-placeholder-val="{{ false }}"><button aria-label="{{ item.mapAria }}" onPointerDown="{{ item.vDown }}" onPointerMove="{{ item.pMove }}" onPointerUp="{{ item.pUp }}" onPointerCancel="{{ item.pCancel }}" onPointerLeave="{{ item.pCancel }}" onContextMenu="{{ item.stop }}" style="max-width: 220px; height: 34px; display: flex; align-items: center; gap: 6px; padding: 0 12px; border: 0; border-radius: 999px; background: rgba(0,0,0,0.86); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.38), 0 2px 8px rgba(0,0,0,0.28); color: #FFFFFF; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; cursor: pointer; touch-action: none; -webkit-user-select: none; user-select: none; pointer-events: {{ item.infoPE }}; transform: {{ item.venueTf }}; filter: {{ item.venueFx }}; transition: transform .25s cubic-bezier(.3,1.4,.5,1), filter .2s"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#FFFFFF" fill-rule="evenodd" d="M12 1.5c-4.3 0-7.8 3.4-7.8 7.7 0 5.6 6.4 12.1 7 12.8.4.4 1.2.4 1.6 0 .6-.7 7-7.2 7-12.8 0-4.3-3.5-7.7-7.8-7.7zm0 4.6a3.1 3.1 0 1 1 0 6.2 3.1 3.1 0 0 1 0-6.2z"/></svg><span style="overflow: hidden; text-overflow: ellipsis">{{ item.venue }}</span></button></sc-if>
+<sc-if value="{{ item.hasMap }}" hint-placeholder-val="{{ false }}"><button aria-label="{{ item.mapAria }}" onPointerDown="{{ item.vDown }}" onPointerMove="{{ item.pMove }}" onPointerUp="{{ item.pUp }}" onPointerCancel="{{ item.pCancel }}" onPointerLeave="{{ item.pCancel }}" onContextMenu="{{ item.stop }}" style="max-width: 220px; height: 34px; display: flex; align-items: center; gap: 6px; padding: 0 12px; border: 0; border-radius: 999px; background: rgba(82,82,86,0.72); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.38), 0 2px 8px rgba(0,0,0,0.28); color: #FFFFFF; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; cursor: pointer; touch-action: none; -webkit-user-select: none; user-select: none; pointer-events: {{ item.infoPE }}; transform: {{ item.venueTf }}; filter: {{ item.venueFx }}; transition: transform .25s cubic-bezier(.3,1.4,.5,1), filter .2s"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#FFFFFF" fill-rule="evenodd" d="M12 1.5c-4.3 0-7.8 3.4-7.8 7.7 0 5.6 6.4 12.1 7 12.8.4.4 1.2.4 1.6 0 .6-.7 7-7.2 7-12.8 0-4.3-3.5-7.7-7.8-7.7zm0 4.6a3.1 3.1 0 1 1 0 6.2 3.1 3.1 0 0 1 0-6.2z"/></svg><span style="overflow: hidden; text-overflow: ellipsis">{{ item.venue }}</span></button></sc-if>
 <span style="flex: 1"></span>
-<sc-if value="{{ item.hasLeft }}" hint-placeholder-val="{{ false }}"><div role="timer" aria-label="{{ item.leftAria }}" onPointerDown="{{ item.tDown }}" onPointerMove="{{ item.pMove }}" onPointerUp="{{ item.pUp }}" onPointerCancel="{{ item.pCancel }}" onPointerLeave="{{ item.pCancel }}" onContextMenu="{{ item.stop }}" style="height: 34px; display: flex; align-items: center; gap: 5px; padding: 0 12px; box-sizing: border-box; border-radius: 999px; background: rgba(0,0,0,0.86); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.38), 0 2px 8px rgba(0,0,0,0.28); color: #FFFFFF; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; touch-action: none; -webkit-user-select: none; user-select: none; pointer-events: {{ item.infoPE }}; transform: {{ item.timeTf }}; filter: {{ item.timeFx }}; transition: transform .25s cubic-bezier(.3,1.4,.5,1), filter .2s"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FFFFFF"/><path d="M12 6.5V12l3.6 2.2" fill="none" stroke="#000000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>{{ item.left }}</div></sc-if>
+<sc-if value="{{ item.hasLeft }}" hint-placeholder-val="{{ false }}"><div role="timer" aria-label="{{ item.leftAria }}" onPointerDown="{{ item.tDown }}" onPointerMove="{{ item.pMove }}" onPointerUp="{{ item.pUp }}" onPointerCancel="{{ item.pCancel }}" onPointerLeave="{{ item.pCancel }}" onContextMenu="{{ item.stop }}" style="height: 30px; display: flex; align-items: center; gap: 5px; padding: 0 10px; box-sizing: border-box; border-radius: 999px; background: linear-gradient({{ item.timeRed }}, {{ item.timeRed }}), rgba(82,82,86,0.72); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.38), 0 2px 8px rgba(0,0,0,0.28); color: #FFFFFF; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; touch-action: none; -webkit-user-select: none; user-select: none; pointer-events: {{ item.infoPE }}; transform: {{ item.timeTf }}; filter: {{ item.timeFx }}; transition: transform .25s cubic-bezier(.3,1.4,.5,1), filter .2s"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FFFFFF"/><path d="M12 6.5V12l3.6 2.2" fill="none" stroke="#000000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>{{ item.left }}</div></sc-if>
 </div></sc-if>
 </div>
 </sc-for>
@@ -1841,9 +1841,9 @@ function startState() {
     editor: false, share: null, doneSheet: false, hud: false, hudSnap: '', hudDup: false, mapToast: null,
     press: null, mapPick: null, wSheet: null,
     prompt: null, ask: mode !== 'share' && mode !== 'gal', mode: mode,
-    // 테스트 페이지(pc)는 처음 설치한 상태: 튜토리얼을 아직 안 봤고, 잠금 화면 위젯도 없다
+    // 잠금 화면 위젯은 처음엔 없다(직접 추가). 튜토리얼은 테스트 페이지(pc)에서만 처음부터
     onboarded: !MODE_SWITCH, ob: 0, obAlert: false, pStage: 0,
-    widget: !MODE_SWITCH, lockEdit: null, lkSheet: null, lkPick: false,
+    widget: false, lockEdit: null, lkSheet: null, lkPick: false,
     atX: W - AT - 6, atY: 560, atDrag: false,
     photos: startPhotos(now), ptab: 'lib', album: null, viewer: null,
     chats: startChats(now), msg: startMsg(), bookings: startBookings(),
@@ -1892,6 +1892,12 @@ function eventText(at, hasTime) {
   return hasTime ? day + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) : day;
 }
 // 실제 앱 TicketCountdown과 같은 문구. 1시간 안은 초까지 넘어가는 타이머.
+// 시작 시간이 다가온 정도(0~1): 일주일 전 0 → 시작 시각 1. 시간 버튼이 이만큼 빨개진다(Shared/Ticket.swift urgency와 같음).
+function urgency(at, now, hasTime) {
+  var start = at;
+  if (hasTime === false) { var d = new Date(at); start = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); }
+  return Math.min(Math.max(1 - (start - now) / (7 * 86400000), 0), 1);
+}
 function leftText(at, now, hasTime) {
   var a0 = new Date(now), b0 = new Date(at);
   var dayGap = Math.round((new Date(b0.getFullYear(), b0.getMonth(), b0.getDate()) - new Date(a0.getFullYear(), a0.getMonth(), a0.getDate())) / 86400000);
@@ -3324,7 +3330,7 @@ class Component extends DCLogic {
         hasInfo: choose || !!left || !!venue, infoOpacity: front ? 1 : 0.3, infoPE: front ? 'auto' : 'none', infoHidden: front ? 'false' : 'true',
         hasChoose: choose, chooseOpen: function (e) { e.stopPropagation(); self.openSheet('choose', t.id); },
         stop: function (e) { e.stopPropagation(); },
-        hasLeft: !!left, left: left || '', leftAria: left ? '시작까지 ' + left + ', 길게 누르면 시작 시간을 고쳐요' : '',
+        hasLeft: !!left, left: left || '', timeRed: 'rgba(245,59,48,' + (left ? (0.92 * urgency(ev.at, s.now, ev.hasTime)).toFixed(3) : 0) + ')', leftAria: left ? '시작까지 ' + left + ', 길게 누르면 시작 시간을 고쳐요' : '',
         hasMap: !!venue, venue: venue || '', mapAria: venue ? venue + ' 길찾기, 길게 누르면 장소를 고쳐요' : '',
         venueTf: pressTf(pr === 'venue'), venueFx: pr === 'venue' ? 'brightness(0.88)' : 'none',
         timeTf: pressTf(pr === 'time'), timeFx: pr === 'time' ? 'brightness(0.88)' : 'none',
