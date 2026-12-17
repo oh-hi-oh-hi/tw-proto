@@ -246,9 +246,9 @@ p,h1,h2,h3{margin:0}
 <!-- 카드 위쪽: 왼쪽 장소(누르면 지도 고르기, 길게 누르면 고치기) 또는 일정 확정하기, 오른쪽 남은 시간(길게 누르면 고치기). 맨 앞 카드가 아니면 흐리게·터치는 카드로 -->
 <sc-if value="{{ item.hasInfo }}" hint-placeholder-val="{{ false }}"><div aria-hidden="{{ item.infoHidden }}" style="position: absolute; left: 10px; right: 10px; top: 10px; display: flex; align-items: flex-start; gap: 8px; opacity: {{ item.infoOpacity }}; pointer-events: none; transition: opacity .2s ease-out">
 <sc-if value="{{ item.hasChoose }}" hint-placeholder-val="{{ false }}"><button aria-label="일정 확정하기. 이 캡처에서 찾은 일정 중 하나를 골라 확정해요" onPointerDown="{{ item.stop }}" onPointerUp="{{ item.stop }}" onClick="{{ item.chooseOpen }}" style="height: 30px; display: flex; align-items: center; gap: 5px; padding: 0 10px; border: 0; border-radius: 999px; background: #FF9500; color: #FFFFFF; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; pointer-events: {{ item.infoPE }}"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FFFFFF"/><path d="M12 6.8v6.4" stroke="#FF9500" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="17" r="1.5" fill="#FF9500"/></svg>일정 확정하기</button></sc-if>
-<sc-if value="{{ item.hasMap }}" hint-placeholder-val="{{ false }}"><button aria-label="{{ item.mapAria }}" onPointerDown="{{ item.vDown }}" onPointerMove="{{ item.pMove }}" onPointerUp="{{ item.pUp }}" onPointerCancel="{{ item.pCancel }}" onPointerLeave="{{ item.pCancel }}" onContextMenu="{{ item.stop }}" style="max-width: 220px; height: 34px; display: flex; align-items: center; gap: 6px; padding: 0 12px; border: 0; border-radius: 999px; background: rgba(0,0,0,0.72); color: #FFFFFF; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; cursor: pointer; touch-action: none; -webkit-user-select: none; user-select: none; pointer-events: {{ item.infoPE }}; transform: {{ item.venueTf }}; filter: {{ item.venueFx }}; transition: transform .25s cubic-bezier(.3,1.4,.5,1), filter .2s"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path fill="#FFFFFF" fill-rule="evenodd" d="M12 1.5c-4.3 0-7.8 3.4-7.8 7.7 0 5.6 6.4 12.1 7 12.8.4.4 1.2.4 1.6 0 .6-.7 7-7.2 7-12.8 0-4.3-3.5-7.7-7.8-7.7zm0 4.6a3.1 3.1 0 1 1 0 6.2 3.1 3.1 0 0 1 0-6.2z"/></svg><span style="overflow: hidden; text-overflow: ellipsis">{{ item.venue }}</span></button></sc-if>
+<sc-if value="{{ item.hasMap }}" hint-placeholder-val="{{ false }}"><button aria-label="{{ item.mapAria }}" onPointerDown="{{ item.vDown }}" onPointerMove="{{ item.pMove }}" onPointerUp="{{ item.pUp }}" onPointerCancel="{{ item.pCancel }}" onPointerLeave="{{ item.pCancel }}" onContextMenu="{{ item.stop }}" style="max-width: 220px; height: 34px; display: flex; align-items: center; gap: 6px; padding: 0 12px; border: 0; border-radius: 999px; background: rgba(0,0,0,0.86); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.38), 0 2px 8px rgba(0,0,0,0.28); color: #FFFFFF; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; cursor: pointer; touch-action: none; -webkit-user-select: none; user-select: none; pointer-events: {{ item.infoPE }}; transform: {{ item.venueTf }}; filter: {{ item.venueFx }}; transition: transform .25s cubic-bezier(.3,1.4,.5,1), filter .2s"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#FFFFFF" fill-rule="evenodd" d="M12 1.5c-4.3 0-7.8 3.4-7.8 7.7 0 5.6 6.4 12.1 7 12.8.4.4 1.2.4 1.6 0 .6-.7 7-7.2 7-12.8 0-4.3-3.5-7.7-7.8-7.7zm0 4.6a3.1 3.1 0 1 1 0 6.2 3.1 3.1 0 0 1 0-6.2z"/></svg><span style="overflow: hidden; text-overflow: ellipsis">{{ item.venue }}</span></button></sc-if>
 <span style="flex: 1"></span>
-<sc-if value="{{ item.hasLeft }}" hint-placeholder-val="{{ false }}"><div role="timer" aria-label="{{ item.leftAria }}" onPointerDown="{{ item.tDown }}" onPointerMove="{{ item.pMove }}" onPointerUp="{{ item.pUp }}" onPointerCancel="{{ item.pCancel }}" onPointerLeave="{{ item.pCancel }}" onContextMenu="{{ item.stop }}" style="height: 30px; display: flex; align-items: center; gap: 5px; padding: 0 10px; box-sizing: border-box; border-radius: 999px; background: rgba(0,0,0,0.72); color: #FFFFFF; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; touch-action: none; -webkit-user-select: none; user-select: none; pointer-events: {{ item.infoPE }}; transform: {{ item.timeTf }}; filter: {{ item.timeFx }}; transition: transform .25s cubic-bezier(.3,1.4,.5,1), filter .2s"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FFFFFF"/><path d="M12 6.5V12l3.6 2.2" fill="none" stroke="#000000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>{{ item.left }}</div></sc-if>
+<sc-if value="{{ item.hasLeft }}" hint-placeholder-val="{{ false }}"><div role="timer" aria-label="{{ item.leftAria }}" onPointerDown="{{ item.tDown }}" onPointerMove="{{ item.pMove }}" onPointerUp="{{ item.pUp }}" onPointerCancel="{{ item.pCancel }}" onPointerLeave="{{ item.pCancel }}" onContextMenu="{{ item.stop }}" style="height: 34px; display: flex; align-items: center; gap: 5px; padding: 0 12px; box-sizing: border-box; border-radius: 999px; background: rgba(0,0,0,0.86); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.38), 0 2px 8px rgba(0,0,0,0.28); color: #FFFFFF; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; touch-action: none; -webkit-user-select: none; user-select: none; pointer-events: {{ item.infoPE }}; transform: {{ item.timeTf }}; filter: {{ item.timeFx }}; transition: transform .25s cubic-bezier(.3,1.4,.5,1), filter .2s"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FFFFFF"/><path d="M12 6.5V12l3.6 2.2" fill="none" stroke="#000000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>{{ item.left }}</div></sc-if>
 </div></sc-if>
 </div>
 </sc-for>
@@ -986,7 +986,8 @@ var STACK_TOP = SAFE_T + HEADER_H;
 var PILE_FRONT = H - SAFE_B - PILE_VISIBLE;
 var MAX_FRONT_TOP = PILE_FRONT - 240;
 // Shared/TicketColor.swift
-var PALETTE = [[237, 69, 69], [46, 179, 102], [143, 92, 235], [250, 143, 33], [20, 168, 191], [237, 87, 161], [242, 194, 20], [56, 120, 245]];
+// 빨강은 쓰지 않는다
+var PALETTE = [[46, 179, 102], [143, 92, 235], [250, 143, 33], [20, 168, 191], [237, 87, 161], [242, 194, 20], [56, 120, 245]];
 
 var ORIGIN = { wallet: '247px 110px', book: '332px 810px', photos: '61px 110px', msg: '245px 810px', widget: '201px 300px', prompt: '300px 800px' };
 var APPS = ['wallet', 'book', 'photos', 'msg'];
@@ -1043,12 +1044,12 @@ function dealtPile(depth) {
 }
 // 새 티켓 색: 가장 적게 쓰인 색 중에서, 가장 최근 티켓 색의 다음 차례부터
 function nextColor(tickets) {
-  var uses = [0, 0, 0, 0, 0, 0, 0, 0];
-  tickets.forEach(function (t) { uses[t.color % 8] += 1; });
+  var N = PALETTE.length, uses = PALETTE.map(function () { return 0; });
+  tickets.forEach(function (t) { uses[t.color % N] += 1; });
   var fewest = Math.min.apply(null, uses);
   var newest = tickets.length ? tickets[tickets.length - 1].color : -1;
-  for (var step = 1; step <= 8; step++) {
-    var candidate = ((newest + step) % 8 + 8) % 8;
+  for (var step = 1; step <= N; step++) {
+    var candidate = ((newest + step) % N + N) % N;
     if (uses[candidate] === fewest) return candidate;
   }
   return 0;
@@ -2135,8 +2136,8 @@ class Component extends DCLogic {
         self.setState({ prompt: 'ask' });
       }, 380);
     }
-    // 캡처 미리보기와 묻는 상자는 3초 뒤 저절로 사라진다.
-    this.capLater(function () { self.endShot(); }, 3000);
+    // 캡처 미리보기와 묻는 상자는 4초 뒤 저절로 사라진다.
+    this.capLater(function () { self.endShot(); }, 4000);
   }
   endShot() {
     var self = this;
@@ -2150,7 +2151,8 @@ class Component extends DCLogic {
     if (this.state.prompt !== 'ask' || !info) return;
     this.clearCap();
     this.addTicket(info.snap, info.code);
-    this.endShot();
+    this.setState({ prompt: 'added' });
+    this.capLater(function () { self.endShot(); }, 1800);
   }
   // 자동으로 넣은 티켓을 되돌린다: 지갑에서 빼고, 평소처럼 사진 앱에 저장되게 한다
   promptUndo() {
@@ -2618,7 +2620,7 @@ class Component extends DCLogic {
       var dragX = s.drag && s.drag.id === t.id ? s.drag.x : 0;
       var presented = t.id === s.sel;
       self.cardPlace[t.id] = { y: y, scale: scale };
-      var c = PALETTE[t.color % 8], rgb = c[0] + ',' + c[1] + ',' + c[2];
+      var c = PALETTE[t.color % PALETTE.length], rgb = c[0] + ',' + c[1] + ',' + c[2];
       // 맨 앞 카드: 고른 카드가 있으면 그 카드, 없으면 묶음에서 아직 넘기지 않은 카드 중 맨 앞.
       // 나머지 카드의 버튼은 흐리게 두고 터치는 카드로 넘긴다(누르면 그 카드로 이동).
       var front = s.sel ? presented : index === count - 1 - Math.round(s.deal);
