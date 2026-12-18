@@ -254,6 +254,8 @@ var DEF={
     function(){return kept('R-1219-0930');}],
   t30:['<b>예매 사이트</b>에 접속해 1월 30일 공연을 예매하고, 메시지의 \'푸른 등대 모임\'에 예매 인증을 올려 주세요.',
     function(){return codesOn('1월 30일').length>0&&sentNew('group');}],
+  t30in:['1월 30일 공연도 공연장에서 보여 줄 수 있게 티켓지갑에 넣어 두세요.',
+    function(){return codesOn('1월 30일').some(kept);}],
   map:['티켓지갑을 활용해 공연장에 가는 길을 찾아보세요.',function(){return mapN>mapBase;}],
   days:['티켓지갑을 활용해 1월 30일 공연까지 남은 시간을 확인해 보세요.',function(){return false;}],
   find:['토요일에 탈 기차의 좌석 번호를 확인해 보세요.',
@@ -265,7 +267,7 @@ var DEF={
 // 티켓지갑: 튜토리얼 → 넣기 → 시간·장소 버튼 → 여러 장 중 찾기 → 끄고 이동 → 보여 주기
 // 갤러리: 같은 티켓을 남긴 뒤 끄고 이동 → 보여 주기(꺼내는 시간 비교)
 var ORDER={
-  ask:['tut','t16','train','t30','map','days','find','move','show'],
+  ask:['tut','t16','train','t30','t30in','map','days','find','move','show'],
   gal:['t16','train','t30','move','show']
 };
 var MOVE=8,IDS=[];
