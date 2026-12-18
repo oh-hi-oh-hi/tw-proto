@@ -21,12 +21,7 @@ html,body{margin:0;height:100%;background:#E6E7EB;overflow:hidden}
 #tw-set .seg button{flex:1;height:40px;border:0;border-radius:10px;background:#F2F2F5;font-size:16px;font-weight:700;color:#111114}
 #tw-set .seg button.on{background:#1C1C1E;color:#FFFFFF}
 #tw-set{width:250px}
-#tw-set .rec{margin:0 0 10px;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;font-size:13px;color:#111114}
-#tw-set .rec li{display:flex;justify-content:space-between;gap:8px}
-#tw-set .rec li span{color:#8E8E93}
-#tw-set .rec li.none{color:#8E8E93}
-#tw-set .avg{margin:0 0 8px;font-size:13px;font-weight:600;color:#111114;line-height:1.5}
-#tw-set .wide + .wide{margin-top:6px}
+#tw-set .seg.clk button{height:48px;font-size:13px;line-height:1.25}
 #tw-set .wide{display:block;width:100%;height:38px;border:0;border-radius:10px;background:transparent;box-shadow:inset 0 0 0 1px #D1D1D6;font-size:14px;font-weight:500;color:#111114}
 
 /* 과제(휴대폰 위) */
@@ -222,10 +217,10 @@ function show(i){
 }
 window.__twIntro={show:show,stop:function(){clearTimeout(timer);}};
 var INTRO={
-  ask:['새 아이폰에 티켓지갑을<br>설치했어요','홈 화면에서 <b>티켓지갑</b>을 열고 안내를 따라 해 보세요. 안내가 끝나면 화면 위에 과제가 하나씩 나와요.'],
-  gal:['이번에는 티켓지갑 없이<br>해 볼게요','평소에 쓰는 아이폰처럼 해 보세요. 화면 위에 과제가 하나씩 나와요.']
+  ask:['새 아이폰에 티켓지갑을<br>설치했어요','홈 화면에서 <b>티켓지갑</b>을 열고 안내를 따라 해 보세요. 안내가 끝나면 진행자가 과제를 알려 드려요.'],
+  gal:['이번에는 티켓지갑 없이<br>해 볼게요','평소에 쓰는 아이폰처럼 해 보세요. 진행자가 과제를 알려 드려요.']
 };
-function openIntro(){closeHow();if(window.__tw&&window.__tw.setClock)window.__tw.setClock(null);var o=document.getElementById('tw-intro');var t=INTRO[cur==='gal'?'gal':'ask'];
+function openIntro(){closeHow();if(window.__tw&&window.__tw.setClock)window.__tw.setClock(null);clk='now';var o=document.getElementById('tw-intro');var t=INTRO[cur==='gal'?'gal':'ask'];
   o.querySelector('h1').innerHTML=t[0];o.querySelector('.tw-cap').innerHTML=t[1];
   o.classList.remove('hide');setOff(false);var tb=document.getElementById('tw-task');if(tb){tb.style.display='none';TOP=0;fit();}}
 var TASKS=[],CHECKS=[];
@@ -264,11 +259,10 @@ var DEF={
   show:['공연장에 도착했어요. 1월 16일 공연의 입장 화면을 보여 주세요.',
     function(){var cs=codesOn('1월 16일');var t=walletSel();if(t&&cs.indexOf(t.code)>=0)return true;var p=viewing();return !!(p&&cs.indexOf(p.code)>=0);}]
 };
-// 티켓지갑: 튜토리얼 → 넣기 → 시간·장소 버튼 → 여러 장 중 찾기 → 끄고 이동 → 보여 주기
-// 갤러리: 같은 티켓을 남긴 뒤 끄고 이동 → 보여 주기(꺼내는 시간 비교)
+// 화면에 띄우는 과제는 튜토리얼 하나뿐. 그 뒤 과제는 진행자가 말로 주고 시간도 진행자가 잰다
 var ORDER={
-  ask:['tut','t16','train','t30','t30in','map','days','find','move','show'],
-  gal:['t16','train','t30','move','show']
+  ask:['tut'],
+  gal:[]
 };
 var MOVE=8,IDS=[];
 function buildTasks(){var ids=ORDER[cur]||ORDER.ask;IDS=ids;MOVE=ids.indexOf('move');
@@ -278,24 +272,16 @@ function clockFor(id){if(id!=='days')return null;
   var b=T().state.bookings.find(function(x){return x.when.indexOf('1월 30일')===0;}),hm=b?/(\d{1,2}):(\d{2})/.exec(b.when):null;
   return new Date(2027,0,30,hm?+hm[1]:19,hm?+hm[2]:0).getTime()-5*3600000;}
 buildTasks();
-var tArm=false,tStart=null;
-function pad2(n){return (n<10?'0':'')+n;}
-function loadTimes(){try{return JSON.parse(localStorage.getItem('tw-times')||'[]');}catch(err){return [];}}
-function saveTime(sec){var a=loadTimes();a.push({m:cur==='gal'?'gal':'app',s:Math.round(sec*10)/10,d:Date.now()});try{localStorage.setItem('tw-times',JSON.stringify(a));}catch(err){}paintTimes();}
-function paintTimes(){var el=document.getElementById('tw-times');if(!el)return;var a=loadTimes();
-  el.innerHTML=a.length?a.slice(-8).reverse().map(function(r){var t=new Date(r.d);return '<li><b>'+(r.m==='gal'?'갤러리':'티켓지갑')+' '+r.s.toFixed(1)+'초</b><span>'+(t.getMonth()+1)+'/'+t.getDate()+' '+pad2(t.getHours())+':'+pad2(t.getMinutes())+'</span></li>';}).join(''):'<li class="none">아직 없어요</li>';
-  var av=document.getElementById('tw-avg');if(!av)return;
-  var f=function(m){var xs=a.filter(function(r){return r.m===m;});if(!xs.length)return '–';var sum=0;xs.forEach(function(r){sum+=r.s;});return (sum/xs.length).toFixed(1)+'초 ('+xs.length+'회)';};
-  av.innerHTML='평균 티켓지갑 '+f('app')+'<br>평균 갤러리 '+f('gal');}
-function setDone(){if(!done[task]&&task===MOVE+1&&tStart!==null){saveTime((performance.now()-tStart)/1000);tStart=null;tArm=false;}done[task]=true;paintDone();}
+// 튜토리얼을 마치면 완료 표시를 잠깐 보여 준 뒤 과제 막대를 치운다
+function setDone(){done[task]=true;paintDone();if(IDS[task]==='tut')setTimeout(hideTask,1800);}
+function hideTask(){var b=document.getElementById('tw-task');if(b&&b.style.display!=='none'){b.style.display='none';TOP=0;fit();}}
 function paintDone(){var b=document.getElementById('tw-task');if(!b)return;var d=!!done[task];b.classList.toggle('done',d);
-  b.querySelector('.no').lastChild.textContent=task===TASKS.length-1?'모든 과제를 마쳤어요':'완료했어요';
+  b.querySelector('.no').lastChild.textContent='완료했어요';
   var nx=b.querySelector('.nx');nx.innerHTML=d&&task<TASKS.length-1?'다음 과제 ›':'›';}
 setInterval(function(){var b=document.getElementById('tw-task');if(!T()||!b||b.style.display==='none'||done[task])return;
   try{if(CHECKS[task]())setDone();}catch(err){}},100);
 var task=0,off=false,moving=false;
 function setOff(v){off=v;var o=document.getElementById('tw-off');if(o)o.classList.toggle('on',v);
-  if(!v&&tArm&&tStart===null)tStart=performance.now();
   if(v&&task===MOVE&&!moving&&document.getElementById('tw-task').style.display!=='none')goVenue();}
 // 공연장으로 이동: 테스트 화면 전체가 어두워졌다가 밝아진다. 다음 과제로 넘어간다.
 function goVenue(){
@@ -306,7 +292,7 @@ function goVenue(){
 function showTask(i){
   task=Math.max(0,Math.min(TASKS.length-1,i));
   var b=document.getElementById('tw-task');if(!b)return;
-  tArm=MOVE>=0&&task===MOVE+1&&!done[task];tStart=null;mapBase=mapN;
+  mapBase=mapN;
   if(T()&&T().setClock)T().setClock(clockFor(IDS[task]));
   capBase=caps.length;sentBase={};if(T())['jimin','doyun','group','mom','iseo'].forEach(function(id){sentBase[id]=sentTo(id);});
   paintDone();
@@ -319,7 +305,7 @@ function startTest(){
   if(window.__tw&&cur)window.__tw.setMode(cur);
   document.getElementById('tw-intro').classList.add('hide');closeHow();
   setOff(false);caps=[];done={};buildTasks();
-  var b=document.getElementById('tw-task');b.style.display='flex';showTask(0);
+  var b=document.getElementById('tw-task');if(!TASKS.length){b.style.display='none';TOP=0;fit();return;}b.style.display='flex';showTask(0);
 }
 // 버전마다 티켓이 들어가는 방법(소개 화면에 보여 준다)
 var HOW={
@@ -373,6 +359,8 @@ function openHow(){
   playHow();
 }
 function closeHow(){hwT.forEach(clearTimeout);hwT=[];var o=document.getElementById('tw-how');if(o)o.classList.add('hide');}
+var clk='now';
+function markClock(){var bs=document.querySelectorAll('#tw-set [data-c]');for(var i=0;i<bs.length;i++)bs[i].className=bs[i].getAttribute('data-c')===clk?'on':'';}
 function mark(){var bs=document.querySelectorAll('#tw-set [data-v]');for(var i=0;i<bs.length;i++)bs[i].className=bs[i].getAttribute('data-v')===cur?'on':'';}
 addEventListener('tw-mode',function(e){cur=e.detail;mark();});
 addEventListener('tw-lock',function(){setOff(true);});
@@ -396,12 +384,13 @@ addEventListener('DOMContentLoaded',function(){
   gear.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>';
   var set=document.createElement('div');set.id='tw-set';set.className='tw-ui';
   set.innerHTML='<p>버전</p><div class="seg"><button type="button" data-v="ask">티켓지갑</button><button type="button" data-v="gal">갤러리</button></div>'+
-    '<p>꺼내는 시간 <span style="font-weight:500">(다시 켠 때 → 입장 화면)</span></p><div class="avg" id="tw-avg"></div><ul class="rec" id="tw-times"></ul>'+
-    '<button type="button" class="wide" data-act="reset">처음부터 다시</button><button type="button" class="wide" data-act="clear">기록 지우기</button>';
-  gear.addEventListener('click',function(e){e.stopPropagation();paintTimes();set.classList.toggle('open');gear.classList.toggle('open');});
+    '<p>휴대폰 시각</p><div class="seg clk"><button type="button" data-c="now">지금</button><button type="button" data-c="d30">1월 30일 공연<br>5시간 전</button></div>'+
+    '<button type="button" class="wide" data-act="reset">처음부터 다시</button>';
+  gear.addEventListener('click',function(e){e.stopPropagation();markClock();set.classList.toggle('open');gear.classList.toggle('open');});
   set.addEventListener('click',function(e){
     e.stopPropagation();var b=e.target.closest('button');if(!b)return;
-    if(b.getAttribute('data-act')==='clear'){if(confirm('꺼내는 시간 기록을 모두 지울까요?')){try{localStorage.removeItem('tw-times');}catch(err){}paintTimes();}return;}
+    // 휴대폰 시각: 남은 시간 과제 때 진행자가 공연 5시간 전으로 옮긴다
+    var c=b.getAttribute('data-c');if(c){if(T()&&T().setClock)T().setClock(c==='d30'?clockFor('days'):null);clk=c;markClock();return;}
     var v=b.getAttribute('data-v');
     if(v){cur=v;mark();if(window.__tw)window.__tw.setMode(v);}
     set.classList.remove('open');gear.classList.remove('open');
@@ -439,7 +428,7 @@ addEventListener('DOMContentLoaded',function(){
   document.body.appendChild(tb);
   addEventListener('resize',function(){if(tb.style.display!=='none'){TOP=tb.offsetHeight+28;fit();}});
   document.body.appendChild(gear);document.body.appendChild(set);
-  mark();paintTimes();openIntro();
+  mark();openIntro();
 });
 })();
 </script>
