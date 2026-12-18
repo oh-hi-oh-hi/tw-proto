@@ -226,7 +226,7 @@ var INTRO={
   ask:['새 아이폰에 티켓지갑을<br>설치했어요','홈 화면에서 <b>티켓지갑</b>을 열고 안내를 따라 해 보세요. 안내가 끝나면 화면 위에 과제가 하나씩 나와요.'],
   gal:['이번에는 티켓지갑 없이<br>해 볼게요','평소에 쓰는 아이폰처럼 해 보세요. 화면 위에 과제가 하나씩 나와요.']
 };
-function openIntro(){closeHow();if(window.__tw&&window.__tw.setClock)window.__tw.setClock(null);var o=document.getElementById('tw-intro');var t=INTRO[cur==='gal'?'gal':'ask'];
+function openIntro(){closeHow();if(window.__tw&&window.__tw.setClock)window.__tw.setClock(null);var o=document.getElementById('tw-intro');var t=INTRO.ask;
   o.querySelector('h1').innerHTML=t[0];o.querySelector('.tw-cap').innerHTML=t[1];
   o.classList.remove('hide');setOff(false);var tb=document.getElementById('tw-task');if(tb){tb.style.display='none';TOP=0;fit();}}
 var TASKS=[],CHECKS=[];
@@ -250,8 +250,8 @@ function seenFront(codes){var f=frontCard();if(!f||codes.indexOf(f.code)<0){fron
 function inWallet(code){return T().state.tickets.some(function(x){return !x.gone&&x.code===code;});}
 function hasCode(code){return inWallet(code)||T().state.photos.some(function(p){return p.code===code;});}
 // 티켓지갑 버전은 티켓지갑에 넣어야 끝, 갤러리 버전은 어디든 남기면 끝
-function kept(code){return cur==='gal'?hasCode(code):inWallet(code);}
-function keepTx(){return cur==='gal'?'남겨 두세요':'티켓지갑에 넣어 두세요';}
+function kept(code){return inWallet(code);}
+function keepTx(){return '티켓지갑에 넣어 두세요';}
 var DEF={
   tut:['홈 화면에서 <b>티켓지갑</b>을 열고, 안내를 끝까지 따라 해 보세요.',function(){return T().state.onboarded;}],
   t16:[function(){return '<b>예매 사이트</b>에 접속해 1월 16일 〈푸른 등대〉를 예매하고, 공연장에서 보여 줄 수 있게 '+keepTx()+'.';},
@@ -264,22 +264,31 @@ var DEF={
     function(){return codesOn('1월 30일').some(kept);}],
   t30b:[function(){return '<b>예매 사이트</b>에 접속해 1월 30일 〈푸른 등대〉를 예매하고, 공연장에서 보여 줄 수 있게 '+keepTx()+'.';},
     function(){return codesOn('1월 30일').some(kept);}],
+  out:['티켓지갑을 닫고 <b>홈 화면</b>으로 나가 보세요.',
+    function(){var s=T().state;if(s.screen!=='home')return false;T().setState({sel:null,deal:0});return true;}],
   map:['티켓지갑을 활용해 공연장에 가는 길을 찾아보세요.',function(){return mapN>mapBase;}],
   days:['티켓지갑을 활용해 1월 30일 공연까지 남은 시간을 확인해 보세요.',function(){return seenFront(codesOn('1월 30일'));}],
   find:['토요일에 탈 기차표를 보여 주세요.',
     function(){var t=walletSel();if(t&&t.code==='R-1219-0930')return true;var p=viewing();return !!(p&&p.code==='R-1219-0930');}],
   move:['공연 날이 되었어요. <b>휴대폰 화면을 끄고</b> 공연장으로 이동하세요.',function(){return false;}],
+  showGal:['공연장에 도착했어요. <b>갤러리</b>에서 1월 16일 공연 티켓을 찾아 보여 주세요.',
+    function(){var cs=codesOn('1월 16일');var p=viewing();return !!(p&&cs.indexOf(p.code)>=0);}],
+  off2:['이번에는 티켓지갑으로 해 볼게요. <b>휴대폰 화면을 다시 꺼 주세요.</b>',function(){return false;}],
+  showApp:['<b>티켓지갑</b>에서 1월 16일 공연 티켓을 찾아 보여 주세요.',
+    function(){var cs=codesOn('1월 16일');var t=walletSel();return !!(t&&cs.indexOf(t.code)>=0);}],
   show:[function(){return '공연장에 도착했어요. '+(cur==='gal'?'갤러리':'티켓지갑')+'에서 1월 16일 공연 티켓을 찾아 보여 주세요.';},
     function(){var cs=codesOn('1월 16일');var t=walletSel();if(t&&cs.indexOf(t.code)>=0)return true;var p=viewing();return !!(p&&cs.indexOf(p.code)>=0);}]
 };
-// 티켓지갑: 튜토리얼 → 넣기 3장(1/16, 기차표, 1/30) → 장소·시간 버튼 → 3장 중 찾기 → 끄고 이동 → 꺼내 보여 주기(시간 잼)
-// 갤러리: 남기기 3장 → 끄고 이동 → 꺼내 보여 주기(시간 잼). 미리 넣어 두는 티켓은 없다
+// 한 흐름: 튜토리얼 → 넣기 3장(1/16, 기차표, 1/30) → 장소·시간 버튼 → 홈으로 나가기(지갑 카드 다시 쌓기) → 3장 중 찾기
+// → 끄고 이동 → 갤러리에서 꺼내 보여 주기(시간 잼) → 다시 끄기 → 티켓지갑에서 꺼내 보여 주기(시간 잼)
+// 캡처는 넣어도 사진 앱에 남으므로 갤러리 과제도 같은 캡처로 한다
 var ORDER={
-  ask:['tut','t16','train','t30b','map','days','find','move','show'],
-  gal:['t16','train','t30b','move','show']
+  ask:['tut','t16','train','t30b','map','days','out','find','move','showGal','off2','showApp']
 };
+// 화면을 끄면 끝나는 과제, 다시 켠 순간부터 재는 과제(기록 이름)
+var OFFS={move:1,off2:1},TIMED={showGal:'gal',showApp:'app'},galSec=null;
 var MOVE=8,IDS=[];
-function buildTasks(){var ids=ORDER[cur]||ORDER.ask;IDS=ids;MOVE=ids.indexOf('move');
+function buildTasks(){var ids=ORDER.ask;IDS=ids;MOVE=ids.indexOf('move');
   TASKS=ids.map(function(id){var t=DEF[id][0];return typeof t==='function'?t():t;});CHECKS=ids.map(function(id){return DEF[id][1];});}
 // 남은 시간 과제: 1월 30일 공연이 하루 안으로 다가오게, 이 과제 동안만 휴대폰 시각을 공연 5시간 전으로 옮긴다
 function clockFor(id){if(id!=='days')return null;
@@ -289,15 +298,19 @@ buildTasks();
 var tArm=false,tStart=null;
 function pad2(n){return (n<10?'0':'')+n;}
 function loadTimes(){try{return JSON.parse(localStorage.getItem('tw-times')||'[]');}catch(err){return [];}}
-function saveTime(sec){var a=loadTimes();a.push({m:cur==='gal'?'gal':'app',s:Math.round(sec*10)/10,d:Date.now()});try{localStorage.setItem('tw-times',JSON.stringify(a));}catch(err){}paintTimes();}
+function saveTime(sec,m){var a=loadTimes();a.push({m:m,s:Math.round(sec*10)/10,d:Date.now()});try{localStorage.setItem('tw-times',JSON.stringify(a));}catch(err){}paintTimes();}
 function paintTimes(){var el=document.getElementById('tw-times');if(!el)return;var a=loadTimes();
   el.innerHTML=a.length?a.slice(-8).reverse().map(function(r){var t=new Date(r.d);return '<li><b>'+(r.m==='gal'?'갤러리':'티켓지갑')+' '+r.s.toFixed(1)+'초</b><span>'+(t.getMonth()+1)+'/'+t.getDate()+' '+pad2(t.getHours())+':'+pad2(t.getMinutes())+'</span></li>';}).join(''):'<li class="none">아직 없어요</li>';
   var av=document.getElementById('tw-avg');if(!av)return;
   var f=function(m){var xs=a.filter(function(r){return r.m===m;});if(!xs.length)return '–';var sum=0;xs.forEach(function(r){sum+=r.s;});return (sum/xs.length).toFixed(1)+'초 ('+xs.length+'회)';};
   av.innerHTML='평균 티켓지갑 '+f('app')+'<br>평균 갤러리 '+f('gal');}
 // 마지막 과제(꺼내 보여 주기)를 마치면 잰 시간을 과제 막대에 바로 보여 준다
-function setDone(){var sec=null;if(!done[task]&&task===MOVE+1&&tStart!==null){sec=(performance.now()-tStart)/1000;saveTime(sec);tStart=null;tArm=false;}done[task]=true;paintDone();
-  if(sec!==null){var b=document.getElementById('tw-task');if(b){b.querySelector('.tx').innerHTML='티켓을 꺼내 보여 주는 데 <span class="sec">'+(Math.round(sec*10)/10).toFixed(1)+'초</span> 걸렸어요.';TOP=b.offsetHeight+28;fit();}}}
+function setDone(){var sec=null,m=TIMED[IDS[task]];if(!done[task]&&m&&tStart!==null){sec=(performance.now()-tStart)/1000;saveTime(sec,m);tStart=null;tArm=false;}done[task]=true;paintDone();
+  if(sec!==null){var b=document.getElementById('tw-task');if(!b)return;var r=Math.round(sec*10)/10,h;
+    if(m==='gal'){galSec=r;h='갤러리에서 꺼내 보여 주는 데 <span class="sec">'+r.toFixed(1)+'초</span> 걸렸어요.';}
+    else{h='티켓지갑으로 꺼내 보여 주는 데 <span class="sec">'+r.toFixed(1)+'초</span> 걸렸어요.';
+      if(galSec!==null){var d=Math.round((galSec-r)*10)/10;h+=d>0?' 갤러리보다 '+d.toFixed(1)+'초 빨랐어요.':(d<0?' 갤러리보다 '+(-d).toFixed(1)+'초 느렸어요.':' 갤러리와 같아요.');}}
+    b.querySelector('.tx').innerHTML=h;TOP=b.offsetHeight+28;fit();}}
 function paintDone(){var b=document.getElementById('tw-task');if(!b)return;var d=!!done[task];b.classList.toggle('done',d);
   b.querySelector('.no').lastChild.textContent=task===TASKS.length-1?'모든 과제를 마쳤어요':'완료했어요';
   var nx=b.querySelector('.nx');nx.innerHTML=d&&task<TASKS.length-1?'다음 과제 ›':'›';}
@@ -306,7 +319,8 @@ setInterval(function(){var b=document.getElementById('tw-task');if(!T()||!b||b.s
 var task=0,off=false,moving=false;
 function setOff(v){off=v;var o=document.getElementById('tw-off');if(o)o.classList.toggle('on',v);
   if(!v&&tArm&&tStart===null)tStart=performance.now();
-  if(v&&task===MOVE&&!moving&&document.getElementById('tw-task').style.display!=='none')goVenue();}
+  if(!v||moving||!OFFS[IDS[task]]||document.getElementById('tw-task').style.display==='none')return;
+  if(IDS[task]==='move')goVenue();else{setDone();var k=task;setTimeout(function(){if(task===k)showTask(k+1);},700);}}
 // 공연장으로 이동: 테스트 화면 전체가 어두워졌다가 밝아진다. 다음 과제로 넘어간다.
 function goVenue(){
   moving=true;setDone();var m=document.getElementById('tw-move');m.classList.add('on');
@@ -316,7 +330,7 @@ function goVenue(){
 function showTask(i){
   task=Math.max(0,Math.min(TASKS.length-1,i));
   var b=document.getElementById('tw-task');if(!b)return;
-  tArm=MOVE>=0&&task===MOVE+1&&!done[task];tStart=null;mapBase=mapN;
+  tArm=!!TIMED[IDS[task]]&&!done[task];tStart=null;mapBase=mapN;
   if(T()&&T().setClock)T().setClock(clockFor(IDS[task]));
   capBase=caps.length;sentBase={};if(T())['jimin','doyun','group','mom','iseo'].forEach(function(id){sentBase[id]=sentTo(id);});
   paintDone();
@@ -325,13 +339,13 @@ function showTask(i){
   TOP=b.offsetHeight+28;fit();
 }
 // 튜토리얼 건너뛰기(티켓지갑 버전): 튜토리얼을 끝낸 상태(잠금 화면 위젯 추가 포함)로 두고 다음 과제로 넘긴다
-function skipTut(){if(cur==='gal'||!T())return;var i=document.getElementById('tw-intro');if(i&&!i.classList.contains('hide'))startTest();
-  if(!T().state.onboarded)T().obFinish();T().setState({widget:true});var k=IDS.indexOf('tut');if(k>=0&&task<=k){done[k]=true;showTask(k+1);}}
+function skipTut(){if(!T())return;var i=document.getElementById('tw-intro');if(i&&!i.classList.contains('hide'))startTest();
+  if(!T().state.onboarded){T().obFinish();T().setState({widget:true});}var k=IDS.indexOf('tut');if(k>=0&&task<=k){done[k]=true;showTask(k+1);}}
 function startTest(){
   clearTimeout(timer);
   if(window.__tw&&cur)window.__tw.setMode(cur);
   document.getElementById('tw-intro').classList.add('hide');closeHow();
-  setOff(false);caps=[];done={};buildTasks();
+  setOff(false);caps=[];done={};galSec=null;buildTasks();
   var b=document.getElementById('tw-task');b.style.display='flex';showTask(0);
 }
 // 버전마다 티켓이 들어가는 방법(소개 화면에 보여 준다)
@@ -387,7 +401,7 @@ function openHow(){
 }
 function closeHow(){hwT.forEach(clearTimeout);hwT=[];var o=document.getElementById('tw-how');if(o)o.classList.add('hide');}
 function mark(){var sk=document.getElementById('tw-skip');if(sk)sk.style.display=cur==='gal'?'none':'';var bs=document.querySelectorAll('#tw-set [data-v]');for(var i=0;i<bs.length;i++)bs[i].className=bs[i].getAttribute('data-v')===cur?'on':'';}
-addEventListener('tw-mode',function(e){cur=e.detail;mark();});
+addEventListener('tw-mode',function(e){cur=e.detail;if(cur!=='ask'&&window.__tw){window.__tw.setMode('ask');return;}mark();});
 addEventListener('tw-lock',function(){setOff(true);});
 
 addEventListener('DOMContentLoaded',function(){
@@ -409,7 +423,7 @@ addEventListener('DOMContentLoaded',function(){
   var gear=document.createElement('button');gear.id='tw-gear';gear.className='tw-ui';gear.type='button';gear.setAttribute('aria-label','설정');
   gear.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>';
   var set=document.createElement('div');set.id='tw-set';set.className='tw-ui';
-  set.innerHTML='<p>버전</p><div class="seg"><button type="button" data-v="ask">티켓지갑</button><button type="button" data-v="gal">갤러리</button></div>'+
+  set.innerHTML=''+
     '<p>꺼내는 시간 <span style="font-weight:500">(다시 켠 때 → 입장 화면)</span></p><div class="avg" id="tw-avg"></div><ul class="rec" id="tw-times"></ul>'+
     '<button type="button" class="wide" data-act="skip" id="tw-skip">튜토리얼 건너뛰기</button><button type="button" class="wide" data-act="reset">처음부터 다시</button><button type="button" class="wide" data-act="clear">기록 지우기</button>';
   gear.addEventListener('click',function(e){e.stopPropagation();paintTimes();set.classList.toggle('open');gear.classList.toggle('open');});
@@ -450,7 +464,8 @@ addEventListener('DOMContentLoaded',function(){
   var tb=document.createElement('div');tb.id='tw-task';tb.className='tw-ui';tb.style.display='none';
   tb.innerHTML='<span class="no"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span></span></span><span class="tx"></span><span class="nav"><button type="button" class="pv" aria-label="이전 과제">‹</button><button type="button" class="nx" aria-label="다음 과제">›</button></span>';
   tb.querySelector('.pv').addEventListener('click',function(){showTask(task-1);});
-  tb.querySelector('.nx').addEventListener('click',function(){showTask(task+1);});
+  // 1번(튜토리얼)에서 ›를 누르면 튜토리얼을 마친 상태로 만들고 넘긴다
+  tb.querySelector('.nx').addEventListener('click',function(){if(IDS[task]==='tut'){skipTut();return;}showTask(task+1);});
   document.body.appendChild(tb);
   addEventListener('resize',function(){if(tb.style.display!=='none'){TOP=tb.offsetHeight+28;fit();}});
   document.body.appendChild(gear);document.body.appendChild(set);
@@ -2221,7 +2236,9 @@ class Component extends DCLogic {
       screen: 'lock', faceId: false, lockDy: 0, lockDrag: false, lockLeaving: false, closing: false,
       barDy: 0, barDrag: false, drag: null, pend: null, alert: null, menu: false, mapPick: null, wSheet: null, press: null, cardPull: 0, pileLift: 0, overshoot: 0,
       homeDx: 0, homeDrag: false, recents: rec.filter(function (r) { return !r.dead; }), sw: null, slide: null, side: null, edge: null, barDx: 0, barMode: null, opening: false,
-      flash: false, shot: null, shotMode: 'thumb', editor: false, share: null, doneSheet: false, hud: false, prompt: null, viewer: null
+      flash: false, shot: null, shotMode: 'thumb', editor: false, share: null, doneSheet: false, hud: false, prompt: null, viewer: null,
+      // 화면을 끄면 지갑은 처음처럼 카드가 차곡차곡 쌓인 모습으로 돌아간다(크게 연 카드·넘긴 묶음 되돌림)
+      sel: null, deal: 0
     });
   }
 
