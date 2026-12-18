@@ -242,6 +242,11 @@ function viewing(){var t=T(),s=t.state,v=s.viewer;if(s.screen!=='photos'||!v)ret
 function walletSel(){var s=T().state;if(s.screen!=='wallet'||!s.sel)return null;return s.tickets.find(function(x){return x.id===s.sel;})||null;}
 // 과제 내용과 다 했는지 보는 조건
 var mapN=0,mapBase=0;addEventListener('tw-map',function(){mapN++;});
+// 지갑의 맨 앞 카드(크게 연 카드가 있으면 그 카드, 없으면 묶음 맨 앞). 시간 버튼이 또렷이 보이는 카드다
+function frontCard(){var t=T(),s=t.state;if(s.screen!=='wallet'||s.opening||!s.onboarded)return null;if(s.sel)return walletSel();var it=t.items();return it[it.length-1-Math.round(s.deal)]||null;}
+// 남은 시간 과제: 그 공연 카드가 맨 앞에 1.5초 넘게 머물면 완료(지나가며 스친 것은 빼려고)
+var frontSince=0;
+function seenFront(codes){var f=frontCard();if(!f||codes.indexOf(f.code)<0){frontSince=0;return false;}var n=performance.now();if(!frontSince)frontSince=n;return n-frontSince>=1500;}
 function inWallet(code){return T().state.tickets.some(function(x){return !x.gone&&x.code===code;});}
 function hasCode(code){return inWallet(code)||T().state.photos.some(function(p){return p.code===code;});}
 // 티켓지갑 버전은 티켓지갑에 넣어야 끝, 갤러리 버전은 어디든 남기면 끝
@@ -260,7 +265,7 @@ var DEF={
   t30b:[function(){return '<b>예매 사이트</b>에 접속해 1월 30일 〈푸른 등대〉를 예매하고, 공연장에서 보여 줄 수 있게 '+keepTx()+'.';},
     function(){return codesOn('1월 30일').some(kept);}],
   map:['티켓지갑을 활용해 공연장에 가는 길을 찾아보세요.',function(){return mapN>mapBase;}],
-  days:['티켓지갑을 활용해 1월 30일 공연까지 남은 시간을 확인해 보세요.',function(){return false;}],
+  days:['티켓지갑을 활용해 1월 30일 공연까지 남은 시간을 확인해 보세요.',function(){return seenFront(codesOn('1월 30일'));}],
   find:['토요일에 탈 기차표를 보여 주세요.',
     function(){var t=walletSel();if(t&&t.code==='R-1219-0930')return true;var p=viewing();return !!(p&&p.code==='R-1219-0930');}],
   move:['공연 날이 되었어요. <b>휴대폰 화면을 끄고</b> 공연장으로 이동하세요.',function(){return false;}],
