@@ -39,6 +39,10 @@ html,body{margin:0;height:100%;background:#E6E7EB;overflow:hidden}
 @keyframes twDone{0%{transform:translateX(-50%) scale(1)}40%{transform:translateX(-50%) scale(1.03)}100%{transform:translateX(-50%) scale(1)}}
 #tw-task .tx{flex:1;font-size:16px;font-weight:600;line-height:1.45;letter-spacing:-.2px;word-break:keep-all}
 #tw-task .tx b{font-weight:800}
+#tw-task .ai{display:inline-block;width:30px;height:30px;margin:-4px 5px -4px 1px;vertical-align:middle}
+#tw-task .tx:has(.ai){line-height:1.8}
+#tw-task .aw{white-space:nowrap}
+#tw-task .ai>span{display:block;width:64px;height:64px;transform:scale(.46875);transform-origin:0 0}
 #tw-task .tx .sec{font-size:22px;font-weight:800;color:#1B7F45}
 #tw-task .nav{flex:none;display:flex;gap:6px}
 #tw-task .nav button{width:34px;height:34px;border:0;border-radius:50%;background:#F2F2F5;color:#111114;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center}
@@ -185,23 +189,25 @@ function sawLeft(key){
 
 // 상황: 시각과 장소, 할 일. 넣는 상황은 모두 시작 12시간 안쪽이라, 넣으면 실제 앱처럼 잠금 화면 카드가 바로 뜬다.
 // need는 앞에서 직접 넣었어야 하는 티켓이고, 없으면 그 상황은 나오지 않는다. take가 있으면 티켓을 꺼내는 상황이라 시간을 잰다
+// 예매 앱의 아이콘(build.py가 홈 화면과 같은 그림을 넣는다)
+var BOOK='<span class="ai" aria-hidden="true"><span><span style="display: block; position: relative; width: 72px; height: 72px; transform: scale(0.8889); transform-origin: 0 0"><span style="width: 72px; height: 72px; border-radius: 17px; background: linear-gradient(180deg, #1D4C7A 0%, #10304F 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.22)"><svg width="44" height="44" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3.5" width="18" height="1.6" rx=".8" fill="#F4E3B5"/><path d="M4 5.1h6.2c-.4 4.6-2 9.3-4.4 13.4H4z" fill="#E2524A"/><path d="M20 5.1h-6.2c.4 4.6 2 9.3 4.4 13.4H20z" fill="#E2524A"/><path d="M12 10.2l.9 1.9 2 .2-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.2z" fill="#F4E3B5"/></svg></span></span></span></span>';
 var S=[
-  {id:'putCoupon',name:'선물 받은 커피 쿠폰 넣어 두기',day:'12월 18일 금요일',time:'오후 6:40',place:'회사',at:at(2026,12,18,18,40),
-    tx:'유나가 커피 쿠폰을 보내 줬어요. <b>메시지</b>에서 쿠폰을 찾아 캡처하고, 티켓지갑에 넣어 두세요.',put:'coupon',not:['coupon','train','show']},
-  {id:'coupon',name:'카페에서 커피 쿠폰 쓰기',day:'12월 18일 금요일',time:'오후 7:10',place:'카페 계산대 앞',at:at(2026,12,18,19,10),
-    tx:'주문할 차례가 됐어요. 직원에게 유나가 준 <b>커피 쿠폰</b>을 보여 주세요.',need:'coupon',take:'coupon',not:['train','show']},
   {id:'putTrain',name:'아빠가 보낸 기차표 넣어 두기',day:'12월 18일 금요일',time:'오후 9:40',place:'집',at:at(2026,12,18,21,40),
-    tx:'아빠가 내일 부산 가는 기차표를 보내 줬어요. <b>메시지</b>에서 기차표를 찾아 캡처하고, 티켓지갑에 넣어 두세요.',put:'train',not:['train','show']},
+    tx:'아빠가 내일 부산 가는 기차표를 보내 줬어요. <b>메시지</b>에서 기차표를 찾아 캡처하고, 티켓지갑에 넣어 두세요.',put:'train',not:['train','show','coupon']},
   {id:'way',name:'기차역 가는 길 찾기',day:'12월 19일 토요일',time:'오전 7:40',place:'집을 나서기 전',at:at(2026,12,19,7,40),
-    tx:'곧 부산 가는 기차를 타야 해요. 티켓지갑으로 <b>기차역 가는 길</b>을 찾아보세요.',need:'train',map:1,not:['show']},
+    tx:'곧 부산 가는 기차를 타야 해요. 티켓지갑으로 <b>기차역 가는 길</b>을 찾아보세요.',need:'train',map:1,not:['show','coupon']},
   {id:'train',name:'승강장에서 기차표 보여 주기',day:'12월 19일 토요일',time:'오전 9:16',place:'서울역 승강장',at:at(2026,12,19,9,16),
-    tx:'역 직원이 승차권을 확인하고 있어요. <b>부산 가는 기차표</b>를 보여 주세요.',need:'train',take:'train',not:['show']},
+    tx:'역 직원이 승차권을 확인하고 있어요. <b>부산 가는 기차표</b>를 보여 주세요.',need:'train',take:'train',not:['show','coupon']},
   {id:'putShow',name:'공연 예매하고 넣어 두기',day:'1월 16일 토요일',time:'오전 10:20',place:'집',at:at(2027,1,16,10,20),
-    tx:'오늘 저녁에 볼 공연을 예매하려고 해요. <b>예매 사이트</b>에서 <b>1월 16일 저녁 7시</b> 〈푸른 등대〉를 예매하고, 예매 완료 화면을 캡처해 티켓지갑에 넣어 두세요.',put:'show',not:['show']},
+    tx:'오늘 저녁에 볼 공연을 예매하려고 해요. <span class="aw">'+BOOK+'<b>예매 사이트</b></span>에서 <b>1월 16일 저녁 7시</b> 〈푸른 등대〉를 예매하고, 예매 완료 화면을 캡처해 티켓지갑에 넣어 두세요.',put:'show',not:['show','coupon']},
   {id:'left',name:'공연까지 남은 시간 확인하기',day:'1월 16일 토요일',time:'오후 3:20',place:'집',at:at(2027,1,16,15,20),
-    tx:'오늘은 〈푸른 등대〉를 보는 날이에요. 휴대폰을 켜고 <b>공연까지 얼마나 남았는지</b> 확인해 보세요.',need:'show',left:'show',not:[]},
+    tx:'오늘은 〈푸른 등대〉를 보는 날이에요. 휴대폰을 켜고 <b>공연까지 얼마나 남았는지</b> 확인해 보세요.',need:'show',left:'show',not:['coupon']},
   {id:'show',name:'공연장 입장하기',day:'1월 16일 토요일',time:'오후 6:35',place:'공연장 입구',at:at(2027,1,16,18,35),
-    tx:'입장 줄에서 내 차례가 됐어요. 직원에게 <b>〈푸른 등대〉 티켓</b>을 보여 주세요.',need:'show',take:'show',not:[]}
+    tx:'입장 줄에서 내 차례가 됐어요. 직원에게 <b>〈푸른 등대〉 티켓</b>을 보여 주세요.',need:'show',take:'show',not:['coupon']},
+  {id:'putCoupon',name:'선물 받은 커피 쿠폰 넣어 두기',day:'1월 18일 월요일',time:'오후 12:20',place:'회사',at:at(2027,1,18,12,20),gift:1,
+    tx:'유나가 커피 쿠폰을 보내 줬어요. <b>메시지</b>에서 쿠폰을 찾아 캡처하고, 티켓지갑에 넣어 두세요.',put:'coupon',not:['coupon']},
+  {id:'coupon',name:'카페에서 커피 쿠폰 쓰기',day:'1월 18일 월요일',time:'오후 12:50',place:'카페 계산대 앞',at:at(2027,1,18,12,50),gift:1,
+    tx:'주문할 차례가 됐어요. 직원에게 유나가 준 <b>커피 쿠폰</b>을 보여 주세요.',need:'coupon',take:'coupon',not:[]}
 ];
 function can(i){return !S[i].need||(!!T()&&T().lifeHas(S[i].need));}
 // 할 수 있는 다음(d=1)·이전(d=-1) 상황, 없으면 -1
@@ -278,7 +284,7 @@ function go(i){
   $('tw-intro').classList.add('hide');closeSet();
   m.innerHTML=x.place+'<span>'+x.day+' '+x.time+'</span>';m.classList.add('on');
   moveT.push(setTimeout(function(){
-    T().lifeScene({at:x.at,without:x.not});map0=maps;
+    T().lifeScene({at:x.at,without:x.not,gift:!!x.gift});map0=maps;
     setOff(true);b.style.display='flex';b.className='tw-ui';
     b.querySelector('.wt').textContent=x.day+' '+x.time+', '+x.place;b.querySelector('.tx').innerHTML=x.tx;
     b.querySelector('.pv').disabled=step(cur,-1)<0;b.querySelector('.nx').disabled=step(cur,1)<0;b.querySelector('.nx').textContent='›';bar();
@@ -1214,9 +1220,9 @@ p,h1,h2,h3{margin:0}
 <button class="tw-tap" onClick="{{ closeView }}" aria-label="대화로 돌아가기" style="position: absolute; left: 4px; top: 56px; width: 48px; height: 44px; border: 0; padding: 0; background: transparent; display: flex; align-items: center; justify-content: center"><svg width="13" height="22" viewBox="0 0 13 22" fill="none" stroke="#007AFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 2L2 11l9 9"/></svg></button>
 <p style="position: absolute; left: 60px; right: 60px; top: 68px; text-align: center; font-size: 17px; font-weight: 600; color: #000000">{{ mvFrom }}</p>
 </div>
-<div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 84px; background: rgba(249,249,249,0.94); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: 0 -0.5px 0 rgba(0,0,0,0.2); display: flex; justify-content: space-between; padding: 12px 22px 0; box-sizing: border-box; opacity: .38">
-<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#007AFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7.5 7.5L12 3l4.5 4.5"/><path d="M6 10H5a1 1 0 00-1 1v9a1 1 0 001 1h14a1 1 0 001-1v-9a1 1 0 00-1-1h-1"/></svg>
-<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#007AFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 84px; background: rgba(249,249,249,0.94); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: 0 -0.5px 0 rgba(0,0,0,0.2); display: flex; justify-content: space-between; padding: 12px 22px 0; box-sizing: border-box">
+<button class="tw-tap" onClick="{{ mShare }}" aria-label="공유" style="width: 48px; height: 48px; margin: -12px; border: 0; padding: 0; background: transparent; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#007AFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7.5 7.5L12 3l4.5 4.5"/><path d="M6 10H5a1 1 0 00-1 1v9a1 1 0 001 1h14a1 1 0 001-1v-9a1 1 0 00-1-1h-1"/></svg></button>
+<span aria-hidden="true" style="height: 24px; opacity: .38"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#007AFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span>
 </div>
 </div>
 </sc-if>
@@ -1793,7 +1799,7 @@ function startChats(now) {
     { id: 'dentist', name: '바다치과', group: false, biz: true, at: now - 6 * 60 * min, unread: true, replied: true, reply: null,
       tk: 'H-D2207',
       msgs: [{ text: '[바다치과] 진료 예약 안내\n예약번호 D-2207\n' + (LIFE ? '12월 23일' : '12월 16일') + ' (수) 오후 3:00\n진료 내용: 스케일링\n예약 변경은 051-000-0000으로 연락 주세요' }] },
-    { id: 'yuna', name: '유나', group: false, tk: LIFE ? 'G-COUPON' : undefined, at: now - (LIFE ? 6 : 23 * 60) * min, unread: true, replied: false,
+    { id: 'yuna', name: '유나', group: false, hide: LIFE, tk: LIFE ? 'G-COUPON' : undefined, at: now - (LIFE ? 6 : 23 * 60) * min, unread: true, replied: false,
       reply: { text: '맛있게 먹어!' },
       msgs: [{ text: '지난번에 도와줘서 고마워!' }, LIFE ? { snap: 'coupon', code: 'G-COUPON' } : { snap: 'coupon' }, { text: '커피 쿠폰이야, 회사 앞 카페에서 쓰면 돼' }] }
   ];
@@ -2351,8 +2357,10 @@ class Component extends DCLogic {
     });
     tickets = tickets.map(function (t) { return Object.assign({}, t, { seen: true, added: t.added > sc.at ? sc.at - 60000 : t.added }); });
     photos.sort(function (a, b) { return a.at - b.at; });
+    // 유나의 쿠폰 메시지는 쿠폰 상황이 되어야 온다
+    var chats = s.chats.map(function (c) { return c.id === 'yuna' ? Object.assign({}, c, { hide: !sc.gift, at: new Date(2027, 0, 18, 12, 14).getTime(), unread: c.hide || c.unread }) : c; });
     this.setState({
-      now: nowMs(), tickets: tickets, photos: photos, liveOff: {}, site: startSite(), msg: startMsg(),
+      now: nowMs(), tickets: tickets, photos: photos, chats: chats, liveOff: {}, site: startSite(), msg: startMsg(),
       screen: 'lock', faceId: false, lockDy: 0, lockDrag: false, lockLeaving: false, lockEdit: null, lkSheet: null, closing: false, opening: false,
       barDy: 0, barDx: 0, barDrag: false, barMode: null, drag: null, pend: null, alert: null, menu: false, mapPick: null, wSheet: null, press: null, cardPull: 0, pileLift: 0, overshoot: 0,
       page: 0, homeDx: 0, homeDrag: false, recents: [], sw: null, slide: null, side: null, edge: null,
@@ -3111,6 +3119,12 @@ class Component extends DCLogic {
     if (!ph) return;
     this.setState({ share: { snap: ph.snap || this.artSnap(ph), code: ph.code || null } });
   }
+  // 메시지에서 크게 본 사진을 공유한다
+  mShare() {
+    var v = this.state.msg.view;
+    if (!v) return;
+    this.setState({ share: { snap: v.snap || this.artSnap({ art: v.art, hue: v.hue }), code: v.code || null } });
+  }
   // 그림 사진(스크린샷이 아닌 것)을 지갑 카드에 쓸 수 있게 화면 크기 사본으로 만든다
   artSnap(ph) {
     var art = ART[ph.art] || ART[0];
@@ -3706,7 +3720,7 @@ class Component extends DCLogic {
     // ---- 메시지 앱 ----
     var isMsg = s.screen === 'msg', ms = s.msg;
     var chat = isMsg && ms.chat ? s.chats.find(function (c) { return c.id === ms.chat; }) : null;
-    var chatRows = isMsg && !chat ? s.chats.slice().sort(function (a, b) { return b.at - a.at; }).map(function (c) {
+    var chatRows = isMsg && !chat ? s.chats.filter(function (c) { return !c.hide; }).sort(function (a, b) { return b.at - a.at; }).map(function (c) {
       var last = c.msgs[c.msgs.length - 1];
       var preview = last.text ? (c.group && last.from ? last.from + ': ' : '') + last.text : '사진';
       return { name: c.name, preview: preview, time: chatTime(c.at, s.now), dot: c.unread ? 1 : 0, initial: c.name.slice(0, 1),
@@ -3882,7 +3896,7 @@ class Component extends DCLogic {
       isMsg: isMsg, msgList: isMsg && !chat, chatOpen: !!chat, chatRows: chatRows, bubbles: bubbles,
       msgView: !!mv, mvFrom: mv ? mv.from : '', mvSnap: mvLk ? mvLk.snap : '', mvBg: mvLk ? (mvLk.snap ? '#FFFFFF' : mvLk.bg) : 'transparent',
       mvFilter: mvLk ? mvLk.filter : 'none', mvH: mvLk ? mvLk.h : 0, mvTop: mvLk ? Math.round((H - mvLk.h) / 2) : 0,
-      closeView: function () { self.setMsg({ view: null }); },
+      closeView: function () { self.setMsg({ view: null }); }, mShare: function () { self.mShare(); },
       chatName: chat ? chat.name : '', chatInitial: chat ? chat.name.slice(0, 1) : '', chatGroup: !!(chat && chat.group), chatSingle: !!(chat && !chat.group),
       chatDay: ampm(new Date(s.now - 12 * 60000)),
       pickerOpen: isMsg && !!ms.picker, pickCells: pickCells,
