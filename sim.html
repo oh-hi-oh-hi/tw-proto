@@ -193,7 +193,7 @@ function sawLeft(key){
 var BOOK='<span class="ai" aria-hidden="true"><span><span style="display: block; position: relative; width: 72px; height: 72px; transform: scale(0.8889); transform-origin: 0 0"><span style="width: 72px; height: 72px; border-radius: 17px; background: linear-gradient(180deg, #1D4C7A 0%, #10304F 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.22)"><svg width="44" height="44" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3.5" width="18" height="1.6" rx=".8" fill="#F4E3B5"/><path d="M4 5.1h6.2c-.4 4.6-2 9.3-4.4 13.4H4z" fill="#E2524A"/><path d="M20 5.1h-6.2c.4 4.6 2 9.3 4.4 13.4H20z" fill="#E2524A"/><path d="M12 10.2l.9 1.9 2 .2-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.2z" fill="#F4E3B5"/></svg></span></span></span></span>';
 var S=[
   {id:'putTrain',name:'아빠가 보낸 기차표 넣어 두기',day:'12월 18일 금요일',time:'오후 9:40',place:'집',at:at(2026,12,18,21,40),
-    tx:'아빠가 내일 부산 가는 기차표를 보내 줬어요. <b>메시지</b>에서 기차표를 찾아 캡처하고, 티켓지갑에 넣어 두세요.',put:'train',not:['train','show','coupon']},
+    tx:'아빠가 내일 부산 가는 기차표를 보내 줬어요. <b>메시지</b>에서 기차표를 찾아 티켓지갑에 넣어 두세요.',put:'train',not:['train','show','coupon']},
   {id:'way',name:'기차역 가는 길 찾기',day:'12월 19일 토요일',time:'오전 7:40',place:'집을 나서기 전',at:at(2026,12,19,7,40),
     tx:'곧 부산 가는 기차를 타야 해요. 티켓지갑으로 <b>기차역 가는 길</b>을 찾아보세요.',need:'train',map:1,not:['show','coupon']},
   {id:'train',name:'승강장에서 기차표 보여 주기',day:'12월 19일 토요일',time:'오전 9:16',place:'서울역 승강장',at:at(2026,12,19,9,16),
@@ -205,7 +205,7 @@ var S=[
   {id:'show',name:'공연장 입장하기',day:'1월 16일 토요일',time:'오후 6:35',place:'공연장 입구',at:at(2027,1,16,18,35),
     tx:'입장 줄에서 내 차례가 됐어요. 직원에게 <b>〈푸른 등대〉 티켓</b>을 보여 주세요.',need:'show',take:'show',not:['coupon']},
   {id:'putCoupon',name:'선물 받은 커피 쿠폰 넣어 두기',day:'1월 18일 월요일',time:'오후 12:20',place:'회사',at:at(2027,1,18,12,20),gift:1,
-    tx:'유나가 커피 쿠폰을 보내 줬어요. <b>메시지</b>에서 쿠폰을 찾아 캡처하고, 티켓지갑에 넣어 두세요.',put:'coupon',not:['coupon']},
+    tx:'유나가 커피 쿠폰을 보내 줬어요. <b>메시지</b>에서 쿠폰을 찾아 티켓지갑에 넣어 두세요.',put:'coupon',not:['coupon']},
   {id:'coupon',name:'카페에서 커피 쿠폰 쓰기',day:'1월 18일 월요일',time:'오후 12:50',place:'카페 계산대 앞',at:at(2027,1,18,12,50),gift:1,
     tx:'주문할 차례가 됐어요. 직원에게 유나가 준 <b>커피 쿠폰</b>을 보여 주세요.',need:'coupon',take:'coupon',not:[]}
 ];
