@@ -103,10 +103,12 @@ html,body{margin:0;height:100%;background:#E6E7EB;overflow:hidden}
 .si h2{margin:0 0 10px;font-size:14px;font-weight:700;color:#6B6C74}
 .si ol{margin:0;padding:0;list-style:none;border-top:1px solid #D9DADF}
 .si li button{width:100%;padding:11px 4px;border:0;border-bottom:1px solid #D9DADF;background:transparent;color:inherit;text-align:left;display:grid;grid-template-columns:72px 1fr auto;gap:12px;align-items:center;font-size:15px}
-.si li button:hover{background:#ECECF0}
+.si li button:not(:disabled):hover{background:#ECECF0}
 .si li .d{font-size:13px;color:#6B6C74}
-.si li .n{font-weight:700;letter-spacing:-.2px}
+.si li .n{font-weight:700;letter-spacing:-.2px;word-break:keep-all}
 .si li .t{font-size:12px;font-weight:700;color:#C41F33}
+.si li button:disabled{cursor:default}
+.si li button:disabled .n,.si li button:disabled .t{color:#6B6C74;font-weight:500}
 .tw-ui button:focus-visible,#tw-side:focus-visible{outline:3px solid #2F7CF6;outline-offset:2px}
 @media (max-width:820px){
   .si{grid-template-columns:1fr;gap:32px;padding:32px 20px 48px}
@@ -140,7 +142,7 @@ var KEY='tw-sim-times';
 
 // 티켓 종류 → 티켓에 붙은 코드
 var IS={
-  coupon:function(c){return c==='G-COUPON';},clinic:function(c){return c==='H-D2207';},hotel:function(c){return c==='S-HOTEL';},
+  coupon:function(c){return c==='G-COUPON';},
   train:function(c){return c==='R-1219-0930';},show:function(c){return !!c&&c.indexOf('T270116-')===0;}
 };
 function inWallet(key){return T().state.tickets.some(function(x){return !x.gone&&IS[key](x.code)&&(key!=='show'||!!x.ev&&new Date(x.ev.at).getHours()===19);});}
@@ -164,31 +166,31 @@ function sawLeft(key){
   var n=performance.now();if(!seen0)seen0=n;return n-seen0>=2000;
 }
 
-// 상황: 시각과 장소, 할 일, 지갑에 미리 있을 티켓. take가 있으면 티켓을 꺼내는 상황이라 시간을 잰다
+// 상황: 시각과 장소, 할 일. need는 앞에서 직접 넣었어야 하는 티켓이고, 없으면 그 상황은 나오지 않는다. take가 있으면 티켓을 꺼내는 상황이라 시간을 잰다
 var S=[
   {id:'putCoupon',name:'선물 받은 커피 쿠폰 넣어 두기',day:'12월 11일 금요일',time:'오후 6:40',place:'회사',at:at(2026,12,11,18,40),
-    tx:'유나가 커피 쿠폰을 보내 줬어요. <b>메시지</b>에서 쿠폰을 찾아 캡처하고, 티켓지갑에 넣어 두세요.',put:'coupon',has:['clinic','hotel'],not:['coupon','train','show']},
+    tx:'유나가 커피 쿠폰을 보내 줬어요. <b>메시지</b>에서 쿠폰을 찾아 캡처하고, 티켓지갑에 넣어 두세요.',put:'coupon',not:['coupon','train','show']},
   {id:'coupon',name:'카페에서 커피 쿠폰 쓰기',day:'12월 11일 금요일',time:'오후 7:10',place:'카페 계산대 앞',at:at(2026,12,11,19,10),
-    tx:'주문할 차례가 됐어요. 직원에게 유나가 준 <b>커피 쿠폰</b>을 보여 주세요.',take:'coupon',has:['clinic','hotel','coupon'],not:['train','show']},
+    tx:'주문할 차례가 됐어요. 직원에게 유나가 준 <b>커피 쿠폰</b>을 보여 주세요.',need:'coupon',take:'coupon',not:['train','show']},
   {id:'putTrain',name:'아빠가 보낸 기차표 넣어 두기',day:'12월 11일 금요일',time:'오후 9:05',place:'집',at:at(2026,12,11,21,5),
-    tx:'아빠가 부산 가는 기차표를 보내 줬어요. <b>메시지</b>에서 기차표를 찾아 캡처하고, 티켓지갑에 넣어 두세요.',put:'train',has:['clinic','hotel','coupon'],not:['train','show']},
+    tx:'아빠가 부산 가는 기차표를 보내 줬어요. <b>메시지</b>에서 기차표를 찾아 캡처하고, 티켓지갑에 넣어 두세요.',put:'train',not:['train','show']},
   {id:'putShow',name:'공연 예매하고 넣어 두기',day:'12월 13일 일요일',time:'오후 8:10',place:'집',at:at(2026,12,13,20,10),
-    tx:'<b>예매 사이트</b>에서 <b>1월 16일 저녁 7시</b> 〈푸른 등대〉를 예매하고, 예매 완료 화면을 캡처해 티켓지갑에 넣어 두세요.',put:'show',has:['clinic','hotel','coupon','train'],not:['show']},
-  {id:'clinic',name:'치과 접수하기',day:'12월 16일 수요일',time:'오후 2:52',place:'바다치과 접수대',at:at(2026,12,16,14,52),
-    tx:'접수대에서 예약번호를 물어봐요. <b>치과 예약</b>을 꺼내 보여 주세요.',take:'clinic',has:['clinic','hotel','coupon','train','show'],not:[]},
+    tx:'<b>예매 사이트</b>에서 <b>1월 16일 저녁 7시</b> 〈푸른 등대〉를 예매하고, 예매 완료 화면을 캡처해 티켓지갑에 넣어 두세요.',put:'show',not:['show']},
   {id:'way',name:'기차역 가는 길 찾기',day:'12월 19일 토요일',time:'오전 7:40',place:'집을 나서기 전',at:at(2026,12,19,7,40),
-    tx:'곧 부산 가는 기차를 타야 해요. 티켓지갑으로 <b>기차역 가는 길</b>을 찾아보세요.',map:1,has:['clinic','hotel','coupon','train','show'],not:[]},
+    tx:'곧 부산 가는 기차를 타야 해요. 티켓지갑으로 <b>기차역 가는 길</b>을 찾아보세요.',need:'train',map:1,not:[]},
   {id:'train',name:'승강장에서 기차표 보여 주기',day:'12월 19일 토요일',time:'오전 9:16',place:'서울역 승강장',at:at(2026,12,19,9,16),
-    tx:'역 직원이 승차권을 확인하고 있어요. <b>부산 가는 기차표</b>를 보여 주세요.',take:'train',has:['clinic','hotel','coupon','train','show'],not:[]},
-  {id:'hotel',name:'숙소 체크인하기',day:'12월 19일 토요일',time:'오후 2:55',place:'부산 숙소 프런트',at:at(2026,12,19,14,55),
-    tx:'프런트에서 예약 확인서를 보여 달라고 해요. <b>숙소 예약</b>을 보여 주세요.',take:'hotel',has:['clinic','hotel','coupon','train','show'],not:[]},
+    tx:'역 직원이 승차권을 확인하고 있어요. <b>부산 가는 기차표</b>를 보여 주세요.',need:'train',take:'train',not:[]},
   {id:'friend',name:'친구에게 내 좌석 보여 주기',day:'12월 22일 화요일',time:'오후 12:30',place:'친구와 점심 먹는 중',at:at(2026,12,22,12,30),
-    tx:'하준이가 공연 자리가 어디냐고 물어봐요. 공연까지는 아직 한참 남았어요. <b>1월 16일 〈푸른 등대〉 티켓</b>을 보여 주세요.',take:'show',has:['clinic','hotel','coupon','train','show'],not:[]},
+    tx:'하준이가 공연 자리가 어디냐고 물어봐요. 공연까지는 아직 한참 남았어요. <b>1월 16일 〈푸른 등대〉 티켓</b>을 보여 주세요.',need:'show',take:'show',not:[]},
   {id:'left',name:'공연까지 남은 시간 확인하기',day:'1월 16일 토요일',time:'오후 3:20',place:'집',at:at(2027,1,16,15,20),
-    tx:'오늘은 〈푸른 등대〉를 보는 날이에요. 휴대폰을 켜고 <b>공연까지 얼마나 남았는지</b> 확인해 보세요.',left:'show',has:['clinic','hotel','coupon','train','show'],not:[]},
+    tx:'오늘은 〈푸른 등대〉를 보는 날이에요. 휴대폰을 켜고 <b>공연까지 얼마나 남았는지</b> 확인해 보세요.',need:'show',left:'show',not:[]},
   {id:'show',name:'공연장 입장하기',day:'1월 16일 토요일',time:'오후 6:35',place:'공연장 입구',at:at(2027,1,16,18,35),
-    tx:'입장 줄에서 내 차례가 됐어요. 직원에게 <b>〈푸른 등대〉 티켓</b>을 보여 주세요.',take:'show',has:['clinic','hotel','coupon','train','show'],not:[]}
+    tx:'입장 줄에서 내 차례가 됐어요. 직원에게 <b>〈푸른 등대〉 티켓</b>을 보여 주세요.',need:'show',take:'show',not:[]}
 ];
+var NEED={coupon:'쿠폰',train:'기차표',show:'공연 티켓'};
+function can(i){return !S[i].need||(!!T()&&T().lifeHas(S[i].need));}
+// 할 수 있는 다음(d=1)·이전(d=-1) 상황, 없으면 -1
+function step(i,d){for(i+=d;i>=0&&i<S.length;i+=d)if(can(i))return i;return -1;}
 function byId(id){return S.find(function(x){return x.id===id;});}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 
@@ -222,7 +224,7 @@ function finish(way){
   else if(x.map)h='지도에서 가는 길을 열었어요.';
   else if(x.left)h='공연까지 남은 시간을 확인했어요.';
   b.classList.add('done');b.querySelector('.tx').innerHTML=h;
-  b.querySelector('.nx').textContent=cur<S.length-1?'다음 상황 ›':'처음으로';b.querySelector('.nx').disabled=false;
+  b.querySelector('.nx').textContent=step(cur,1)>=0?'다음 상황 ›':'처음으로';b.querySelector('.nx').disabled=false;
   bar();
 }
 setInterval(function(){
@@ -240,15 +242,16 @@ function go(i){
   $('tw-intro').classList.add('hide');closeSet();
   m.innerHTML=x.place+'<span>'+x.day+' '+x.time+'</span>';m.classList.add('on');
   moveT.push(setTimeout(function(){
-    T().lifeScene({at:x.at,has:x.has,without:x.not});map0=maps;
+    T().lifeScene({at:x.at,without:x.not});map0=maps;
     setOff(true);b.style.display='flex';b.className='tw-ui'+(x.take?' timed':'');
     b.querySelector('.wt').textContent=x.day+' '+x.time+', '+x.place;b.querySelector('.tx').innerHTML=x.tx;
     b.querySelector('.tm').textContent='화면을 켜면 시간을 재요';
-    b.querySelector('.pv').disabled=cur===0;b.querySelector('.nx').disabled=cur===S.length-1;b.querySelector('.nx').textContent='›';bar();
+    b.querySelector('.pv').disabled=step(cur,-1)<0;b.querySelector('.nx').disabled=step(cur,1)<0;b.querySelector('.nx').textContent='›';bar();
   },380));
   moveT.push(setTimeout(function(){m.classList.remove('on');moving=false;setOff(true);},1500));
 }
-function intro(){moveT.forEach(clearTimeout);moving=false;cur=-1;closeSet();setOff(false);$('tw-move').classList.remove('on');$('tw-task').style.display='none';$('tw-intro').classList.remove('hide');$('tw-intro').scrollTop=0;bar();}
+function list(){$('tw-list').innerHTML=S.map(function(x,i){var o=can(i);return '<li><button type="button" data-i="'+i+'"'+(o?'':' disabled')+'><span class="d">'+x.day.replace(/ [^ ]+요일/,'')+'</span><span class="n">'+x.name+'</span><span class="t">'+(!o?NEED[x.need]+' 넣은 뒤':x.take?'시간 재기':'')+'</span></button></li>';}).join('');}
+function intro(){list();moveT.forEach(clearTimeout);moving=false;cur=-1;closeSet();setOff(false);$('tw-move').classList.remove('on');$('tw-task').style.display='none';$('tw-intro').classList.remove('hide');$('tw-intro').scrollTop=0;bar();}
 function closeSet(){$('tw-set').classList.remove('open');$('tw-gear').classList.remove('open');$('tw-gear').setAttribute('aria-expanded','false');}
 addEventListener('tw-lock',function(){setOff(true);});
 
@@ -276,12 +279,12 @@ addEventListener('DOMContentLoaded',function(){
   var tb=el('div','tw-task','tw-ui','<span class="no"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>완료</span><span class="bd"><span class="wh"><span class="wt"></span><span class="tm"></span></span><span class="tx" aria-live="polite"></span></span><span class="nav"><button type="button" class="rt" aria-label="이 상황 다시 하기" title="이 상황 다시 하기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/></svg></button><button type="button" class="pv" aria-label="이전 상황">‹</button><button type="button" class="nx" aria-label="다음 상황">›</button></span>');
   tb.style.display='none';
   tb.querySelector('.rt').addEventListener('click',function(){go(cur);});
-  tb.querySelector('.pv').addEventListener('click',function(){go(cur-1);});
-  tb.querySelector('.nx').addEventListener('click',function(){if(cur===S.length-1)intro();else go(cur+1);});
-  var it=el('div','tw-intro','tw-ui','<div class="si"><div><h1>티켓지갑을<br>써 보는 하루하루</h1><p class="ld">쿠폰을 쓰고, 기차를 타고, 공연장에 들어가는 상황이 차례로 나와요. 티켓을 꺼내는 상황에서는 화면을 켠 순간부터 티켓을 보여 줄 때까지 시간을 재요.</p>'+
+  tb.querySelector('.pv').addEventListener('click',function(){var i=step(cur,-1);if(i>=0)go(i);});
+  tb.querySelector('.nx').addEventListener('click',function(){var i=step(cur,1);if(i<0)intro();else go(i);});
+  var it=el('div','tw-intro','tw-ui','<div class="si"><div><h1>티켓지갑을<br>써 보는 하루하루</h1><p class="ld">쿠폰을 쓰고, 기차를 타고, 공연장에 들어가는 상황이 차례로 나와요. 티켓을 꺼내는 상황에서는 화면을 켠 순간부터 티켓을 보여 줄 때까지 시간을 재요. 꺼내는 상황은 그 티켓을 먼저 넣어야 열려요.</p>'+
     '<dl><dt>화면 켜기, 끄기</dt><dd>휴대폰 오른쪽 옆 버튼</dd><dt>잠금 풀기</dt><dd>화면을 위로 끌어 올리기</dd><dt>캡처</dt><dd>화면에 떠 있는 동그란 버튼</dd><dt>홈 화면</dt><dd>맨 아래 막대를 위로 끌어 올리기</dd><dt>뒤로 가기</dt><dd>왼쪽 가장자리에서 오른쪽으로 끌기</dd></dl>'+
     '<button type="button" class="go">첫 상황부터 시작</button></div>'+
-    '<div><h2>하고 싶은 상황을 골라도 돼요</h2><ol>'+S.map(function(x,i){return '<li><button type="button" data-i="'+i+'"><span class="d">'+x.day.replace(/ [^ ]+요일/,'')+'</span><span class="n">'+x.name+'</span><span class="t">'+(x.take?'시간 재기':'')+'</span></button></li>';}).join('')+'</ol></div></div>');
+    '<div><h2>하고 싶은 상황을 골라도 돼요</h2><ol id="tw-list"></ol></div></div>');
   it.addEventListener('click',function(e){var b=e.target.closest('button');if(b)go(b.hasAttribute('data-i')?+b.getAttribute('data-i'):0);});
   var gear=el('button','tw-gear','tw-ui','<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>설정');gear.type='button';gear.setAttribute('aria-label','설정');gear.setAttribute('aria-expanded','false');
   var set=el('div','tw-set','tw-ui','<h2>꺼내는 시간 기록</h2><p>화면을 켠 순간부터 티켓이 크게 보일 때까지예요. 오른쪽 숫자는 가장 최근 기록이에요.</p><ul class="sum" id="tw-sum"></ul><h3>모든 기록</h3><ul class="rec" id="tw-times"></ul>'+
@@ -292,7 +295,7 @@ addEventListener('DOMContentLoaded',function(){
     if(confirm('꺼내는 시간 기록을 모두 지울까요?')){try{localStorage.removeItem(KEY);}catch(err){}paint();}});
   document.addEventListener('click',closeSet);
   addEventListener('resize',bar);
-  paint();bar();
+  list();paint();bar();
 });
 })();
 </script>
@@ -1761,64 +1764,15 @@ function stampMs() { return LIFE ? nowMs() : Date.now(); }
 
 // ---- 상황 시뮬레이터: 미리 넣어 둔 티켓과 잠금 화면 지갑 카드 ----
 var LIVE_WINDOW = 12 * 3600000, LIVE_AFTER = 3 * 3600000; // TicketActivityCenter.window, TicketCountdown.afterStart
-function shotTop(time, title) {
-  return '<div style="height:54px;background:#FFFFFF;display:flex;align-items:flex-end;justify-content:space-between;padding:0 30px 10px;box-sizing:border-box;font-size:16px;font-weight:600"><span>' + time + '</span><span style="font-size:12px">5G</span></div>' +
-    '<div style="height:50px;background:#FFFFFF;border-bottom:1px solid #E6E7EB;display:flex;align-items:center;padding:0 20px;font-size:17px;font-weight:700">‹&nbsp;&nbsp;' + title + '</div>';
-}
-function lifeEl(html, bg) {
-  var el = document.createElement('div');
-  el.style.cssText = 'position:absolute;left:0;top:0;width:402px;height:874px;background:' + bg + ';color:#111114;font-family:inherit';
-  el.innerHTML = html;
-  return el;
-}
-function infoRows(rows) {
-  return '<div style="padding:16px 20px;display:grid;grid-template-columns:76px 1fr;row-gap:8px;font-size:14px">' + rows.map(function (r) {
-    return '<span style="color:#6B6C74">' + r[0] + '</span><span style="font-weight:700">' + r[1] + '</span>';
-  }).join('') + '</div>';
-}
-function clinicEl() {
-  return lifeEl(shotTop('12:10', '진료 예약') +
-    '<div style="padding:16px"><div style="border-radius:18px;overflow:hidden;background:#FFFFFF;box-shadow:0 2px 10px rgba(0,0,0,0.06)">' +
-    '<div style="padding:18px 20px;background:#1E7F8C;color:#FFFFFF"><p style="margin:0;font-size:13px;font-weight:700;opacity:.9">바다치과</p><p style="margin:4px 0 0;font-size:22px;font-weight:800">스케일링 진료 예약</p></div>' +
-    infoRows([['예약번호', 'D-2207'], ['일시', '12월 16일 (수) 15:00'], ['장소', '바다치과']]) +
-    '<div style="margin:0 20px;padding:18px 0 22px;border-top:1px dashed #D9DADF;text-align:center"><p style="margin:0;font-size:13px;color:#6B6C74">접수대에서 예약번호를 보여 주세요</p><p style="margin:8px 0 0;font-size:40px;font-weight:800;letter-spacing:2px">D-2207</p></div>' +
-    '</div></div>', '#EEF5F6');
-}
-function hotelEl() {
-  return lifeEl(shotTop('22:31', '숙소 예약 확인서') +
-    '<div style="padding:16px"><div style="border-radius:18px;overflow:hidden;background:#FFFFFF;box-shadow:0 2px 10px rgba(0,0,0,0.06)">' +
-    '<div style="height:120px;background:linear-gradient(180deg,#8FD3F4 0%,#C9ECFB 46%,#2E86C1 47%,#1B5E8F 100%)"></div>' +
-    '<div style="padding:16px 20px 0"><p style="margin:0;font-size:22px;font-weight:800">푸른파도 스테이</p></div>' +
-    infoRows([['예약번호', 'S-1219-4471'], ['입실', '12월 19일 (토) 15:00'], ['퇴실', '12월 20일 (일) 11:00'], ['객실', '바다 전망 트윈'], ['장소', '푸른파도 스테이 해운대']]) +
-    '<div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:4px 0 16px;border-top:1px dashed #D9DADF;margin:0 16px"><svg width="130" height="130" viewBox="-1 -1 23 23" style="margin-top:14px"><path fill="#111114" d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM8 0h1v1h-1zM9 0h1v1h-1zM11 0h1v1h-1zM14 0h1v1h-1zM15 0h1v1h-1zM16 0h1v1h-1zM17 0h1v1h-1zM18 0h1v1h-1zM19 0h1v1h-1zM20 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM11 1h1v1h-1zM12 1h1v1h-1zM14 1h1v1h-1zM20 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM10 2h1v1h-1zM12 2h1v1h-1zM14 2h1v1h-1zM16 2h1v1h-1zM17 2h1v1h-1zM18 2h1v1h-1zM20 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM8 3h1v1h-1zM12 3h1v1h-1zM14 3h1v1h-1zM16 3h1v1h-1zM17 3h1v1h-1zM18 3h1v1h-1zM20 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM9 4h1v1h-1zM11 4h1v1h-1zM12 4h1v1h-1zM14 4h1v1h-1zM16 4h1v1h-1zM17 4h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM11 5h1v1h-1zM14 5h1v1h-1zM20 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM15 6h1v1h-1zM16 6h1v1h-1zM17 6h1v1h-1zM18 6h1v1h-1zM19 6h1v1h-1zM20 6h1v1h-1zM9 7h1v1h-1zM11 7h1v1h-1zM12 7h1v1h-1zM0 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM10 8h1v1h-1zM15 8h1v1h-1zM17 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM1 9h1v1h-1zM7 9h1v1h-1zM11 9h1v1h-1zM14 9h1v1h-1zM16 9h1v1h-1zM0 10h1v1h-1zM1 10h1v1h-1zM3 10h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM10 10h1v1h-1zM11 10h1v1h-1zM12 10h1v1h-1zM14 10h1v1h-1zM15 10h1v1h-1zM20 10h1v1h-1zM0 11h1v1h-1zM1 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM7 11h1v1h-1zM8 11h1v1h-1zM11 11h1v1h-1zM12 11h1v1h-1zM13 11h1v1h-1zM14 11h1v1h-1zM0 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM8 12h1v1h-1zM10 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM13 12h1v1h-1zM14 12h1v1h-1zM15 12h1v1h-1zM16 12h1v1h-1zM17 12h1v1h-1zM18 12h1v1h-1zM19 12h1v1h-1zM20 12h1v1h-1zM10 13h1v1h-1zM11 13h1v1h-1zM12 13h1v1h-1zM13 13h1v1h-1zM14 13h1v1h-1zM17 13h1v1h-1zM19 13h1v1h-1zM20 13h1v1h-1zM0 14h1v1h-1zM1 14h1v1h-1zM2 14h1v1h-1zM3 14h1v1h-1zM4 14h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM8 14h1v1h-1zM9 14h1v1h-1zM11 14h1v1h-1zM12 14h1v1h-1zM15 14h1v1h-1zM17 14h1v1h-1zM0 15h1v1h-1zM6 15h1v1h-1zM9 15h1v1h-1zM10 15h1v1h-1zM11 15h1v1h-1zM15 15h1v1h-1zM16 15h1v1h-1zM0 16h1v1h-1zM2 16h1v1h-1zM3 16h1v1h-1zM4 16h1v1h-1zM6 16h1v1h-1zM10 16h1v1h-1zM12 16h1v1h-1zM13 16h1v1h-1zM14 16h1v1h-1zM15 16h1v1h-1zM16 16h1v1h-1zM19 16h1v1h-1zM0 17h1v1h-1zM2 17h1v1h-1zM3 17h1v1h-1zM4 17h1v1h-1zM6 17h1v1h-1zM10 17h1v1h-1zM11 17h1v1h-1zM12 17h1v1h-1zM13 17h1v1h-1zM14 17h1v1h-1zM18 17h1v1h-1zM0 18h1v1h-1zM2 18h1v1h-1zM3 18h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM13 18h1v1h-1zM14 18h1v1h-1zM16 18h1v1h-1zM19 18h1v1h-1zM20 18h1v1h-1zM0 19h1v1h-1zM6 19h1v1h-1zM10 19h1v1h-1zM11 19h1v1h-1zM12 19h1v1h-1zM15 19h1v1h-1zM19 19h1v1h-1zM0 20h1v1h-1zM1 20h1v1h-1zM2 20h1v1h-1zM3 20h1v1h-1zM4 20h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM8 20h1v1h-1zM9 20h1v1h-1zM14 20h1v1h-1zM17 20h1v1h-1zM18 20h1v1h-1zM19 20h1v1h-1zM20 20h1v1h-1z"/></svg><p style="margin:0;font-size:12px;color:#6B6C74">프런트에서 이 화면을 보여 주세요</p></div>' +
-    '</div></div>', '#F2F4F7');
-}
-var LIFE_SHOW = 'T270116-2051', LIFE_SHOW_WHEN = '1월 16일 (토) 19:00', LIFE_SHOW_SEAT = 'R석 C열 5번';
-function lifeShowEl() {
-  var el = suaTicketEl();
-  el.innerHTML = el.innerHTML.replace('18:42', '20:14').replace('T270116-1866', LIFE_SHOW).replace('R석 C열 8번', LIFE_SHOW_SEAT);
-  return el;
-}
-function lifeSnaps(snaps) {
-  if (LIFE) { snaps.clinic = clinicEl(); snaps.hotel = hotelEl(); snaps.lifeShow = lifeShowEl(); }
-  return snaps;
-}
-var LIFE_SEED = {
-  coupon: { snap: 'coupon', code: 'G-COUPON', added: new Date(2026, 11, 11, 18, 45) },
-  clinic: { snap: 'clinic', code: 'H-D2207', added: new Date(2026, 11, 9, 12, 10) },
-  hotel: { snap: 'hotel', code: 'S-HOTEL', added: new Date(2026, 11, 10, 22, 31) },
-  train: { snap: 'train', code: 'R-1219-0930', added: new Date(2026, 11, 11, 21, 5) },
-  show: { snap: 'lifeShow', code: LIFE_SHOW, added: new Date(2026, 11, 13, 20, 14) }
-};
+var LIFE_KEYS = ['coupon', 'train', 'show'];
 function lifeKey(code) {
   if (!code) return null;
   if (code === 'G-COUPON') return 'coupon';
   if (code === 'H-D2207') return 'clinic';
-  if (code === 'S-HOTEL') return 'hotel';
   if (code === 'R-1219-0930') return 'train';
   return code.indexOf('T270116-') === 0 ? 'show' : null;
 }
-var LIFE_NAME = { coupon: '아이스 아메리카노 Tall', clinic: '스케일링 진료 예약', hotel: '푸른파도 스테이 숙박', train: '서울 → 부산' };
+var LIFE_NAME = { coupon: '아이스 아메리카노 Tall', clinic: '스케일링 진료 예약', train: '서울 → 부산' };
 function lifeName(code) { return LIFE_NAME[lifeKey(code)] || '뮤지컬 〈푸른 등대〉'; }
 // 잠금 화면에 지금 떠 있을 카드인지: 일정이 있으면 시작 12시간 전부터 시작 3시간 뒤까지, 없으면 넣은 때부터 12시간
 function liveNow(t, now, off) {
@@ -1873,7 +1827,6 @@ function ticketInfo(code, bookings) {
   if (!code) return null;
   if (code === 'R-1219-0930') return { venue: '서울역', at: new Date(LIFE ? 2026 : new Date().getFullYear(), 11, 19, 9, 30).getTime(), hasTime: true };
   if (LIFE && code === 'H-D2207') return { venue: '바다치과', at: new Date(2026, 11, 16, 15, 0).getTime(), hasTime: true };
-  if (LIFE && code === 'S-HOTEL') return { venue: '푸른파도 스테이 해운대', at: new Date(2026, 11, 19, 15, 0).getTime(), hasTime: true };
   var m = /T27(\d\d)(\d\d)-\d+/.exec(code);
   if (!m) return null;
   // 커튼콜 문자 캡처: 예매 완료 안내(1/24, 장소 있음)와 입금 안내(1/31, 장소 없음)가 함께 보인다.
@@ -1943,7 +1896,7 @@ class Component extends DCLogic {
     this.state = startState();
     this.timers = [];
     this.capTimers = [];
-    this.snaps = lifeSnaps({ sua: suaTicketEl(), train: trainEl(), coupon: couponEl() });
+    this.snaps = { sua: suaTicketEl(), train: trainEl(), coupon: couponEl() };
     this.seq = 0;
     this.cardPlace = {};
     this.p = null;
@@ -2255,7 +2208,21 @@ class Component extends DCLogic {
     var off = Object.assign({}, this.state.liveOff); off[t.id] = true;
     this.setState({ liveOff: off });
   }
-  // 상황 하나를 준비한다: 시각을 옮기고, 있어야 할 티켓을 채우고, 넣어 볼 티켓은 빼고, 잠금 화면으로 돌아간다
+  // 지금까지 직접 넣은 티켓을 종류별로 모은다. 지금 상황에서 지운 티켓은 빠진다
+  lifeStash() {
+    var out = this.lifeOut || [], old = this.lifeKept || {}, ts = this.state.tickets, res = {};
+    LIFE_KEYS.forEach(function (key) {
+      var a = ts.filter(function (t) { return !t.gone && lifeKey(t.code) === key; });
+      if (!a.length && out.indexOf(key) >= 0) a = old[key] || [];
+      if (a.length) res[key] = a;
+    });
+    return res;
+  }
+  // 그 티켓을 넣은 적이 있는지. 공연은 저녁 7시 회차여야 뒤 상황과 맞는다
+  lifeHas(key) {
+    return (this.lifeStash()[key] || []).some(function (t) { return key !== 'show' || (t.ev && new Date(t.ev.at).getHours() === 19); });
+  }
+  // 상황 하나를 준비한다: 시각을 옮기고, 넣어 볼 티켓은 빼고, 잠금 화면으로 돌아간다
   lifeScene(sc) {
     var self = this, s = this.state;
     this.clearTimers(); this.commitShot(); this.clearCap();
@@ -2263,24 +2230,22 @@ class Component extends DCLogic {
     if (this.raf) { cancelAnimationFrame(this.raf); this.raf = null; }
     this.p = null; this.g = null; this.dealOrigin = null; this.ret = null; this.via = null;
     CLOCK_OFF = sc.at - Date.now();
-    var bookings = s.bookings, photos = s.photos.slice();
-    var tickets = s.tickets.filter(function (t) { return !t.gone && sc.without.indexOf(lifeKey(t.code)) < 0; })
-      .map(function (t) { return Object.assign({}, t, { seen: true, added: t.added > sc.at ? sc.at - 60000 : t.added }); });
-    // 앞으로 할 '넣기' 상황의 캡처는 사진 앱에도 아직 없다
-    photos = photos.filter(function (p) { return sc.without.indexOf(lifeKey(p.code)) < 0; });
-    sc.has.forEach(function (key) {
-      var sd = LIFE_SEED[key];
-      // 공연은 저녁 7시 회차여야 뒤 상황과 맞는다
-      if (tickets.some(function (t) { return lifeKey(t.code) === key && (key !== 'show' || (t.ev && new Date(t.ev.at).getHours() === 19)); })) return;
-      if (key === 'show' && !bookings.some(function (b) { return b.code === LIFE_SHOW; })) bookings = bookings.concat([{ code: LIFE_SHOW, when: LIFE_SHOW_WHEN, seat: LIFE_SHOW_SEAT, price: price(2), status: 'paid' }]);
-      var info = ticketInfo(sd.code, bookings), at = Math.min(sd.added.getTime(), sc.at - 60000);
-      tickets.push({ id: 't' + (++self.seq), snap: sd.snap, code: sd.code, color: nextColor(tickets), gone: false, seen: true, added: at,
-        ev: info ? { venue: info.venue, at: info.at, hasTime: info.hasTime } : null, at0: info ? info.at : null, choices: null });
-      if (!photos.some(function (p) { return lifeKey(p.code) === key; })) photos.push({ id: 'p' + (++self.seq), snap: sd.snap, code: sd.code, at: at, shot: true, ticket: false, art: -1, hue: 0 });
+    var photos = s.photos.filter(function (p) { return sc.without.indexOf(lifeKey(p.code)) < 0; });
+    // 직접 넣은 티켓만 쓴다. 앞 상황으로 돌아가느라 빼 둔 티켓은 간직했다가 뒤 상황에서 그대로 돌려놓는다
+    var kept = this.lifeKept = this.lifeStash();
+    this.lifeOut = sc.without.slice();
+    var tickets = s.tickets.filter(function (t) { return !t.gone && sc.without.indexOf(lifeKey(t.code)) < 0; });
+    LIFE_KEYS.forEach(function (key) {
+      if (sc.without.indexOf(key) >= 0) return;
+      (kept[key] || []).forEach(function (t) {
+        if (!tickets.some(function (x) { return x.id === t.id; })) tickets.push(t);
+        if (!photos.some(function (p) { return p.code === t.code; })) photos.push({ id: 'p' + (++self.seq), snap: t.snap, code: t.code, at: Math.min(t.added, sc.at - 60000), shot: true, ticket: false, art: -1, hue: 0 });
+      });
     });
+    tickets = tickets.map(function (t) { return Object.assign({}, t, { seen: true, added: t.added > sc.at ? sc.at - 60000 : t.added }); });
     photos.sort(function (a, b) { return a.at - b.at; });
     this.setState({
-      now: nowMs(), tickets: tickets, photos: photos, bookings: bookings, liveOff: {}, site: startSite(), msg: startMsg(),
+      now: nowMs(), tickets: tickets, photos: photos, liveOff: {}, site: startSite(), msg: startMsg(),
       screen: 'lock', faceId: false, lockDy: 0, lockDrag: false, lockLeaving: false, lockEdit: null, lkSheet: null, closing: false, opening: false,
       barDy: 0, barDx: 0, barDrag: false, barMode: null, drag: null, pend: null, alert: null, menu: false, mapPick: null, wSheet: null, press: null, cardPull: 0, pileLift: 0, overshoot: 0,
       page: 0, homeDx: 0, homeDrag: false, recents: [], sw: null, slide: null, side: null, edge: null,
@@ -3429,7 +3394,7 @@ class Component extends DCLogic {
     this.clearTimers(); this.clearCap();
     if (this.dotsTimer) clearTimeout(this.dotsTimer);
     if (this.raf) { cancelAnimationFrame(this.raf); this.raf = null; }
-    this.p = null; this.g = null; this.dealOrigin = null; this.shotInfo = null; this.snaps = lifeSnaps({ sua: suaTicketEl(), train: trainEl(), coupon: couponEl() }); this.ret = null;
+    this.p = null; this.g = null; this.dealOrigin = null; this.shotInfo = null; this.snaps = { sua: suaTicketEl(), train: trainEl(), coupon: couponEl() }; this.ret = null;
     this.setState(startState());
   }
 
