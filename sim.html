@@ -166,22 +166,21 @@ function sawLeft(key){
   var n=performance.now();if(!seen0)seen0=n;return n-seen0>=2000;
 }
 
-// 상황: 시각과 장소, 할 일. need는 앞에서 직접 넣었어야 하는 티켓이고, 없으면 그 상황은 나오지 않는다. take가 있으면 티켓을 꺼내는 상황이라 시간을 잰다
+// 상황: 시각과 장소, 할 일. 넣는 상황은 모두 시작 12시간 안쪽이라, 넣으면 실제 앱처럼 잠금 화면 카드가 바로 뜬다.
+// need는 앞에서 직접 넣었어야 하는 티켓이고, 없으면 그 상황은 나오지 않는다. take가 있으면 티켓을 꺼내는 상황이라 시간을 잰다
 var S=[
-  {id:'putCoupon',name:'선물 받은 커피 쿠폰 넣어 두기',day:'12월 11일 금요일',time:'오후 6:40',place:'회사',at:at(2026,12,11,18,40),
+  {id:'putCoupon',name:'선물 받은 커피 쿠폰 넣어 두기',day:'12월 18일 금요일',time:'오후 6:40',place:'회사',at:at(2026,12,18,18,40),
     tx:'유나가 커피 쿠폰을 보내 줬어요. <b>메시지</b>에서 쿠폰을 찾아 캡처하고, 티켓지갑에 넣어 두세요.',put:'coupon',not:['coupon','train','show']},
-  {id:'coupon',name:'카페에서 커피 쿠폰 쓰기',day:'12월 11일 금요일',time:'오후 7:10',place:'카페 계산대 앞',at:at(2026,12,11,19,10),
+  {id:'coupon',name:'카페에서 커피 쿠폰 쓰기',day:'12월 18일 금요일',time:'오후 7:10',place:'카페 계산대 앞',at:at(2026,12,18,19,10),
     tx:'주문할 차례가 됐어요. 직원에게 유나가 준 <b>커피 쿠폰</b>을 보여 주세요.',need:'coupon',take:'coupon',not:['train','show']},
-  {id:'putTrain',name:'아빠가 보낸 기차표 넣어 두기',day:'12월 11일 금요일',time:'오후 9:05',place:'집',at:at(2026,12,11,21,5),
-    tx:'아빠가 부산 가는 기차표를 보내 줬어요. <b>메시지</b>에서 기차표를 찾아 캡처하고, 티켓지갑에 넣어 두세요.',put:'train',not:['train','show']},
-  {id:'putShow',name:'공연 예매하고 넣어 두기',day:'12월 13일 일요일',time:'오후 8:10',place:'집',at:at(2026,12,13,20,10),
-    tx:'<b>예매 사이트</b>에서 <b>1월 16일 저녁 7시</b> 〈푸른 등대〉를 예매하고, 예매 완료 화면을 캡처해 티켓지갑에 넣어 두세요.',put:'show',not:['show']},
+  {id:'putTrain',name:'아빠가 보낸 기차표 넣어 두기',day:'12월 18일 금요일',time:'오후 9:40',place:'집',at:at(2026,12,18,21,40),
+    tx:'아빠가 내일 부산 가는 기차표를 보내 줬어요. <b>메시지</b>에서 기차표를 찾아 캡처하고, 티켓지갑에 넣어 두세요.',put:'train',not:['train','show']},
   {id:'way',name:'기차역 가는 길 찾기',day:'12월 19일 토요일',time:'오전 7:40',place:'집을 나서기 전',at:at(2026,12,19,7,40),
-    tx:'곧 부산 가는 기차를 타야 해요. 티켓지갑으로 <b>기차역 가는 길</b>을 찾아보세요.',need:'train',map:1,not:[]},
+    tx:'곧 부산 가는 기차를 타야 해요. 티켓지갑으로 <b>기차역 가는 길</b>을 찾아보세요.',need:'train',map:1,not:['show']},
   {id:'train',name:'승강장에서 기차표 보여 주기',day:'12월 19일 토요일',time:'오전 9:16',place:'서울역 승강장',at:at(2026,12,19,9,16),
-    tx:'역 직원이 승차권을 확인하고 있어요. <b>부산 가는 기차표</b>를 보여 주세요.',need:'train',take:'train',not:[]},
-  {id:'friend',name:'친구에게 내 좌석 보여 주기',day:'12월 22일 화요일',time:'오후 12:30',place:'친구와 점심 먹는 중',at:at(2026,12,22,12,30),
-    tx:'하준이가 공연 자리가 어디냐고 물어봐요. 공연까지는 아직 한참 남았어요. <b>1월 16일 〈푸른 등대〉 티켓</b>을 보여 주세요.',need:'show',take:'show',not:[]},
+    tx:'역 직원이 승차권을 확인하고 있어요. <b>부산 가는 기차표</b>를 보여 주세요.',need:'train',take:'train',not:['show']},
+  {id:'putShow',name:'공연 예매하고 넣어 두기',day:'1월 16일 토요일',time:'오전 10:20',place:'집',at:at(2027,1,16,10,20),
+    tx:'오늘 저녁에 볼 공연을 예매하려고 해요. <b>예매 사이트</b>에서 <b>1월 16일 저녁 7시</b> 〈푸른 등대〉를 예매하고, 예매 완료 화면을 캡처해 티켓지갑에 넣어 두세요.',put:'show',not:['show']},
   {id:'left',name:'공연까지 남은 시간 확인하기',day:'1월 16일 토요일',time:'오후 3:20',place:'집',at:at(2027,1,16,15,20),
     tx:'오늘은 〈푸른 등대〉를 보는 날이에요. 휴대폰을 켜고 <b>공연까지 얼마나 남았는지</b> 확인해 보세요.',need:'show',left:'show',not:[]},
   {id:'show',name:'공연장 입장하기',day:'1월 16일 토요일',time:'오후 6:35',place:'공연장 입구',at:at(2027,1,16,18,35),
@@ -733,11 +732,11 @@ p,h1,h2,h3{margin:0}
 <div style="display: flex; gap: 12px">
 <div style="flex: 1; min-width: 0; border-radius: 16px; overflow: hidden; background: #FFFFFF">
 <div style="height: 92px; background: linear-gradient(150deg, #4B3A78 0%, #B784B5 100%)"></div>
-<div style="padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 3px"><p style="font-size: 14px; font-weight: 700">연극 〈작은 방의 겨울〉</p><p style="font-size: 12px; color: #6B6C74">12월 18일 오픈</p></div>
+<div style="padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 3px"><p style="font-size: 14px; font-weight: 700">연극 〈작은 방의 겨울〉</p><p style="font-size: 12px; color: #6B6C74">1월 22일 오픈</p></div>
 </div>
 <div style="flex: 1; min-width: 0; border-radius: 16px; overflow: hidden; background: #FFFFFF">
 <div style="height: 92px; background: linear-gradient(150deg, #165A50 0%, #7FC4A8 100%)"></div>
-<div style="padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 3px"><p style="font-size: 14px; font-weight: 700">콘서트 〈별빛 정류장〉</p><p style="font-size: 12px; color: #6B6C74">12월 22일 오픈</p></div>
+<div style="padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 3px"><p style="font-size: 14px; font-weight: 700">콘서트 〈별빛 정류장〉</p><p style="font-size: 12px; color: #6B6C74">1월 26일 오픈</p></div>
 </div>
 </div>
 </div>
@@ -1667,7 +1666,7 @@ function startChats(now) {
     { id: 'curtain', name: '커튼콜', group: false, biz: true, at: now - 33 * min, unread: true, replied: true, reply: null,
       // 문자 속 예매번호: 티켓으로 알아볼 수 있는 글자
       tk: 'D-T270131-2840',
-      msgs: [{ text: '[커튼콜] 예매 완료 안내\n예매번호 T270124-1730\n뮤지컬 〈푸른 등대〉\n1월 24일 (일) 14:00 · 블루스퀘어 신한카드홀\nS석 D열 6번' }, { text: '[커튼콜] 무통장 입금 안내\n예매번호 T270131-2840\n뮤지컬 〈푸른 등대〉\n1월 31일 (일) 19:00 · R석 2매\n입금액 198,000원\n입금 기한 12월 12일 23:59까지\n바다은행 110-000-000000 (커튼콜)' }] },
+      msgs: [{ text: '[커튼콜] 예매 완료 안내\n예매번호 T270124-1730\n뮤지컬 〈푸른 등대〉\n1월 24일 (일) 14:00 · 블루스퀘어 신한카드홀\nS석 D열 6번' }, { text: '[커튼콜] 무통장 입금 안내\n예매번호 T270131-2840\n뮤지컬 〈푸른 등대〉\n1월 31일 (일) 19:00 · R석 2매\n입금액 198,000원\n입금 기한 ' + (LIFE ? '12월 19일' : '12월 12일') + ' 23:59까지\n바다은행 110-000-000000 (커튼콜)' }] },
     { id: 'group', name: '푸른 등대 모임', group: true, at: now - 41 * min, unread: true, replied: false,
       reply: { from: '수아', text: '오 축하해!' },
       msgs: [{ from: '수아', text: '다들 푸른 등대 예매했어?' }, { from: '수아', snap: 'sua', code: 'F-T270116-1866' }, { from: '수아', text: '나는 16일 저녁 C열이야!' }, { from: '현우', text: '성공한 사람 인증 좀 해 줘' }] },
@@ -1685,7 +1684,7 @@ function startChats(now) {
       msgs: [{ text: '19일 토요일에 부산 내려올 때 탈 기차표 끊어 놨다' }, { snap: 'train', code: 'R-1219-0930' }, { text: '잃어버리지 말고 잘 챙겨라' }] },
     { id: 'dentist', name: '바다치과', group: false, biz: true, at: now - 6 * 60 * min, unread: true, replied: true, reply: null,
       tk: 'H-D2207',
-      msgs: [{ text: '[바다치과] 진료 예약 안내\n예약번호 D-2207\n12월 16일 (수) 오후 3:00\n진료 내용: 스케일링\n예약 변경은 051-000-0000으로 연락 주세요' }] },
+      msgs: [{ text: '[바다치과] 진료 예약 안내\n예약번호 D-2207\n' + (LIFE ? '12월 23일' : '12월 16일') + ' (수) 오후 3:00\n진료 내용: 스케일링\n예약 변경은 051-000-0000으로 연락 주세요' }] },
     { id: 'yuna', name: '유나', group: false, tk: LIFE ? 'G-COUPON' : undefined, at: now - (LIFE ? 6 : 23 * 60) * min, unread: true, replied: false,
       reply: { text: '맛있게 먹어!' },
       msgs: [{ text: '지난번에 도와줘서 고마워!' }, LIFE ? { snap: 'coupon', code: 'G-COUPON' } : { snap: 'coupon' }, { text: '커피 쿠폰이야, 회사 앞 카페에서 쓰면 돼' }] }
@@ -1756,8 +1755,8 @@ function startMsg() { return { chat: null, picker: false, pick: null, view: null
 // 처음 들어 있는 샘플 티켓 4장: 시뮬레이터의 실제 앱에 넣어 둔 샘플과 같은 이미지·색
 function startTickets() { return []; }
 // 테스트용 가상 시계: 과제에 따라 휴대폰 시각을 옮길 때 쓴다(0이면 실제 시각).
-// 상황 시뮬레이터는 2026년 12월 11일 금요일 저녁에서 시작한다(메시지·예매 날짜와 맞추려고).
-var LIFE_START = new Date(2026, 11, 11, 18, 40).getTime();
+// 상황 시뮬레이터는 기차 타기 전날인 2026년 12월 18일 금요일 저녁에서 시작한다(메시지·예매 날짜와 맞추려고).
+var LIFE_START = new Date(2026, 11, 18, 18, 40).getTime();
 var CLOCK_OFF = LIFE ? LIFE_START - Date.now() : 0;
 function nowMs() { return Date.now() + CLOCK_OFF; }
 function stampMs() { return LIFE ? nowMs() : Date.now(); }
@@ -1826,7 +1825,7 @@ function phoneScale(el) {
 function ticketInfo(code, bookings) {
   if (!code) return null;
   if (code === 'R-1219-0930') return { venue: '서울역', at: new Date(LIFE ? 2026 : new Date().getFullYear(), 11, 19, 9, 30).getTime(), hasTime: true };
-  if (LIFE && code === 'H-D2207') return { venue: '바다치과', at: new Date(2026, 11, 16, 15, 0).getTime(), hasTime: true };
+  if (LIFE && code === 'H-D2207') return { venue: '바다치과', at: new Date(2026, 11, 23, 15, 0).getTime(), hasTime: true };
   var m = /T27(\d\d)(\d\d)-\d+/.exec(code);
   if (!m) return null;
   // 커튼콜 문자 캡처: 예매 완료 안내(1/24, 장소 있음)와 입금 안내(1/31, 장소 없음)가 함께 보인다.
@@ -3510,7 +3509,7 @@ class Component extends DCLogic {
     for (var c0 = 0; c0 < 5; c0++) days.push({ label: '', aria: '', fg: 'transparent', bg: 'transparent', weight: 400, cursor: 'default', pick: function () {} });
     for (var dday = 1; dday <= 31; dday++) {
       (function (dn) {
-        var open = !!OPEN_DAYS[dn], on = st.day === dn;
+        var open = !!OPEN_DAYS[dn] && !(LIFE && nowMs() > new Date(2027, 0, dn, 19).getTime()), on = st.day === dn;
         days.push({
           label: dn + '', aria: '1월 ' + dn + '일' + (open ? '' : ' 공연 없음'),
           fg: on ? '#FFFFFF' : (open ? '#111114' : '#C7C8CE'), bg: on ? '#14395E' : (open ? '#EAF1F8' : 'transparent'),
