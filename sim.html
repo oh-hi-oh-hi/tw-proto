@@ -83,7 +83,8 @@ html,body{margin:0;height:100%;background:#E6E7EB;overflow:hidden}
 #tw-set .rec li em{flex:1;font-style:normal;color:#3A3A3C}
 #tw-set .rec li span{flex:none;font-size:12px}
 #tw-set .all{display:block;padding:12px;border-radius:12px;background:#1C1C1E;color:#FFFFFF;font-size:14px;font-weight:700;text-align:center;text-decoration:none}
-#tw-set .note{margin:8px 0 0;font-size:12px}
+#tw-set{width:auto;padding:10px}
+#tw-set .all{padding:12px 20px;white-space:nowrap}
 
 #tw-task{width:min(660px,calc(100vw - 230px))}
 #tw-task .bd{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
@@ -181,7 +182,7 @@ body:has(#tw-intro:not(.hide)) #tw-set{right:var(--gx,40px)}
   .si .pw{align-items:stretch;gap:34px;padding:21px 0 55px}
   body:has(#tw-intro:not(.hide)) #tw-gear{top:10px}
   #tw-gear{right:10px;top:10px;padding:0;width:36px;height:36px;font-size:0;gap:0}
-  #tw-set{right:10px;top:54px;width:min(312px,calc(100vw - 20px))}
+  #tw-set{right:10px;top:54px}
   #tw-noapp{right:10px;bottom:10px;height:46px;font-size:15px}
   #tw-task{left:10px;transform:none;width:calc(100vw - 66px);padding:10px 10px 10px 14px;gap:8px;top:10px;flex-wrap:wrap}
   #tw-task.done{animation:none}
@@ -492,7 +493,7 @@ addEventListener('DOMContentLoaded',function(){
     '<ol><li><i>1</i><span>1월 16일 저녁 7시 <span class="nb">〈푸른 등대〉를</span> 예매해보세요</span></li><li><i>2</i><span>예매한 티켓을 티켓지갑에 넣어보세요</span></li><li><i>3</i><span>공연장 입구에서 직원에게 티켓을 보여주세요</span></li></ol></div></div></div></div>');
   it.querySelectorAll('.go').forEach(function(b){b.addEventListener('click',function(){go(0);});});
   var gear=el('button','tw-gear','tw-ui','<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>기록');gear.type='button';gear.setAttribute('aria-label','기록 보기');gear.setAttribute('aria-expanded','false');
-  var set=el('div','tw-set','tw-ui','<h2>꺼내는 시간 기록</h2><p>화면을 켠 순간부터 티켓이 크게 보일 때까지예요. 오른쪽 숫자는 연 곳별 평균이에요.</p><ul class="sum" id="tw-sum"></ul><h3>모든 기록</h3><ul class="rec" id="tw-times"></ul><a class="all" href="'+RESULTS+'" target="_blank" rel="noopener">모든 사람의 결과 보기</a><p class="note">기록은 이름 없이 결과 사이트에 모여요.</p>');
+  var set=el('div','tw-set','tw-ui','<a class="all" href="'+RESULTS+'" target="_blank" rel="noopener">모든 사람의 결과 보기</a>');
   gear.addEventListener('click',function(e){e.stopPropagation();paint();var o=set.classList.toggle('open');gear.classList.toggle('open',o);gear.setAttribute('aria-expanded',o?'true':'false');});
   set.addEventListener('click',function(e){e.stopPropagation();});
   document.addEventListener('click',closeSet);
