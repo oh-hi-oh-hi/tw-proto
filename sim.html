@@ -1970,7 +1970,10 @@ function startTickets() { return []; }
 // 상황 시뮬레이터는 공연을 예매하는 2027년 1월 16일 토요일 오전 10:20에서 시작한다.
 var LIFE_START = new Date(2027, 0, 16, 10, 20).getTime();
 var CLOCK_OFF = LIFE ? LIFE_START - Date.now() : 0;
-function nowMs() { return Date.now() + CLOCK_OFF; }
+// 상황 시뮬레이터의 시각은 실제 날짜와 상관없이 1월 16일이고, 상황이 시작된 뒤 20분에서 멈춘다.
+// 화면을 켜 둔 채 몇 시간이 지나도 기차(22:20)와 공연(19:00)이 늘 앞으로 남아 있어, 넣으면 잠금 화면 카드가 꼭 뜬다
+var CLOCK_MAX = Infinity;
+function nowMs() { return Math.min(Date.now() + CLOCK_OFF, CLOCK_MAX); }
 function stampMs() { return LIFE ? nowMs() : Date.now(); }
 
 // ---- 상황 시뮬레이터: 미리 넣어 둔 티켓과 잠금 화면 지갑 카드 ----
@@ -2491,7 +2494,7 @@ class Component extends DCLogic {
     if (this.openTimer) clearTimeout(this.openTimer);
     if (this.raf) { cancelAnimationFrame(this.raf); this.raf = null; }
     this.p = null; this.g = null; this.dealOrigin = null; this.ret = null; this.via = null;
-    CLOCK_OFF = sc.at - Date.now();
+    CLOCK_OFF = sc.at - Date.now(); CLOCK_MAX = sc.at + 20 * 60000;
     var photos = own.filter(function (p) { return sc.without.indexOf(lifeKey(p.code)) < 0; });
     // 직접 넣은 티켓만 쓴다. 앞 상황으로 돌아가느라 빼 둔 티켓은 간직했다가 뒤 상황에서 그대로 돌려놓는다
     var kept = this.lifeKept = this.lifeStash();
