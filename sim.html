@@ -271,7 +271,7 @@ function finish(way){
   var x=S[cur],b=$('tw-task'),h='완료했어요.';done=true;
   if(x.take){var sec=Math.round((performance.now()-t0)/100)/10;save(x.id,sec,way);
     h='꺼내는 데 <span class="sec">'+sec.toFixed(1)+'초</span> 걸렸어요. '+WAY[way]+' 꺼냈어요. 이제 자유롭게 써 보세요.';}
-  else if(x.put)h='티켓지갑에 넣었어요. 휴대폰은 계속 써도 돼요.';
+  else if(x.put)h='티켓지갑에 넣었어요. <span class="aw">공연장으로 이동해 티켓을 사용해보세요.</span>';
   else if(x.map)h='지도에서 가는 길을 열었어요.';
   else if(x.left)h='공연까지 남은 시간을 확인했어요.';
   b.classList.add('done');b.querySelector('.tx').innerHTML=h;
