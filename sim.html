@@ -244,13 +244,17 @@ var S=[
     tx:'오늘 저녁에 볼 공연을 예매하려고 해요. <span class="aw">'+BOOK+'<b>예매 사이트</b></span>에서 <b>1월 16일 저녁 7시</b> <span class="aw">〈푸른 등대〉를</span> 예매하고, 티켓을 <b>티켓지갑</b>에 넣어 두세요.',put:'show',not:['train','show','coupon']},
   {id:'show',name:'공연장에서 티켓 보여 주기',day:'1월 16일 토요일',time:'오후 6:35',place:'공연장 입구',at:at(2027,1,16,18,35),
     tx:'입장 줄에서 내 차례가 됐어요. 직원에게 <b>〈푸른 등대〉 티켓</b>을 보여 주세요.',need:'show',take:'show',not:[]},
-  // 오른쪽 아래 버튼으로만 간다: 티켓지갑 없이 사진 앱이나 예매 내역에서 같은 티켓을 꺼내는 시간을 잰다
-  {id:'noapp',extra:1,noApp:1,name:'앱 없이 티켓 보여 주기',day:'1월 16일 토요일',time:'오후 6:35',place:'공연장 입구',head:'티켓지갑이 없는 상황',at:at(2027,1,16,18,35),
-    tx:'티켓지갑 앱이 없어요. 입장 줄에서 내 차례가 됐어요. <span class="aw">직원에게</span> <b>〈푸른 등대〉 티켓</b>을 보여 주세요.',take:'show',not:[]}
+  // 오른쪽 아래 버튼으로만 간다: 티켓지갑이 없는 휴대폰에서 예매부터 똑같이 하고, 사진 앱이나 예매 내역에서 티켓을 꺼내는 시간을 잰다
+  {id:'noappBook',extra:1,noApp:1,name:'앱 없이 공연 예매하기',day:'1월 16일 토요일',time:'오전 10:20',place:'',head:'티켓지갑이 없는 상황',fresh:1,at:at(2027,1,16,10,20),
+    tx:'티켓지갑 앱이 없는 휴대폰이에요. <span class="aw">'+BOOK+'<b>예매 사이트</b></span>에서 <b>1월 16일 저녁 7시</b> <span class="aw">〈푸른 등대〉를</span> 예매하고, 입장할 때 티켓을 보여 줄 수 있게 준비해 두세요.',book:'show',not:['train','show','coupon']},
+  {id:'noapp',extra:1,noApp:1,name:'앱 없이 티켓 보여 주기',day:'1월 16일 토요일',time:'오후 6:35',place:'공연장 입구',at:at(2027,1,16,18,35),
+    tx:'입장 줄에서 내 차례가 됐어요. <span class="aw">직원에게</span> <b>〈푸른 등대〉 티켓</b>을 보여 주세요.',needBook:'show',take:'show',not:[]}
 ];
-function can(i){return !S[i].need||(!!T()&&T().lifeHas(S[i].need));}
+// 앱 없는 상황: 예매 내역에 그 공연(1월 16일 19:00)이 있는지. live면 취소하지 않은 것만 본다
+function booked(key,live){return !!T()&&T().state.bookings.some(function(b){return IS[key](b.code)&&/19:00/.test(b.when)&&(!live||b.status==='paid');});}
+function can(i){var x=S[i];return (!x.need||(!!T()&&T().lifeHas(x.need)))&&(!x.needBook||booked(x.needBook));}
 // 할 수 있는 다음(d=1)·이전(d=-1) 상황, 없으면 -1
-function step(i,d){for(i+=d;i>=0&&i<S.length;i+=d)if(!S[i].extra&&can(i))return i;return -1;}
+function step(i,d){var e=!!S[i].extra;for(i+=d;i>=0&&i<S.length;i+=d)if(!!S[i].extra===e&&can(i))return i;return -1;}
 function byId(id){return S.find(function(x){return x.id===id;});}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 
@@ -282,6 +286,7 @@ function finish(way){
   if(x.take){var sec=Math.round((performance.now()-t0)/100)/10;save(x.id,sec,way);
     h='꺼내는 데 <span class="sec">'+sec.toFixed(1)+'초</span> 걸렸어요. '+WAY[way]+' 꺼냈어요.';}
   else if(x.put)h='티켓지갑에 넣었어요. <span class="aw">공연장으로 이동해 티켓을 사용해보세요.</span>';
+  else if(x.book)h='예매했어요. <span class="aw">공연장으로 이동해 티켓을 사용해보세요.</span>';
   else if(x.map)h='지도에서 가는 길을 열었어요.';
   else if(x.left)h='공연까지 남은 시간을 확인했어요.';
   b.classList.add('done');b.querySelector('.tx').innerHTML=h;
@@ -291,9 +296,10 @@ function finish(way){
 setInterval(function(){
   if(cur<0||moving||!T())return;var x=S[cur],s=T().state;
   // 공연장에 가기 전에 티켓을 지우면 다시 넣어야 한다
-  if(done){if(x.put&&!inWallet(x.put)){done=false;task(x);ask();}return;}
+  if(done){if((x.put&&!inWallet(x.put))||(x.book&&!booked(x.book,true))){done=false;task(x);ask();}return;}
   if(x.take){if(t0===null)return;var w=showing(x.take);if(w)finish(w);return;}
   if(x.put&&inWallet(x.put)&&s.prompt!=='ask')finish();
+  else if(x.book&&booked(x.book,true)&&!s.site.paying)finish();
   else if(x.map&&maps>map0)finish();
   else if(x.left&&sawLeft(x.left))finish();
 },50);
@@ -324,7 +330,7 @@ function coach(v){
 function task(x){var b=$('tw-task');b.style.display='flex';b.className='tw-ui';
   b.querySelector('.wt').textContent=x.day+' '+x.time+(x.place?', '+x.place:'');b.querySelector('.tx').innerHTML=x.tx;b.querySelector('.nx').style.display='none';bar();}
 // 넣은 뒤 화면을 끄면, 꺼진 화면에서 공연장으로 갈지 묻는다
-function ask(){$('tw-off').classList.toggle('ask',off&&done&&cur>=0&&!!S[cur].put);}
+function ask(){$('tw-off').classList.toggle('ask',off&&done&&cur>=0&&!!(S[cur].put||S[cur].book));}
 function go(i){
   if(!T())return;var first=cur<0;coach(false);cur=Math.max(0,Math.min(S.length-1,i));var x=S[cur],b=$('tw-task'),m=$('tw-move');
   moveT.forEach(clearTimeout);moveT=[];moving=true;done=false;t0=null;seen0=0;
@@ -335,8 +341,8 @@ function go(i){
     if(first){setOff(false);coach(true);$('tw-coach').querySelector('.st').focus({preventScroll:true});return;}
     moving=false;setOff(true);}
   // 장소를 옮길 때만 어디인지 보여 준다
-  if(!x.place){scene();ready();return;}
-  m.innerHTML=x.head?x.head+'<span>'+x.place+', '+x.day+' '+x.time+'</span>':x.place+'<span>'+x.day+' '+x.time+'</span>';m.classList.add('on');
+  if(!x.place&&!x.head){scene();ready();return;}
+  m.innerHTML=x.head?x.head+'<span>'+x.day+' '+x.time+'</span>':x.place+'<span>'+x.day+' '+x.time+'</span>';m.classList.add('on');
   moveT.push(setTimeout(scene,380));
   moveT.push(setTimeout(ready,1500));
 }
@@ -457,7 +463,7 @@ addEventListener('DOMContentLoaded',function(){
   var next=function(){var i=step(cur,1);if(i<0)intro();else go(i);};
   tb.querySelector('.nx').addEventListener('click',next);
   var na=el('button','tw-noapp','tw-ui','앱 없는 상황 테스트 해보기<svg width="9" height="14" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5"/></svg>');na.type='button';
-  na.addEventListener('click',function(){go(S.indexOf(byId('noapp')));});
+  na.addEventListener('click',function(){go(S.indexOf(byId('noappBook')));});
   offEl.innerHTML='<button type="button" class="tw-ui">공연장으로 이동할까요?</button>';
   offEl.firstChild.addEventListener('click',function(e){e.stopPropagation();next();});
   var it=el('div','tw-intro','tw-ui','<div class="si"><div class="hero"><div class="tb gr"><b>티켓지갑</b><div><span>티켓 보관 앱</span><span>2026</span></div></div><div class="in"></div><div class="hw gr"><div class="tt"><h1>티켓지갑</h1>'+
@@ -2475,12 +2481,16 @@ class Component extends DCLogic {
   // 상황 하나를 준비한다: 시각을 옮기고, 넣어 볼 티켓은 빼고, 잠금 화면으로 돌아간다
   lifeScene(sc) {
     var self = this, s = this.state;
-    this.clearTimers(); this.commitShot(); this.clearCap();
+    // 캡처 미리보기가 떠 있을 때 상황을 옮겨도, 방금 찍은 사진은 사진 앱에 남긴다
+    var shotNow = this.shotInfo, own = s.photos; this.shotInfo = null;
+    if (shotNow && shotNow.save && !own.some(function (p) { return p.snap === shotNow.snap; }))
+      own = own.concat([{ id: 'p' + (++this.seq), snap: shotNow.snap, code: shotNow.code || null, at: stampMs(), shot: true, ticket: false, art: -1, hue: 0 }]);
+    this.clearTimers(); this.clearCap();
     if (this.openTimer) clearTimeout(this.openTimer);
     if (this.raf) { cancelAnimationFrame(this.raf); this.raf = null; }
     this.p = null; this.g = null; this.dealOrigin = null; this.ret = null; this.via = null;
     CLOCK_OFF = sc.at - Date.now();
-    var photos = s.photos.filter(function (p) { return sc.without.indexOf(lifeKey(p.code)) < 0; });
+    var photos = own.filter(function (p) { return sc.without.indexOf(lifeKey(p.code)) < 0; });
     // 직접 넣은 티켓만 쓴다. 앞 상황으로 돌아가느라 빼 둔 티켓은 간직했다가 뒤 상황에서 그대로 돌려놓는다
     var kept = this.lifeKept = this.lifeStash();
     this.lifeOut = sc.without.slice();
@@ -2498,11 +2508,9 @@ class Component extends DCLogic {
     // 새로 시작할 때는 앞사람이 넣고 찍고 읽은 것을 모두 처음으로 돌린다
     if (sc.fresh) { this.lifeKept = {}; this.lifeOut = []; tickets = []; photos = startPhotos(sc.at); chats = startChats(sc.at); }
     var bookings = sc.fresh ? startBookings() : s.bookings;
-    // 앱 없는 상황: 티켓지갑을 치우고, 예매할 때 찍은 캡처(사진 앱)와 예매 내역만 남긴다
+    // 앱 없는 상황: 티켓지갑이 없다. 직접 찍은 캡처(사진 앱)와 예매 내역만 있다
     if (sc.noApp) {
       this.lifeOut = LIFE_KEYS.slice(); tickets = [];
-      var shot = (kept.show || [])[0];
-      if (shot && !photos.some(function (p) { return lifeKey(p.code) === 'show'; })) photos.push({ id: 'p' + (++self.seq), snap: shot.snap, code: shot.code, at: shot.added, shot: true, ticket: false, art: -1, hue: 0 });
       bookings = bookings.map(function (b) { return lifeKey(b.code) === 'show' ? Object.assign({}, b, { status: 'paid' }) : b; });
     }
     this.setState({
