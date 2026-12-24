@@ -55,6 +55,9 @@ html,body{margin:0;height:100%;background:#E6E7EB;overflow:hidden}
 #tw-off.on{opacity:1;pointer-events:auto;cursor:pointer}
 #tw-off button{position:absolute;left:50%;top:61.8%;transform:translate(-50%,-50%);height:54px;padding:0 26px;border:0;border-radius:27px;background:#FFFFFF;color:#111114;font-size:17px;font-weight:700;white-space:nowrap;opacity:0;visibility:hidden;transition:opacity .3s ease .25s}
 #tw-off.ask button{opacity:1;visibility:visible}
+#tw-noapp{position:fixed;right:18px;bottom:18px;z-index:20;height:52px;padding:0 20px 0 22px;border:0;border-radius:26px;background:#D2253A;color:#FFFFFF;font-size:16px;font-weight:700;letter-spacing:-.2px;white-space:nowrap;display:none;align-items:center;gap:10px;box-shadow:0 6px 18px rgba(120,10,25,.28);transition:background .15s}
+#tw-noapp.on{display:flex}
+#tw-noapp:hover{background:#B91D31}
 #tw-edge{position:fixed;z-index:13;cursor:grab;touch-action:none}
 #tw-move{position:fixed;inset:0;z-index:35;background:#000000;opacity:0;pointer-events:none;transition:opacity .9s ease;display:flex;align-items:center;justify-content:center;color:#FFFFFF;font-size:22px;font-weight:700;letter-spacing:-.3px}
 #tw-move.on{opacity:1;pointer-events:auto}
@@ -177,6 +180,7 @@ body:has(#tw-intro:not(.hide)) #tw-set{right:var(--gx,40px)}
   body:has(#tw-intro:not(.hide)) #tw-gear{top:10px}
   #tw-gear{right:10px;top:10px;padding:0;width:36px;height:36px;font-size:0;gap:0}
   #tw-set{right:10px;top:54px;width:min(312px,calc(100vw - 20px))}
+  #tw-noapp{right:10px;bottom:10px;height:46px;font-size:15px}
   #tw-task{left:10px;transform:none;width:calc(100vw - 66px);padding:10px 10px 10px 14px;gap:8px;top:10px;flex-wrap:wrap}
   #tw-task.done{animation:none}
   #tw-task .bd{flex-basis:100%}
@@ -186,10 +190,10 @@ body:has(#tw-intro:not(.hide)) #tw-set{right:var(--gx,40px)}
 </style>
 <script>
 (function(){
-var TOP=0,PF=1,PX=0,PY=0;
+var TOP=0,BOT=0,PF=1,PX=0,PY=0;
 function $(id){return document.getElementById(id);}
-function fit(){var w=innerWidth,h=innerHeight,f=Math.min((w-60)/402,(h-TOP-50)/874,1.3);
-  var st=document.documentElement.style;PF=f;PX=(w-402*f)/2;PY=TOP+(h-TOP-874*f)/2;st.setProperty('--fit',f);st.setProperty('--x',PX+'px');st.setProperty('--y',PY+'px');place();}
+function fit(){var w=innerWidth,h=innerHeight,f=Math.min((w-60)/402,(h-TOP-BOT-50)/874,1.3);
+  var st=document.documentElement.style;PF=f;PX=(w-402*f)/2;PY=TOP+(h-TOP-BOT-874*f)/2;st.setProperty('--fit',f);st.setProperty('--x',PX+'px');st.setProperty('--y',PY+'px');place();}
 // 휴대폰 둘레의 요소들을 화면 크기에 맞춰 놓는다
 function place(){
   var sd=$('tw-side'),of=$('tw-off'),ed=$('tw-edge'),co=$('tw-coach');
@@ -214,10 +218,11 @@ function showing(key){
   var t=T(),s=t.state;if(off||s.opening||s.closing)return null;
   if(s.screen==='wallet'&&s.sel){var k=s.tickets.find(function(x){return x.id===s.sel;});return k&&IS[key](k.code)?(t.via===k.id?'card':'app'):null;}
   if(s.screen==='photos'&&s.viewer){var p=t.photoList(s.viewer.key)[s.viewer.index];return p&&IS[key](p.code)?'photos':null;}
+  if(s.screen==='book'&&s.site.step==='done'&&s.site.done&&!s.site.paying)return IS[key](s.site.done.code)?'book':null;
   if(s.screen==='msg'&&s.msg.view)return IS[key](s.msg.view.code)?'msg':null;
   return null;
 }
-var WAY={card:'잠금 화면 카드로',app:'티켓지갑 앱에서',photos:'사진 앱에서',msg:'메시지에서'};
+var WAY={card:'잠금 화면 카드로',app:'티켓지갑 앱에서',photos:'사진 앱에서',book:'예매 내역에서',msg:'메시지에서'};
 var maps=0,map0=0;addEventListener('tw-map',function(){maps++;});
 // 남은 시간 확인: 잠금 화면 카드나 지갑 맨 앞 카드가 2초 넘게 보이면 확인한 것으로 본다
 var seen0=0;
@@ -238,11 +243,14 @@ var S=[
   {id:'putShow',name:'공연 예매하고 넣어 두기',day:'1월 16일 토요일',time:'오전 10:20',place:'',fresh:1,at:at(2027,1,16,10,20),
     tx:'오늘 저녁에 볼 공연을 예매하려고 해요. <span class="aw">'+BOOK+'<b>예매 사이트</b></span>에서 <b>1월 16일 저녁 7시</b> <span class="aw">〈푸른 등대〉를</span> 예매하고, 티켓을 <b>티켓지갑</b>에 넣어 두세요.',put:'show',not:['train','show','coupon']},
   {id:'show',name:'공연장에서 티켓 보여 주기',day:'1월 16일 토요일',time:'오후 6:35',place:'공연장 입구',at:at(2027,1,16,18,35),
-    tx:'입장 줄에서 내 차례가 됐어요. 직원에게 <b>〈푸른 등대〉 티켓</b>을 보여 주세요.',need:'show',take:'show',not:[]}
+    tx:'입장 줄에서 내 차례가 됐어요. 직원에게 <b>〈푸른 등대〉 티켓</b>을 보여 주세요.',need:'show',take:'show',not:[]},
+  // 오른쪽 아래 버튼으로만 간다: 티켓지갑 없이 사진 앱이나 예매 내역에서 같은 티켓을 꺼내는 시간을 잰다
+  {id:'noapp',extra:1,noApp:1,name:'앱 없이 티켓 보여 주기',day:'1월 16일 토요일',time:'오후 6:35',place:'공연장 입구',head:'티켓지갑이 없는 상황',at:at(2027,1,16,18,35),
+    tx:'티켓지갑 앱이 없어요. 입장 줄에서 내 차례가 됐어요. <span class="aw">직원에게</span> <b>〈푸른 등대〉 티켓</b>을 보여 주세요.',take:'show',not:[]}
 ];
 function can(i){return !S[i].need||(!!T()&&T().lifeHas(S[i].need));}
 // 할 수 있는 다음(d=1)·이전(d=-1) 상황, 없으면 -1
-function step(i,d){for(i+=d;i>=0&&i<S.length;i+=d)if(can(i))return i;return -1;}
+function step(i,d){for(i+=d;i>=0&&i<S.length;i+=d)if(!S[i].extra&&can(i))return i;return -1;}
 function byId(id){return S.find(function(x){return x.id===id;});}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 
@@ -266,11 +274,13 @@ function paint(){
 var cur=-1,off=false,moving=false,done=false,t0=null,moveT=[];
 function setOff(v){off=v;$('tw-off').classList.toggle('on',v);ask();
   if(!v&&cur>=0&&S[cur].take&&!done&&t0===null&&!moving)t0=performance.now();}
-function bar(){var b=$('tw-task');TOP=b.style.display==='none'?0:b.offsetHeight+28;fit();}
+function bar(){var b=$('tw-task'),v=done&&cur>=0&&S[cur].id==='show';TOP=b.style.display==='none'?0:b.offsetHeight+28;
+  // 공연장에서 꺼내 본 뒤에만 '앱 없는 상황'으로 가는 버튼이 나온다. 좁은 화면에서는 휴대폰을 가리지 않게 자리를 낸다
+  $('tw-noapp').classList.toggle('on',v);BOT=v&&innerWidth<=820?52:0;fit();}
 function finish(way){
   var x=S[cur],b=$('tw-task'),h='완료했어요.';done=true;
   if(x.take){var sec=Math.round((performance.now()-t0)/100)/10;save(x.id,sec,way);
-    h='꺼내는 데 <span class="sec">'+sec.toFixed(1)+'초</span> 걸렸어요. '+WAY[way]+' 꺼냈어요. 이제 자유롭게 써 보세요.';}
+    h='꺼내는 데 <span class="sec">'+sec.toFixed(1)+'초</span> 걸렸어요. '+WAY[way]+' 꺼냈어요.';}
   else if(x.put)h='티켓지갑에 넣었어요. <span class="aw">공연장으로 이동해 티켓을 사용해보세요.</span>';
   else if(x.map)h='지도에서 가는 길을 열었어요.';
   else if(x.left)h='공연까지 남은 시간을 확인했어요.';
@@ -319,14 +329,14 @@ function go(i){
   if(!T())return;var first=cur<0;coach(false);cur=Math.max(0,Math.min(S.length-1,i));var x=S[cur],b=$('tw-task'),m=$('tw-move');
   moveT.forEach(clearTimeout);moveT=[];moving=true;done=false;t0=null;seen0=0;
   $('tw-intro').classList.add('hide');closeSet();
-  function scene(){T().lifeScene({at:x.at,without:x.not,fresh:!!x.fresh});map0=maps;setOff(true);task(x);}
+  function scene(){T().lifeScene({at:x.at,without:x.not,fresh:!!x.fresh,noApp:!!x.noApp});map0=maps;setOff(true);task(x);}
   function ready(){m.classList.remove('on');
     // 처음 화면에서 막 들어왔으면 버튼 안내부터 보여 주고, 한 번 더 누르면 시작한다
     if(first){setOff(false);coach(true);$('tw-coach').querySelector('.st').focus({preventScroll:true});return;}
     moving=false;setOff(true);}
   // 장소를 옮길 때만 어디인지 보여 준다
   if(!x.place){scene();ready();return;}
-  m.innerHTML=x.place+'<span>'+x.day+' '+x.time+'</span>';m.classList.add('on');
+  m.innerHTML=x.head?x.head+'<span>'+x.place+', '+x.day+' '+x.time+'</span>':x.place+'<span>'+x.day+' '+x.time+'</span>';m.classList.add('on');
   moveT.push(setTimeout(scene,380));
   moveT.push(setTimeout(ready,1500));
 }
@@ -446,6 +456,8 @@ addEventListener('DOMContentLoaded',function(){
   tb.querySelector('.rt').addEventListener('click',function(){go(can(cur)?cur:0);});
   var next=function(){var i=step(cur,1);if(i<0)intro();else go(i);};
   tb.querySelector('.nx').addEventListener('click',next);
+  var na=el('button','tw-noapp','tw-ui','앱 없는 상황 테스트 해보기<svg width="9" height="14" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5"/></svg>');na.type='button';
+  na.addEventListener('click',function(){go(S.indexOf(byId('noapp')));});
   offEl.innerHTML='<button type="button" class="tw-ui">공연장으로 이동할까요?</button>';
   offEl.firstChild.addEventListener('click',function(e){e.stopPropagation();next();});
   var it=el('div','tw-intro','tw-ui','<div class="si"><div class="hero"><div class="tb gr"><b>티켓지갑</b><div><span>티켓 보관 앱</span><span>2026</span></div></div><div class="in"></div><div class="hw gr"><div class="tt"><h1>티켓지갑</h1>'+
@@ -891,7 +903,7 @@ p,h1,h2,h3{margin:0}
 <span style="display: flex; align-items: center; gap: 14px"><button class="tw-tap" onClick="{{ openList }}" style="height: 32px; padding: 0 12px; border: 0; border-radius: 16px; background: #EEF1F5; font-size: 14px; font-weight: 700; color: #14395E">예매 내역</button><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111114" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></span>
 </div>
 <div style="position: absolute; left: 0; right: 0; top: 104px; bottom: 0; overflow: hidden; padding: 14px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; animation: twFade .25s ease">
-<button class="tw-tap" onClick="{{ openList }}" style="flex: none; height: 54px; border: 0; padding: 0 16px; border-radius: 14px; background: #FFFFFF; box-shadow: 0 2px 10px rgba(0,0,0,0.06); display: flex; align-items: center; gap: 12px; text-align: left; color: #111114"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#14395E" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v3a2 2 0 000 4v3H3v-3a2 2 0 000-4z"/><path d="M9 7v10" stroke-dasharray="2 2"/></svg><span style="flex: 1; font-size: 16px; font-weight: 700">내 예매 내역</span><span style="font-size: 14px; color: #6B6C74">좌석·입금 확인</span><svg width="8" height="13" viewBox="0 0 8 13" fill="none" stroke="#B0B1B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5"/></svg></button><p style="font-size: 20px; font-weight: 800">지금 예매할 수 있어요</p>
+<button class="tw-tap" onClick="{{ openList }}" style="flex: none; height: 54px; border: 0; padding: 0 16px; border-radius: 14px; background: #FFFFFF; box-shadow: 0 2px 10px rgba(0,0,0,0.06); display: flex; align-items: center; gap: 12px; text-align: left; color: #111114"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#14395E" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v3a2 2 0 000 4v3H3v-3a2 2 0 000-4z"/><path d="M9 7v10" stroke-dasharray="2 2"/></svg><span style="flex: 1; font-size: 16px; font-weight: 700">내 예매 내역</span><span style="font-size: 14px; color: #6B6C74">티켓 확인</span><svg width="8" height="13" viewBox="0 0 8 13" fill="none" stroke="#B0B1B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5"/></svg></button><p style="font-size: 20px; font-weight: 800">지금 예매할 수 있어요</p>
 <button class="tw-tap" onClick="{{ openShow }}" aria-label="뮤지컬 푸른 등대 보기" style="border: 0; padding: 0; border-radius: 18px; overflow: hidden; background: #FFFFFF; text-align: left; color: #111114; box-shadow: 0 2px 10px rgba(0,0,0,0.06)">
 <span style="display: block; height: 176px; background: linear-gradient(160deg, #0E2742 0%, #1F5C8A 60%, #E0A866 100%); position: relative; overflow: hidden">
 <svg width="402" height="176" viewBox="0 0 402 176" aria-hidden="true" style="position: absolute; inset: 0"><path d="M0 150 Q100 130 200 148 T402 140 V176 H0z" fill="#0B1F36" opacity=".7"/><path d="M262 56 h16 l6 92 h-28z" fill="#F4EFE6"/><path d="M260 78 h20 v8 h-20z M258 106 h24 v8 h-24z" fill="#C2452D"/><path d="M266 42 h8 v14 h-8z" fill="#FFE9A8"/><path d="M274 48 L380 16 L380 36z" fill="#FFE9A8" opacity=".35"/></svg>
@@ -1014,7 +1026,7 @@ p,h1,h2,h3{margin:0}
 <!-- 5. 예매 완료(모바일 티켓 발권) -->
 <sc-if value="{{ stDone }}" hint-placeholder-val="{{ false }}">
 <div style="position: absolute; left: 0; right: 0; top: 105px; bottom: 34px; overflow: hidden; padding: 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; animation: twPageIn .3s ease">
-<div style="display: flex; align-items: center; gap: 8px; padding: 0 4px"><span style="width: 24px; height: 24px; border-radius: 50%; background: #2EB366; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span><p style="font-size: 19px; font-weight: 800">예매가 완료되었어요</p></div>
+<sc-if value="{{ doneNew }}" hint-placeholder-val="{{ true }}"><div style="display: flex; align-items: center; gap: 8px; padding: 0 4px"><span style="width: 24px; height: 24px; border-radius: 50%; background: #2EB366; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span><p style="font-size: 19px; font-weight: 800">예매가 완료되었어요</p></div></sc-if>
 <div style="border-radius: 18px; overflow: hidden; background: #FFFFFF; box-shadow: 0 2px 10px rgba(0,0,0,0.06)">
 <div style="padding: 16px 20px; background: #14395E; color: #FFFFFF; display: flex; flex-direction: column; gap: 4px"><p style="font-size: 12px; font-weight: 700; letter-spacing: 2px; opacity: .85">모바일 티켓 · MUSICAL</p><p style="font-size: 22px; font-weight: 800">뮤지컬 〈푸른 등대〉</p></div>
 <div style="padding: 16px 20px; display: grid; grid-template-columns: 70px 1fr; row-gap: 8px; font-size: 14px">
@@ -1053,9 +1065,13 @@ p,h1,h2,h3{margin:0}
 <span style="color: #6B6C74">좌석</span><span style="font-weight: 600">{{ item.seat }}</span>
 <span style="color: #6B6C74">금액</span><span style="font-weight: 600">{{ item.price }}</span>
 </div>
-<sc-if value="{{ item.canCancel }}" hint-placeholder-val="{{ true }}"><button class="tw-tap" onClick="{{ item.cancel }}" style="height: 42px; border: 0; border-radius: 12px; background: #F2F3F6; font-size: 15px; font-weight: 700; color: #D0352B">예매 취소</button></sc-if>
+<div style="display: flex; gap: 8px">
+<sc-if value="{{ item.canShow }}" hint-placeholder-val="{{ false }}"><button class="tw-tap" onClick="{{ item.show }}" style="flex: 1; height: 42px; border: 0; border-radius: 12px; background: #14395E; font-size: 15px; font-weight: 700; color: #FFFFFF">티켓 보기</button></sc-if>
+<sc-if value="{{ item.canCancel }}" hint-placeholder-val="{{ true }}"><button class="tw-tap" onClick="{{ item.cancel }}" style="flex: 1; height: 42px; border: 0; border-radius: 12px; background: #F2F3F6; font-size: 15px; font-weight: 700; color: #D0352B">예매 취소</button></sc-if>
+</div>
 </div>
 </sc-for>
+<sc-if value="{{ bookEmpty }}" hint-placeholder-val="{{ false }}"><p style="padding: 120px 0; text-align: center; font-size: 16px; font-weight: 600; color: #6B6C74">예매한 공연이 없어요</p></sc-if>
 </div>
 </sc-if>
 
@@ -1793,6 +1809,7 @@ function price(r) { return r < 3 ? '99,000원' : '77,000원'; }
 function startSite() { return { step: 'home', day: null, time: null, seat: null, pay: 0, agree: false, paying: false, done: null, ask: null, cancelling: false, cancel: null }; }
 // 예매 내역: 전에 해 둔 예매 2건(취소 과제·입금 안내 문자와 같은 예매)
 function startBookings() {
+  if (LIFE) return []; // 상황 시뮬레이터: 테스트하는 사람이 직접 예매한 티켓만 있다
   return [
     { code: 'T270124-1730', when: '1월 24일 (일) 14:00', seat: 'S석 D열 6번', price: '77,000원', status: 'paid' },
     { code: 'T270131-2840', when: '1월 31일 (일) 19:00', seat: 'R석 B열 7·8번', price: '198,000원', status: 'wait' }
@@ -2480,8 +2497,17 @@ class Component extends DCLogic {
     var chats = s.chats;
     // 새로 시작할 때는 앞사람이 넣고 찍고 읽은 것을 모두 처음으로 돌린다
     if (sc.fresh) { this.lifeKept = {}; this.lifeOut = []; tickets = []; photos = startPhotos(sc.at); chats = startChats(sc.at); }
+    var bookings = sc.fresh ? startBookings() : s.bookings;
+    // 앱 없는 상황: 티켓지갑을 치우고, 예매할 때 찍은 캡처(사진 앱)와 예매 내역만 남긴다
+    if (sc.noApp) {
+      this.lifeOut = LIFE_KEYS.slice(); tickets = [];
+      var shot = (kept.show || [])[0];
+      if (shot && !photos.some(function (p) { return lifeKey(p.code) === 'show'; })) photos.push({ id: 'p' + (++self.seq), snap: shot.snap, code: shot.code, at: shot.added, shot: true, ticket: false, art: -1, hue: 0 });
+      bookings = bookings.map(function (b) { return lifeKey(b.code) === 'show' ? Object.assign({}, b, { status: 'paid' }) : b; });
+    }
     this.setState({
-      now: nowMs(), tickets: tickets, photos: photos, chats: chats, liveOff: {}, site: startSite(), msg: startMsg(), bookings: sc.fresh ? startBookings() : s.bookings,
+      mode: sc.noApp ? 'gal' : 'ask', ask: !sc.noApp,
+      now: nowMs(), tickets: tickets, photos: photos, chats: chats, liveOff: {}, site: startSite(), msg: startMsg(), bookings: bookings,
       screen: 'lock', faceId: false, lockDy: 0, lockDrag: false, lockLeaving: false, lockEdit: null, lkSheet: null, closing: false, opening: false,
       barDy: 0, barDx: 0, barDrag: false, barMode: null, drag: null, pend: null, alert: null, menu: false, mapPick: null, wSheet: null, press: null, cardPull: 0, pileLift: 0, overshoot: 0,
       page: 0, homeDx: 0, homeDrag: false, recents: [], sw: null, slide: null, side: null, edge: null,
@@ -2811,6 +2837,7 @@ class Component extends DCLogic {
   siteBack() {
     var st = this.state.site;
     if (st.paying) return;
+    if (st.step === 'done' && st.from === 'list') { this.setState({ site: Object.assign(startSite(), { step: 'list' }) }); return; }
     if (st.step === 'done' || st.step === 'list') { this.setState({ site: startSite() }); return; }
     if (st.step === 'cxdone') { this.setState({ site: Object.assign(startSite(), { step: 'list' }) }); return; }
     var i = STEPS.indexOf(st.step);
@@ -4078,7 +4105,7 @@ class Component extends DCLogic {
 
       stHome: st.step === 'home', notHome: st.step !== 'home',
       stDetail: st.step === 'detail', stDate: st.step === 'date', stSeat: st.step === 'seat', stPay: st.step === 'pay', stDone: st.step === 'done',
-      headTitle: HEAD[st.step] || '', stepCount: COUNT[st.step] || '', backLabel: st.step === 'done' ? '처음으로' : '뒤로',
+      headTitle: st.step === 'done' && st.from === 'list' ? '모바일 티켓' : HEAD[st.step] || '', stepCount: COUNT[st.step] || '', backLabel: st.step === 'done' && st.from !== 'list' ? '처음으로' : '뒤로', doneNew: st.from !== 'list', bookEmpty: LIFE && st.step === 'list' && !s.bookings.length,
       days: days, times: times, seats: seats, payOpts: payOpts,
       timeTitle: st.day ? '1월 ' + st.day + '일 (' + OPEN_DAYS[st.day] + ') 회차' : '회차',
       pickedWhen: st.day && st.time !== null ? '1월 ' + st.day + '일 (' + OPEN_DAYS[st.day] + ') ' + TIMES[st.time] : '',
@@ -4090,6 +4117,7 @@ class Component extends DCLogic {
         var paid = b.status === 'paid', wait = b.status === 'wait';
         return ({ code: b.code, when: b.when, seat: b.seat, price: b.price,
           badge: paid ? '결제 완료' : (wait ? '입금 대기' : '취소 완료'), badgeFg: paid ? '#2E8B57' : (wait ? '#C27A12' : '#8E8E93'),
+          canShow: LIFE && paid, show: function () { self.setSite({ step: 'done', done: b, from: 'list' }); },
           canCancel: paid || wait, dim: b.status === 'cancel' ? 0.55 : 1, cancel: function () { self.askCancel(b.code); } });
       }),
       cxCode: st.cancel ? st.cancel.code : '', cxWhen: st.cancel ? st.cancel.when : '', cxSeat: st.cancel ? st.cancel.seat : '', cxRefund: st.cancel ? st.cancel.refund : '',
